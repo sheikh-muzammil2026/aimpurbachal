@@ -234,7 +234,7 @@ export default function StudentAdmissionEditor({
               ...(s.divisionAcademy || s.divisionAcademic || {}),
               academyType: normalizeAcademyType(
                 s.divisionAcademy?.academyType ||
-                  s.divisionAcademic?.academyType
+                s.divisionAcademic?.academyType
               ),
               class: normalizeClassName(
                 s.divisionAcademy?.class || s.divisionAcademic?.class
@@ -439,9 +439,8 @@ export default function StudentAdmissionEditor({
           <button
             type="submit"
             disabled={isSaving}
-            className={`bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base sm:text-lg px-8 sm:px-10 py-3 sm:py-3.5 rounded-lg shadow-md transition-all duration-150 active:scale-95 w-full sm:w-auto ${
-              isSaving ? "opacity-50 cursor-not-allowed" : ""
-            }`}
+            className={`bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base sm:text-lg px-8 sm:px-10 py-3 sm:py-3.5 rounded-lg shadow-md transition-all duration-150 active:scale-95 w-full sm:w-auto ${isSaving ? "opacity-50 cursor-not-allowed" : ""
+              }`}
           >
             {isSaving ? "সংরক্ষণ হচ্ছে, অপেক্ষা করুন..." : "আপডেট সেভ করুন"}
           </button>

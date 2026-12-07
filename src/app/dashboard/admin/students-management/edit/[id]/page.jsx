@@ -1,6 +1,7 @@
 import StudentAdmissionEditor from "@/components/shared/admission/StudentAdmissionEditor";
 import { expressGet, getServerAuthUser } from "@/lib/expressApi";
 
+<<<<<<< HEAD
 export const dynamic = "force-dynamic";
 
 export default async function EditStudentPage({ params }) {
@@ -14,6 +15,13 @@ export default async function EditStudentPage({ params }) {
         fallback: null,
       })
     : null;
+=======
+import StudentAdmissionEditor from "@/components/shared/admission/StudentAdmissionEditor";
+import { useParams } from "next/navigation";
+export default function EditStudentPage() {
+  const params = useParams();
+  const id = params?.id;
+>>>>>>> f427392558fbc0b979c0cc5273e6665e10bc8152
 
   return (
     <StudentAdmissionEditor

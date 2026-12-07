@@ -14,6 +14,14 @@
  * ==============================================================================
  */
 
+function parseFiniteNumber(value, fallback) {
+  if (value === undefined || value === null || String(value).trim() === "") {
+    return fallback;
+  }
+  const parsed = parseFloat(String(value).trim());
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
 export const siteConfig = {
   // ---------------------------------------------------------------------------
   // 1. INSTITUTION IDENTITY (Multilingual: Bengali, English, Arabic)
