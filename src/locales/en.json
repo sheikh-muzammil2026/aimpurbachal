@@ -1,12 +1,12 @@
 {
   "header": {
-    "title_bn": "As-Salam Ideal Madrasah (AIM) Purbachal",
-    "title_ar": "مدرسة السلام النموذجية",
-    "title_en": "As-Salam Ideal Madrasah (AIM) Purbachal",
-    "slogan": "\"Aim for Ultimate Success\"",
-    "phone": "+880 1234-567890",
-    "email": "info@assalam.edu.bd",
-    "location": "Kazirbag (Adjacent to Purbachal), Rupganj, Narayanganj"
+    "title_bn": "{{name.headerEn}}",
+    "title_ar": "{{name.ar}}",
+    "title_en": "{{name.fullEn}}",
+    "slogan": "\"{{slogan.en}}\"",
+    "phone": "{{contacts.primaryPhoneIntl}}",
+    "email": "{{contacts.email}}",
+    "location": "{{address.shortEn}}"
   },
   "menu": {
     "home": "Home",
@@ -63,12 +63,12 @@
     "login": "Login",
     "register": "Register",
     "more": "More",
-    "menu_title": "As-Salam Ideal Madrasah (AIM) Purbachal Menu",
+    "menu_title": "{{name.headerEn}} Menu",
     "account_menu": "Account Menu"
   },
   "hero": {
     "notice_label": "Notice:",
-    "notice_text": "📢 Admissions are open for Hifz & Academic sections for the 2026 academic year at As-Salam Ideal Madrasah (AIM) Purbachal! Limited seats available. 🌟 The second terminal examination will start on August 23. All students are instructed to be present on time.",
+    "notice_text": "{{admissionConfig.urgentNoticeEn}}",
     "slides": [
       {
         "title": "A Unique & Reliable Institution for Islamic Education",

@@ -4,7 +4,7 @@ import React from "react";
 import BarcodeSVG from "react-barcode";
 import AutoScaledText from "@/components/shared/AutoScaledText";
 import { getStudentClassDetails } from "@/lib/studentUtils";
-import { siteConfig } from "@/config/siteConfig";
+import siteConfig from "@/config/siteConfig";
 
 export function IdCardFront({ student }) {
   if (!student) return null;
@@ -22,22 +22,22 @@ export function IdCardFront({ student }) {
     <div
       className="w-[2.125in] h-[3.375in] bg-white rounded-xl p-[3px] relative shadow-xl overflow-hidden mx-auto print:shadow-none print:break-inside-avoid shrink-0"
       style={{
-        border: "6px solid #0022C8",
+        border: "6px solid var(--color-primary)",
         boxSizing: "border-box",
       }}
     >
       <div
         className="w-full h-full bg-white rounded-lg flex flex-col justify-between relative overflow-hidden"
-        style={{ border: "2px solid #1E40AF" }}
+        style={{ border: "2px solid var(--color-primary-dark)" }}
       >
         {/* ================= ১. হেডার সেকশন ================= */}
-        <div className="w-full  border-b-2 border-[#0022C8] flex items-center justify-center">
+        <div className="w-full  border-b-2 border-primary flex items-center justify-center">
           {/* লোগোর সেকশন */}
           <div className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={siteConfig.branding.iconLogo}
-              alt={`${siteConfig.institution.shortName} Logo`}
+              src={siteConfig.assets.logo}
+              alt={`${siteConfig.name.short} Logo`}
               className="w-full h-full object-cover scale-[1.06] rounded-full"
             />
           </div>
@@ -46,8 +46,8 @@ export function IdCardFront({ student }) {
           <div className="flex-1 flex items-center h-11">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={siteConfig.branding.banner}
-              alt={`${siteConfig.institution.nameEn} Name and Slogan`}
+              src="/banner.jpeg"
+              alt={`${siteConfig.name.headerEn} Name and Slogan`}
               className="h-full object-cover"
             />
           </div>
@@ -55,7 +55,7 @@ export function IdCardFront({ student }) {
 
         {/* ================= ২. মিডল সেকশন (ছবি, আইডি নম্বর ও বারকোড) ================= */}
         <div className="flex justify-between items-center px-2 pt-1 mb-2 relative">
-          <div className="w-[75px] h-[75px] rounded-full border-2 border-[#38BDF8] overflow-hidden bg-gray-100 flex items-center justify-center shadow-inner">
+          <div className="w-[75px] h-[75px] rounded-full border-2 border-accent overflow-hidden bg-gray-100 flex items-center justify-center shadow-inner">
             {student.studentImage ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -76,10 +76,10 @@ export function IdCardFront({ student }) {
 
           <div className="flex items-center gap-1">
             <div className="flex flex-col items-center justify-center transform -rotate-90 origin-center whitespace-nowrap -mr-2">
-              <span className="text-[10px] font-black text-[#B00070] tracking-wider">
+              <span className="text-[10px] font-black text-danger tracking-wider">
                 ID CARD
               </span>
-              <span className="text-[8px] font-black text-[#0022C8] tracking-tight">
+              <span className="text-[8px] font-black text-primary tracking-tight">
                 ID NO-
                 {student.studentId || student.roll || student._id?.slice(-6)}
               </span>
@@ -112,7 +112,7 @@ export function IdCardFront({ student }) {
                 student.studentNameEnglish ||
                 "N/A"
               }
-              fill="#000"
+              fill="var(--color-text-body)"
               fontWeight="bold"
               fontFamily="hindSiliguri"
             />
@@ -121,10 +121,10 @@ export function IdCardFront({ student }) {
           <div className="space-y-1 text-[9px] font-serif">
             {/* পিতা */}
             <div className="flex items-center">
-              <span className="w-[55px] font-bold text-[#A0006D] shrink-0">
+              <span className="w-[55px] font-bold text-danger shrink-0">
                 Father
               </span>
-              <span className="font-bold text-[#A0006D] mr-1">:</span>
+              <span className="font-bold text-danger mr-1">:</span>
               <div className="flex-1 overflow-hidden">
                 <AutoScaledText
                   text={
@@ -132,7 +132,7 @@ export function IdCardFront({ student }) {
                     student.fatherNameEnglish ||
                     "N/A"
                   }
-                  fill="#000"
+                  fill="var(--color-text-body)"
                   fontWeight="normal"
                   fontFamily="hindSiliguri"
                 />
@@ -141,10 +141,10 @@ export function IdCardFront({ student }) {
 
             {/* এডমিশন সেশন */}
             <div className="flex items-center">
-              <span className="w-[55px] font-bold text-[#A0006D] shrink-0">
+              <span className="w-[55px] font-bold text-danger shrink-0">
                 Ad.Session
               </span>
-              <span className="font-bold text-[#A0006D] mr-1">:</span>
+              <span className="font-bold text-danger mr-1">:</span>
               <span className="font-semibold text-black flex-1">
                 {sessionOnlyYear}
               </span>
@@ -152,10 +152,10 @@ export function IdCardFront({ student }) {
 
             {/* বিভাগ (হিফজ/একাডেমিক) */}
             <div className="flex items-center">
-              <span className="w-[55px] font-bold text-[#A0006D] shrink-0">
+              <span className="w-[55px] font-bold text-danger shrink-0">
                 Division
               </span>
-              <span className="font-bold text-[#A0006D] mr-1">:</span>
+              <span className="font-bold text-danger mr-1">:</span>
               <span className="font-semibold text-black flex-1">
                 {details.divisionName}
               </span>
@@ -163,10 +163,10 @@ export function IdCardFront({ student }) {
 
             {/* জন্ম তারিখ */}
             <div className="flex items-center">
-              <span className="w-[55px] font-bold text-[#A0006D] shrink-0">
+              <span className="w-[55px] font-bold text-danger shrink-0">
                 D.O.B
               </span>
-              <span className="font-bold text-[#A0006D] mr-1">:</span>
+              <span className="font-bold text-danger mr-1">:</span>
               <span className="font-semibold text-black flex-1 font-mono text-[8px]">
                 {student.dateOfBirth || student.dob || "N/A"}
               </span>
@@ -174,10 +174,10 @@ export function IdCardFront({ student }) {
 
             {/* মোবাইল নম্বর */}
             <div className="flex items-center">
-              <span className="w-[55px] font-bold text-[#A0006D] shrink-0">
+              <span className="w-[55px] font-bold text-danger shrink-0">
                 Mobile
               </span>
-              <span className="font-bold text-[#A0006D] mr-1">:</span>
+              <span className="font-bold text-danger mr-1">:</span>
               <span className="font-semibold text-black flex-1 font-mono text-[8px]">
                 {student.fatherMobile || student.guardianMobile || "N/A"}
               </span>
@@ -185,10 +185,10 @@ export function IdCardFront({ student }) {
 
             {/* ব্ল্যাড গ্রুপ */}
             <div className="flex  items-center">
-              <span className="w-[55px] font-bold text-[8px]  text-[#A0006D] shrink-0">
+              <span className="w-[55px] font-bold text-[8px]  text-danger shrink-0">
                 Blood Group
               </span>
-              <span className="font-bold text-[#A0006D] mr-1">:</span>
+              <span className="font-bold text-danger mr-1">:</span>
               <span className="font-semibold text-black flex-1">
                 {student.bloodGroup || "N/A"}
               </span>
@@ -197,9 +197,9 @@ export function IdCardFront({ student }) {
         </div>
 
         <div
-          className="bg-[#047857] text-white text-right px-3 py-1 relative flex flex-col items-end justify-end border-t border-amber-500"
+          className="bg-success text-white text-right px-3 py-1 relative flex flex-col items-end justify-end border-t border-amber-500"
           style={{
-            backgroundColor: "#047857",
+            backgroundColor: "var(--color-success)",
             WebkitPrintColorAdjust: "exact",
             printColorAdjust: "exact",
           }}
@@ -207,7 +207,7 @@ export function IdCardFront({ student }) {
           {/* সিগনেচার ইমেজ */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={siteConfig.branding.principalSignature}
+            src={siteConfig.assets.principalSignature}
             alt="Authorized Signature"
             className="absolute -top-9 -right-2 h-10 w-18 object-contain mix-blend-multiply contrast-[800%] brightness-[80%] grayscale -rotate-45"
           />

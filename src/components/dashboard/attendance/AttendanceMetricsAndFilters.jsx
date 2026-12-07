@@ -118,7 +118,7 @@ export function AttendanceSummaryMetrics({
           sub: text.enrolledStaff,
           icon: Users,
           iconBg:
-            "bg-gradient-to-br from-[#022014] to-emerald-800 dark:from-[#062d1e] dark:to-[#02120b] text-amber-300 ring-1 ring-amber-400/40",
+            "bg-gradient-to-br from-surface-dark-elevated to-emerald-800 dark:from-surface-dark-elevated dark:to-surface-dark text-amber-300 ring-1 ring-amber-400/40",
           valueColor: "text-slate-900 dark:text-white",
           subColor: "text-emerald-700 dark:text-amber-300/90",
         },
@@ -170,7 +170,7 @@ export function AttendanceSummaryMetrics({
           sub: text.enrolledTeachers,
           icon: Users,
           iconBg:
-            "bg-gradient-to-br from-[#022014] to-emerald-800 dark:from-[#062d1e] dark:to-[#02120b] text-amber-300 ring-1 ring-amber-400/40",
+            "bg-gradient-to-br from-surface-dark-elevated to-emerald-800 dark:from-surface-dark-elevated dark:to-surface-dark text-amber-300 ring-1 ring-amber-400/40",
           valueColor: "text-slate-900 dark:text-white",
           subColor: "text-emerald-700 dark:text-amber-300/90",
         },
@@ -225,7 +225,7 @@ export function AttendanceSummaryMetrics({
             key={idx}
             className="group relative rounded-3xl p-[1.5px] bg-gradient-to-b from-amber-400/40 via-emerald-600/15 to-slate-200 dark:from-amber-400/50 dark:via-emerald-500/20 dark:to-amber-500/25 shadow-[0_12px_35px_-12px_rgba(2,32,20,0.08)] dark:shadow-[0_20px_45px_-15px_rgba(0,0,0,0.85)] transition-all duration-300 hover:-translate-y-1"
           >
-            <div className="relative h-full bg-white dark:bg-gradient-to-br dark:from-[#041e14] dark:via-[#02130c] dark:to-[#010906] rounded-[22.5px] p-5 flex items-center gap-4 overflow-hidden dark:shadow-[inset_0_1px_1px_rgba(251,191,36,0.15)]">
+            <div className="relative h-full bg-white dark:bg-gradient-to-br dark:from-surface-dark-elevated dark:via-surface-dark dark:to-surface-dark rounded-[22.5px] p-5 flex items-center gap-4 overflow-hidden dark:shadow-[inset_0_1px_1px_rgba(251,191,36,0.15)]">
               <div className="hidden dark:block absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
               <div
                 className={`p-3.5 rounded-2xl flex-shrink-0 transition-transform duration-300 group-hover:scale-110 shadow-sm ${card.iconBg}`}
@@ -278,13 +278,13 @@ export function AttendanceFilterBar({
 
   return (
     <div className="relative rounded-3xl p-[1.5px] bg-gradient-to-b from-amber-400/40 via-emerald-600/15 to-slate-200 dark:from-amber-400/45 dark:via-emerald-500/20 dark:to-amber-500/25 shadow-[0_12px_35px_-12px_rgba(2,32,20,0.07)] dark:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.85)]">
-      <div className="relative bg-white dark:bg-gradient-to-br dark:from-[#041e14] dark:via-[#02120c] dark:to-[#010906] rounded-[22.5px] p-5 space-y-4 overflow-hidden dark:shadow-[inset_0_1px_1px_rgba(251,191,36,0.15)]">
+      <div className="relative bg-white dark:bg-gradient-to-br dark:from-surface-dark-elevated dark:via-surface-dark dark:to-surface-dark rounded-[22.5px] p-5 space-y-4 overflow-hidden dark:shadow-[inset_0_1px_1px_rgba(251,191,36,0.15)]">
         <div className="hidden dark:block absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Left: Date Picker & Today Reset */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-2 bg-[#f4f9f6] dark:bg-[#02140d] border border-emerald-800/15 dark:border-amber-400/30 px-3.5 py-2 rounded-2xl shadow-xs">
+            <div className="flex items-center gap-2 bg-surface-subtle dark:bg-surface-dark border border-emerald-800/15 dark:border-amber-400/30 px-3.5 py-2 rounded-2xl shadow-xs">
               <Calendar className="w-4 h-4 text-emerald-700 dark:text-amber-300" />
               <input
                 type="date"
@@ -298,7 +298,7 @@ export function AttendanceFilterBar({
               onClick={() => onDateChange(todayDateStr)}
               className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
                 selectedDate === todayDateStr
-                  ? "bg-gradient-to-r from-[#022014] via-emerald-900 to-emerald-800 dark:from-amber-400 dark:via-amber-500 dark:to-amber-400 text-amber-200 dark:text-slate-950 border border-amber-400/40 shadow-sm"
+                  ? "bg-gradient-to-r from-surface-dark-elevated via-emerald-900 to-emerald-800 dark:from-amber-400 dark:via-amber-500 dark:to-amber-400 text-amber-200 dark:text-slate-950 border border-amber-400/40 shadow-sm"
                   : "bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-emerald-100/80 hover:bg-emerald-50 dark:hover:bg-white/[0.12] border border-transparent dark:border-white/10"
               }`}
             >
@@ -314,7 +314,7 @@ export function AttendanceFilterBar({
               placeholder={searchPlaceholder}
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full ltr:pl-9 ltr:pr-4 rtl:pr-9 rtl:pl-4 py-2.5 bg-[#f4f9f6] dark:bg-[#02140d] border border-emerald-800/15 dark:border-amber-400/25 rounded-2xl text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-emerald-200/40 focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all"
+              className="w-full ltr:pl-9 ltr:pr-4 rtl:pr-9 rtl:pl-4 py-2.5 bg-surface-subtle dark:bg-surface-dark border border-emerald-800/15 dark:border-amber-400/25 rounded-2xl text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-emerald-200/40 focus:outline-none focus:ring-2 focus:ring-amber-400/50 transition-all"
             />
           </div>
         </div>
@@ -349,7 +349,7 @@ export function AttendanceFilterBar({
               onClick={() => onStatusFilterChange(tab.key)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
                 statusFilter === tab.key
-                  ? "bg-gradient-to-r from-[#022014] via-emerald-900 to-emerald-800 dark:from-amber-400 dark:via-amber-500 dark:to-amber-400 text-amber-200 dark:text-slate-950 shadow-sm ring-1 ring-amber-400/40"
+                  ? "bg-gradient-to-r from-surface-dark-elevated via-emerald-900 to-emerald-800 dark:from-amber-400 dark:via-amber-500 dark:to-amber-400 text-amber-200 dark:text-slate-950 shadow-sm ring-1 ring-amber-400/40"
                   : "bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-emerald-100/80 hover:bg-emerald-50 dark:hover:bg-white/[0.12] border border-transparent dark:border-white/10"
               }`}
             >

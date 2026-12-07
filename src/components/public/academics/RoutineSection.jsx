@@ -3,26 +3,26 @@
 
 export default function RoutineSection({ title, subtitle, type }) {
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6">
-      <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold text-emerald-900 dark:text-emerald-400 flex items-center justify-center gap-2">
-          <span className="text-amber-500">❖</span> {title} <span className="text-amber-500">❖</span>
+    <div className="site-container">
+      <div className="text-center mb-8 space-y-3">
+        <h2 className="heading-primary flex items-center justify-center gap-2">
+          <span className="text-accent">❖</span> {title} <span className="text-accent">❖</span>
         </h2>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">{subtitle}</p>
+        <p className="text-sm text-text-body max-w-xl mx-auto leading-relaxed">{subtitle}</p>
       </div>
 
-      <div className="bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 p-6 rounded-2xl max-w-2xl mx-auto text-center shadow-md">
-        <div className="w-16 h-16 bg-emerald-50 dark:bg-slate-900 rounded-full flex items-center justify-center mx-auto text-3xl mb-4">
+      <div className="bg-white border border-border-soft p-6 rounded-2xl max-w-2xl mx-auto text-center shadow-md">
+        <div className="w-16 h-16 bg-surface-tint rounded-full flex items-center justify-center mx-auto text-3xl mb-4 border border-border-soft">
           📅
         </div>
-        <h4 className="text-base font-bold text-gray-800 dark:text-gray-200">চলতি শিক্ষাবর্ষের সর্বশেষ {title}</h4>
-        <p className="text-xs text-gray-400 mt-1">সর্বশেষ আপডেট: জুলাই ২০২৬</p>
+        <h4 className="text-base font-bold text-primary">চলতি শিক্ষাবর্ষের সর্বশেষ {title}</h4>
+        <p className="text-xs text-slate-500 mt-1">সর্বশেষ আপডেট: জুলাই ২০২৬</p>
         
         <div className="mt-6 flex flex-wrap gap-3 justify-center">
-          <button className="bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold px-5 py-2.5 rounded-lg transition-all shadow-sm">
+          <button className="btn-primary text-xs py-2.5 px-5">
             👁 রুটিন দেখুন (PDF)
           </button>
-          <button className="border border-emerald-800 text-emerald-800 dark:text-emerald-400 dark:border-emerald-500 text-xs font-bold px-5 py-2.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-slate-700 transition-all">
+          <button className="border border-border-soft text-primary text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-surface-tint transition-all cursor-pointer">
             📥 ডাউনলোড করুন
           </button>
         </div>

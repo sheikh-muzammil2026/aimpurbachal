@@ -1,3 +1,6 @@
+"use client";
+
+import { serverRequest } from "@/lib/serverActionClient";
 import React, { useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import { TrendingUp, Plus, Trash2, Loader2, RefreshCw } from 'lucide-react';
 
@@ -25,7 +28,7 @@ export default function IncomeEntry({
   useEffect(() => {
     const fetchDbCategories = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/finance/categories`);
+        const res = await serverRequest(`${API_BASE_URL}/api/finance/categories`);
         const data = await res.json();
         if (data.success && Array.isArray(data.data)) {
           setDbCategories(data.data);
@@ -55,7 +58,7 @@ export default function IncomeEntry({
 
     try {
       setIsReceiptLoading(true);
-      const res = await fetch(`${API_BASE_URL}/api/finance/next-receipt-no?date=${incomeForm.date}&type=income`);
+      const res = await serverRequest(`${API_BASE_URL}/api/finance/next-receipt-no?date=${incomeForm.date}&type=income`);
       const data = await res.json();
       if (data.success && data.nextReceiptNo) {
         setIncomeForm(prev => ({
@@ -90,7 +93,7 @@ export default function IncomeEntry({
 
     const delayDebounce = setTimeout(async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/finance/students/${incomeForm.studentId}`);
+        const res = await serverRequest(`${API_BASE_URL}/api/finance/students/${incomeForm.studentId}`);
         const data = await res.json();
         if (data.success && data.data) {
           setIncomeForm(prev => ({

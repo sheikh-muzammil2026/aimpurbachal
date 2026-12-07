@@ -14,10 +14,11 @@ import {
   Menu,
   X,
   User,
+  LogIn,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { useLanguage } from "@/context/LanguageContext";
-import { siteConfig } from "@/config/siteConfig";
+import siteConfig from "@/config/siteConfig";
 import NavbarTicker from "./NavbarTicker";
 import LanguageSwitcher from "./LanguageSwitcher";
 
@@ -29,26 +30,23 @@ const FIRST_SECTION_HASHES = new Set([
   "hifz",
 ]);
 
-const LANGUAGES = [
-  { code: "bn", name: "বাংলা", short: "বাং" },
-  { code: "en", name: "English", short: "EN" },
-  { code: "ar", name: "العربية", short: "عربي" },
-];
-
-export default function Navbar() {
-  const { language, setLanguage, t } = useLanguage();
+export default function Navbar({ initialTickerNotices = [] }) {
+  const { language, t } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
   const headerRef = useRef(null);
 
   const [darkMode, setDarkMode] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
+  const [mobileOpenGroup, setMobileOpenGroup] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const { data: session } = authClient.useSession();
   const isLoggedIn = !!session?.user;
   const userRole = session?.user?.role;
+  const isArabic = language === "ar";
+  const isHomePage = pathname === "/";
 
   useEffect(() => {
     const isDark =
@@ -69,7 +67,7 @@ export default function Navbar() {
       if (!ticking) {
         window.requestAnimationFrame(() => {
           const y = window.scrollY;
-          setIsScrolled((prev) => (prev ? y > 10 : y > 35));
+          setIsScrolled((prev) => (prev ? y > 12 : y > 36));
           ticking = false;
         });
         ticking = true;
@@ -84,6 +82,7 @@ export default function Navbar() {
     const timer = setTimeout(() => {
       setActiveDropdown(null);
       setIsMobileMenuOpen(false);
+      setMobileOpenGroup(null);
     }, 0);
     return () => clearTimeout(timer);
   }, [pathname]);
@@ -156,7 +155,7 @@ export default function Navbar() {
 
     const header =
       typeof document !== "undefined" ? document.querySelector("header") : null;
-    const headerHeight = header ? header.offsetHeight : 70;
+    const headerHeight = header ? header.offsetHeight : 76;
     const elementTop = element.getBoundingClientRect().top + window.scrollY;
 
     const targetY = Math.max(0, elementTop - headerHeight - 16);
@@ -291,6 +290,14 @@ export default function Navbar() {
       const active = isMenuActive(item);
       const isOpen = activeDropdown === item.id;
 
+      const linkColorClass = active
+        ? "text-white border-accent font-bold"
+        : "text-surface-tint/90 hover:text-white hover:border-border-soft/60 border-transparent font-medium";
+
+      const chevronColorClass = isOpen
+        ? "rotate-180 text-border-soft"
+        : "text-border-soft/80 group-hover:text-white group-hover:rotate-180";
+
       return (
         <div
           key={item.id}
@@ -300,15 +307,11 @@ export default function Navbar() {
         >
           {item.dropdown ? (
             <>
-              <div className="flex items-center gap-0.5 select-none py-1">
+              <div className="flex items-center gap-1 select-none py-1">
                 <Link
                   href={item.href}
                   onClick={(e) => handleSubmenuClick(e, item.href)}
-                  className={`text-[13px]  xl:text-[14px] transition-colors cursor-pointer pb-0.5 border-b-2 whitespace-nowrap ${
-                    active
-                      ? "text-[#008744] border-[#008744] font-semibold"
-                      : "text-slate-700 hover:text-[#008744] border-transparent font-medium"
-                  }`}
+                  className={`text-[14px] xl:text-[15px] transition-colors cursor-pointer pb-1 border-b-2 whitespace-nowrap ${linkColorClass}`}
                 >
                   {item.name}
                 </Link>
@@ -319,36 +322,31 @@ export default function Navbar() {
                     e.stopPropagation();
                     setActiveDropdown(isOpen ? null : item.id);
                   }}
-                  className="p-0.5 text-slate-500 hover:text-[#008744] focus:outline-none cursor-pointer transition-transform duration-200"
+                  className="p-0.5 focus:outline-none cursor-pointer"
                 >
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                      isOpen
-                        ? "rotate-180 text-[#008744]"
-                        : "group-hover:rotate-180"
-                    }`}
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${chevronColorClass}`}
                   />
                 </button>
               </div>
 
               {/* Glass Dropdown Popover */}
               <div
-                className={`absolute ltr:left-0 rtl:right-0 top-full pt-2 w-56 z-[90] transition-all duration-200 ${
-                  isOpen
-                    ? "opacity-100 visible translate-y-0 pointer-events-auto"
-                    : "opacity-0 invisible translate-y-1 pointer-events-none group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:pointer-events-auto"
-                }`}
+                className={`absolute ltr:left-0 rtl:right-0 top-full pt-2.5 w-60 z-[90] transition-all duration-200 ${isOpen
+                  ? "opacity-100 visible translate-y-0 pointer-events-auto"
+                  : "opacity-0 invisible translate-y-1 pointer-events-none group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:pointer-events-auto"
+                  }`}
               >
-                <div className="bg-white text-slate-800 rounded-lg shadow-xl border border-gray-100 p-1.5 space-y-0.5">
+                <div className="bg-primary text-white rounded-xl shadow-2xl border border-border-soft/40 p-1.5 space-y-0.5 backdrop-blur-xl">
                   {item.dropdown.map((sub, i) => (
                     <Link
                       key={i}
                       href={sub.href}
                       onClick={(e) => handleSubmenuClick(e, sub.href)}
-                      className="flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium text-slate-700 hover:bg-[#e6f4ea] hover:text-[#008744] transition-colors"
+                      className="group/sub flex items-center justify-between px-3 py-2 rounded-lg text-[13px] font-medium text-surface-tint hover:bg-accent hover:text-white transition-colors"
                     >
                       <span>{sub.name}</span>
-                      <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#008744] transition-colors" />
+                      <ChevronRight className="w-3.5 h-3.5 text-border-soft group-hover/sub:text-white rtl:rotate-180 transition-colors" />
                     </Link>
                   ))}
                 </div>
@@ -358,11 +356,7 @@ export default function Navbar() {
             <Link
               href={item.href}
               onClick={(e) => handleSubmenuClick(e, item.href)}
-              className={`text-[13px] xl:text-[14px] transition-colors block pb-0.5 border-b-2 whitespace-nowrap py-1 ${
-                active
-                  ? "text-[#008744] border-[#008744] font-bold"
-                  : "text-slate-700 hover:text-[#008744] border-transparent font-medium"
-              }`}
+              className={`text-[14px] xl:text-[15px] transition-colors block pb-1 border-b-2 whitespace-nowrap py-1 ${linkColorClass}`}
             >
               {item.name}
             </Link>
@@ -375,111 +369,124 @@ export default function Navbar() {
     <>
       <header
         ref={headerRef}
-        className="absolute md:sticky top-2 sm:top-3 z-50 w-full px-2 sm:px-4 lg:px-6 print:hidden transition-all duration-300  mb-4"
+        dir={isArabic ? "rtl" : "ltr"}
+        className="sticky top-2.5 sm:top-3.5 z-50 w-full font-bornomala print:hidden transition-all duration-300"
       >
-        {/* Floating rounded container centered horizontally with pure white background */}
-        <div
-          className={`max-w-[1380px] mx-auto bg-white rounded-xl shadow-md border border-gray-100/90 px-3 sm:px-5 py-2.5 md:py-4 transition-all duration-300 ${
-            isScrolled ? "shadow-lg bg-white/95 backdrop-blur-md" : ""
-          }`}
-        >
-          <div className="flex items-center justify-between gap-3 lg:gap-4 xl:gap-6">
-            {/* 1. Left Section: Logo & Branding */}
-            <div className="flex-shrink-0">
+        {/* Width-Synchronized Container matching HeroSection */}
+        <div className="site-container relative z-30">
+          <div
+            className="relative rounded-2xl px-4 sm:px-6 py-2.5 sm:py-3 transition-all duration-300 bg-primary border border-border-soft/40 shadow-xl shadow-primary/25 backdrop-blur-xl text-white"
+          >
+            <div className="flex items-center justify-between gap-3 lg:gap-5">
+              {/* 1. Left Section: Institutional Emblem & Compact Title */}
               <Link
                 href="/"
                 onClick={(e) => handleSubmenuClick(e, "/")}
-                className="flex items-center gap-2.5 flex-shrink-0 group cursor-pointer"
+                className="flex items-center gap-3 flex-shrink-0 group cursor-pointer"
               >
-                <div className="relative w-10 h-10 sm:w-10 sm:h-10 rounded-full overflow-hidden flex-shrink-0 border border-emerald-100 shadow-xs">
+                <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden flex-shrink-0 ring-2 ring-border-soft/80 bg-white shadow-sm transition-transform duration-200 group-hover:scale-105">
                   <Image
-                    src={siteConfig.branding.iconLogo}
-                    alt={`${siteConfig.institution.shortName} Logo`}
+                    src={siteConfig.assets.logo}
+                    alt={`${siteConfig.name.short} Logo`}
                     fill
-                    sizes="40px"
+                    sizes="44px"
                     className="object-cover"
                     priority
                   />
                 </div>
               </Link>
-            </div>
 
-            {/* 2. Center: Desktop Menu Items with Forest Green Active Underline */}
-            <nav
-              aria-label="Main Navigation"
-              className="hidden lg:flex items-center justify-center gap-4 xl:gap-6 flex-1 px-2"
-            >
-              {renderNavItems()}
-            </nav>
-
-            {/* 3. Right Actions */}
-            <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
-              <LanguageSwitcher />
-
-              {/* Theme Toggle Button */}
-              <button
-                type="button"
-                onClick={toggleDarkMode}
-                title={darkMode ? "Light Mode" : "Dark Mode"}
-                aria-label="Toggle Dark Mode"
-                className="p-1.5 sm:p-2 rounded-lg border border-gray-200 bg-gray-50 text-gray-600 hover:text-[#008744] hover:bg-[#e6f4ea] transition-colors cursor-pointer shadow-xs"
+              {/* 2. Center: Desktop Navigation Links */}
+              <nav
+                aria-label="Main Navigation"
+                className="hidden lg:flex items-center justify-center gap-5 xl:gap-7 flex-1 px-2"
               >
-                {darkMode ? (
-                  <Sun className="w-4 h-4 text-amber-500" />
-                ) : (
-                  <Moon className="w-4 h-4 text-slate-600" />
-                )}
-              </button>
-            </div>
+                {renderNavItems()}
+              </nav>
 
-            <div className="hidden md:flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
-              {/* Auth actions: */}
-              {isLoggedIn ? (
-                <div className=" relative group/user">
-                  <Link
-                    href={getDashboardPath()}
-                    title={t("menu.dashboard")}
-                    className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#fef3c7] hover:bg-[#fde68a] border border-[#fde047] text-[#92400e] transition-colors cursor-pointer shadow-xs"
-                  >
-                    <User className="w-4 h-4" />
-                  </Link>
+              {/* 3. Right Actions: Language, Theme, Account & Mobile Menu Trigger */}
+              <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
+                <LanguageSwitcher />
 
-                  <div className="absolute right-0 top-full pt-1.5 hidden group-hover/user:block z-50">
-                    <div className="bg-white rounded-lg shadow-xl border border-gray-100 py-1.5 w-36 text-xs overflow-hidden">
+                {/* Theme Toggle Button */}
+                {/* <button
+                  type="button"
+                  onClick={toggleDarkMode}
+                  title={darkMode ? "Light Mode" : "Dark Mode"}
+                  aria-label="Toggle Dark Mode"
+                  className="p-2 rounded-xl border border-border-soft/30 bg-white/10 text-surface-tint hover:bg-white/20 hover:text-white transition-all cursor-pointer"
+                >
+                  {darkMode ? (
+                    <Sun className="w-4 h-4 text-amber-300" />
+                  ) : (
+                    <Moon className="w-4 h-4 text-border-soft" />
+                  )}
+                </button> */}
+
+                {/* Desktop Auth Action */}
+                <div className="hidden md:flex items-center">
+                  {isLoggedIn ? (
+                    <div className="flex">
                       <Link
                         href={getDashboardPath()}
-                        className="flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-[#e6f4ea] hover:text-[#008744] transition-colors"
+                        title={t("menu.dashboard")}
+                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white border border-border-soft/40 text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer"
                       >
-                        <LayoutDashboard className="w-3.5 h-3.5" />
-                        <span>{t("menu.dashboard")}</span>
+                        <User className="w-4 h-4 text-surface-tint" />
+                        <span className="hidden xl:inline">
+                          {t("menu.dashboard")}
+                        </span>
                       </Link>
                       <button
                         type="button"
                         onClick={handleLogout}
-                        className="w-full flex items-center gap-2 px-3 py-2 text-rose-600 hover:bg-rose-50 text-left transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-rose-300 hover:bg-rose-500/20 font-medium text-left transition-colors cursor-pointer"
                       >
                         <LogOut className="w-3.5 h-3.5" />
-                        <span>{t("menu.logout")}</span>
+                        {/* <span>{t("menu.logout")}</span> */}
                       </button>
+
+                      {/* <div className="absolute ltr:right-0 rtl:left-0 top-full pt-2 hidden group-hover/user:block z-50">
+                        <div className="bg-primary text-white rounded-xl shadow-2xl border border-border-soft/40 p-1.5 w-40 text-xs overflow-hidden backdrop-blur-xl">
+                          <Link
+                            href={getDashboardPath()}
+                            className="flex items-center gap-2 px-3 py-2 rounded-lg text-surface-tint hover:bg-accent hover:text-white font-medium transition-colors"
+                          >
+                            <LayoutDashboard className="w-3.5 h-3.5" />
+                            <span>{t("menu.dashboard")}</span>
+                          </Link>
+                          
+                        </div>
+                      </div> */}
                     </div>
-                  </div>
+                  ) : (
+                    <Link
+                      href="/login"
+                      title={t("menu.login")}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer"
+                    >
+                      <LogIn className="w-4 h-4" />
+                      <span className="hidden xl:inline">{t("menu.login")}</span>
+                    </Link>
+                  )}
                 </div>
-              ) : (
-                <Link
-                  href="/login"
-                  title={t("menu.login")}
-                  className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#fef3c7] hover:bg-[#fde68a] border border-[#fde047] text-[#92400e] transition-colors cursor-pointer shadow-xs"
-                >
-                  <User className="w-4 h-4" />
-                </Link>
-              )}
+
+
+
+              </div>
             </div>
+
+
           </div>
+
+        </div>
+        {/* Notice Ticker aligned to same container width */}
+        <div className="site-container pb-4">
+          <NavbarTicker initialTickerNotices={initialTickerNotices} />
         </div>
       </header>
 
-      {/* Notice Ticker */}
-      <NavbarTicker />
+
     </>
   );
 }

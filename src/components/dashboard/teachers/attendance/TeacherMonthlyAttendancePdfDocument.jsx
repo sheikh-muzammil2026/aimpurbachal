@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import siteConfig from "@/config/siteConfig";
 import {
   Document,
   Page,
@@ -10,7 +11,6 @@ import {
   StyleSheet,
   Font,
 } from "@react-pdf/renderer";
-import { siteConfig } from "@/config/siteConfig";
 
 // Register HindSiliguri Bangla Fonts from local public/fonts directory
 try {
@@ -38,8 +38,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     fontSize: 8,
     fontFamily: "HindSiliguri",
-    backgroundColor: "#FFFFFF",
-    color: "#111827",
+    backgroundColor: siteConfig.pdfTheme.white,
+    color: siteConfig.pdfTheme.textBody,
     flexDirection: "column",
     justifyContent: "space-between",
   },
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     paddingBottom: 4, // pb-1 (1 * 4 = 4)
     paddingLeft: 8, // pl-2 (2 * 4 = 8)
     borderBottomWidth: 4, // border-b-4 (4px)
-    borderBottomColor: "#1F2937", // border-gray-800
+    borderBottomColor: siteConfig.pdfTheme.textBody, // border-gray-800
     width: "100%",
   },
   logoWrapper: {
@@ -92,21 +92,21 @@ const styles = StyleSheet.create({
   reportSubTitle: {
     fontSize: 9.5,
     fontWeight: "bold",
-    color: "#1F2937",
+    color: siteConfig.pdfTheme.textBody,
     textAlign: "center",
     marginBottom: 1,
   },
   monthTitle: {
     fontSize: 15,
     fontWeight: "bold",
-    color: "#111827",
+    color: siteConfig.pdfTheme.textBody,
     textAlign: "center",
     marginBottom: 2,
   },
   metaStatsText: {
     fontSize: 8.5,
     fontWeight: "bold",
-    color: "#4B5563",
+    color: siteConfig.pdfTheme.textMuted,
     textAlign: "center",
   },
   // Table Matrix
@@ -114,29 +114,29 @@ const styles = StyleSheet.create({
     width: "100%",
     borderTopWidth: 1,
     borderLeftWidth: 1,
-    borderColor: "#1F2937",
+    borderColor: siteConfig.pdfTheme.textBody,
   },
   tableHeaderRow: {
     flexDirection: "row",
-    backgroundColor: "#F3F4F6",
+    backgroundColor: siteConfig.pdfTheme.surfaceSubtle,
     borderBottomWidth: 1,
-    borderBottomColor: "#1F2937",
+    borderBottomColor: siteConfig.pdfTheme.textBody,
     minHeight: 22,
     alignItems: "stretch",
   },
   tableRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
-    borderBottomColor: "#1F2937",
+    borderBottomColor: siteConfig.pdfTheme.textBody,
     minHeight: 20,
     alignItems: "stretch",
   },
   tableRowEven: {
-    backgroundColor: "#F9FAFB",
+    backgroundColor: siteConfig.pdfTheme.surfaceSubtle,
   },
   cell: {
     borderRightWidth: 1,
-    borderRightColor: "#1F2937",
+    borderRightColor: siteConfig.pdfTheme.textBody,
     paddingVertical: 3,
     paddingHorizontal: 4,
     justifyContent: "center",
@@ -144,29 +144,29 @@ const styles = StyleSheet.create({
   headerText: {
     fontSize: 8,
     fontWeight: "bold",
-    color: "#111827",
+    color: siteConfig.pdfTheme.textBody,
     textAlign: "center",
   },
   headerTextLeft: {
     fontSize: 8,
     fontWeight: "bold",
-    color: "#111827",
+    color: siteConfig.pdfTheme.textBody,
     textAlign: "left",
   },
   cellTextCenter: {
     fontSize: 8,
-    color: "#111827",
+    color: siteConfig.pdfTheme.textBody,
     textAlign: "center",
   },
   cellTextLeft: {
     fontSize: 8,
-    color: "#111827",
+    color: siteConfig.pdfTheme.textBody,
     textAlign: "left",
   },
   cellTextBoldLeft: {
     fontSize: 8,
     fontWeight: "bold",
-    color: "#111827",
+    color: siteConfig.pdfTheme.textBody,
     textAlign: "left",
   },
   // Column Widths (Total = 100%)
@@ -184,49 +184,49 @@ const styles = StyleSheet.create({
   textPresent: {
     fontSize: 8,
     fontWeight: "bold",
-    color: "#065F46",
+    color: siteConfig.pdfTheme.primaryDark,
     textAlign: "center",
   },
   textOnTime: {
     fontSize: 8,
-    color: "#047857",
+    color: siteConfig.pdfTheme.primaryDark,
     textAlign: "center",
   },
   textLate: {
     fontSize: 8,
     fontWeight: "bold",
-    color: "#BE123C",
+    color: siteConfig.pdfTheme.primary,
     textAlign: "center",
   },
   textEarly: {
     fontSize: 8,
-    color: "#B45309",
+    color: siteConfig.pdfTheme.goldAccent,
     textAlign: "center",
   },
   textAbsent: {
     fontSize: 8,
     fontWeight: "bold",
-    color: "#DC2626",
+    color: siteConfig.pdfTheme.danger,
     textAlign: "center",
   },
   textRate: {
     fontSize: 8,
     fontWeight: "bold",
-    color: "#111827",
+    color: siteConfig.pdfTheme.textBody,
     textAlign: "center",
   },
   commentItem: {
     fontSize: 7,
-    color: "#4B5563",
+    color: siteConfig.pdfTheme.textMuted,
     marginBottom: 1,
   },
   commentLateTag: {
     fontWeight: "bold",
-    color: "#BE123C",
+    color: siteConfig.pdfTheme.primary,
   },
   commentEarlyTag: {
     fontWeight: "bold",
-    color: "#B45309",
+    color: siteConfig.pdfTheme.goldAccent,
   },
   // Principal Signature Footer
   footerContainer: {
@@ -256,13 +256,13 @@ const styles = StyleSheet.create({
   signatureLine: {
     width: "100%",
     borderBottomWidth: 1,
-    borderBottomColor: "#1F2937", // border-gray-800
+    borderBottomColor: siteConfig.pdfTheme.textBody, // border-gray-800
     marginBottom: 4, // mb-1 (1 * 4 = 4)
   },
   signatureLabel: {
     fontSize: 12, // text-xs (12px)
     fontWeight: "bold",
-    color: "#111827", // text-gray-900
+    color: siteConfig.pdfTheme.textBody, // text-gray-900
     textAlign: "center",
   },
 });
@@ -290,22 +290,20 @@ export default function TeacherMonthlyAttendancePdfDocument({
   selectedMonth = "",
   origin = "",
 }) {
-  const logoUrl = origin
-    ? `${origin}${siteConfig.branding.logo}`
-    : siteConfig.branding.logo;
+  const logoUrl = origin ? `${origin}${siteConfig.assets.logo}` : siteConfig.assets.logo;
   const bannerUrl = origin
-    ? `${origin}${siteConfig.branding.bannerRoutine}`
-    : siteConfig.branding.bannerRoutine;
+    ? `${origin}${siteConfig.assets.bannerRoutine || siteConfig.assets.banner}`
+    : siteConfig.assets.bannerRoutine || siteConfig.assets.banner;
   const signatureUrl = origin
-    ? `${origin}${siteConfig.branding.principalSignature}`
-    : siteConfig.branding.principalSignature;
+    ? `${origin}${siteConfig.assets.principalSignature}`
+    : siteConfig.assets.principalSignature;
 
   const teachersSummary = monthlyData?.teachersSummary || [];
 
   return (
     <Document
       title={`Teachers-Monthly-Attendance-${selectedMonth || "Report"}`}
-      author={siteConfig.institution.nameEn}
+      author={siteConfig.name.bn}
       subject="Monthly Teacher Attendance Report"
     >
       <Page size="A4" orientation="landscape" style={styles.page}>
@@ -485,7 +483,7 @@ export default function TeacherMonthlyAttendancePdfDocument({
           <View style={styles.signatureBlock}>
             <View style={styles.signatureImageWrapper}>
               <Image
-                src={signatureUrl}
+                src={siteConfig.assets.principalSignature}
                 style={styles.signatureImage}
                 alt="Principal Signature"
               />

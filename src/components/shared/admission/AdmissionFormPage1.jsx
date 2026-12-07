@@ -1,5 +1,6 @@
 "use client";
 
+import { serverRequest } from "@/lib/serverActionClient";
 import React, { useState, useEffect } from "react";
 import { getAcademyClasses as getAcademyClassesByType } from "@/lib/studentUtils";
 
@@ -112,7 +113,7 @@ export default function AdmissionFormPage1({ formData, handleChange, handleNeste
 
     try {
       const apiKey = `${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`;
-      const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
+      const response = await serverRequest(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
         method: "POST",
         body: data,
       });
@@ -241,7 +242,7 @@ export default function AdmissionFormPage1({ formData, handleChange, handleNeste
             appearance: none;
             -webkit-appearance: none;
             border: none !important;
-            border-bottom: 1px dotted #9ca3af !important;
+            border-bottom: 1px dotted var(--color-text-muted) !important;
             padding: 0 !important;
             background: transparent !important;
           }
@@ -293,7 +294,7 @@ export default function AdmissionFormPage1({ formData, handleChange, handleNeste
 
         {/* সেকশন ১: শিক্ষার্থীর তথ্য বিবরণী */}
         <div className="w-full mb-4 print:mb-2">
-          <div className="bg-[#231f20] text-white font-bold px-4 py-1 text-sm inline-block rounded-r-md mb-4 transform -skew-x-12 print:mb-2 print:py-0.5 print:text-xs">
+          <div className="bg-text-body text-white font-bold px-4 py-1 text-sm inline-block rounded-r-md mb-4 transform -skew-x-12 print:mb-2 print:py-0.5 print:text-xs">
             <span className="inline-block skew-x-12">শিক্ষার্থার তথ্য বিবরণী:</span>
           </div>
 
@@ -531,7 +532,7 @@ export default function AdmissionFormPage1({ formData, handleChange, handleNeste
 
         {/* সেকশন ২: ভর্তিচ্ছু বিভাগ (ছক ও মোবাইল রেস্পন্সিভ কার্ড ভিউ) */}
         <div className="w-full mb-4 print:mb-2">
-          <div className="bg-[#231f20] text-white font-bold px-4 py-1 text-sm inline-block rounded-r-md mb-3 transform -skew-x-12 print:mb-1.5 print:py-0.5 print:text-xs">
+          <div className="bg-text-body text-white font-bold px-4 py-1 text-sm inline-block rounded-r-md mb-3 transform -skew-x-12 print:mb-1.5 print:py-0.5 print:text-xs">
             <span className="inline-block skew-x-12">ভর্তিচ্ছু বিভাগ:</span>
           </div>
 

@@ -77,7 +77,7 @@ export default function PersonDetailsModal({ person, isOpen, onClose, type = "te
         onClick={(e) => e.stopPropagation()}
       >
         {/* টপ ব্যানার ও ক্লোজ বাটন */}
-        <div className="relative h-28 sm:h-32 bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 flex-shrink-0">
+        <div className="relative h-28 sm:h-32 bg-brand-gradient flex-shrink-0">
           <div className="absolute inset-0 bg-[radial-gradient(#d97706_1px,transparent_1px)] [background-size:16px_16px] opacity-15" />
           <button
             type="button"
@@ -101,7 +101,7 @@ export default function PersonDetailsModal({ person, isOpen, onClose, type = "te
                 className="w-full h-full object-cover rounded-xl"
               />
             ) : (
-              <div className="w-full h-full rounded-xl bg-gradient-to-br from-emerald-800 to-emerald-950 flex flex-col items-center justify-center text-white select-none">
+              <div className="w-full h-full rounded-xl bg-brand-gradient flex flex-col items-center justify-center text-white select-none">
                 <span className="text-2xl font-bold font-shalda">
                   {isTeacher ? "উস্তাদ" : "স্টাফ"}
                 </span>

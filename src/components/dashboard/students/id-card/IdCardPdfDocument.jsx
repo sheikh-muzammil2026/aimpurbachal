@@ -1,4 +1,5 @@
 import React from "react";
+import siteConfig from "@/config/siteConfig";
 import {
   Document,
   Page,
@@ -8,17 +9,16 @@ import {
   StyleSheet,
   Font,
 } from "@react-pdf/renderer";
-import { siteConfig } from "@/config/siteConfig";
 
 // বাংলা ফন্ট রেজিস্ট্রেশন (ঐচ্ছিক কিন্তু সুনির্দিষ্ট রেন্ডারিংয়ের জন্য প্রস্তাবিত)
 Font.register({
   family: "HindSiliguri",
-  src: "https://fonts.gstatic.com/ea/hindsiliguri/v1/HindSiliguri-Regular.ttf",
+  src: siteConfig.pdfTheme.fonts.bnRegular,
 });
 
 Font.register({
   family: "HindSiliguriBold",
-  src: "https://fonts.gstatic.com/ea/hindsiliguri/v1/HindSiliguri-Bold.ttf",
+  src: siteConfig.pdfTheme.fonts.bnBold,
 });
 
 const styles = StyleSheet.create({
@@ -27,22 +27,22 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 12,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: siteConfig.pdfTheme.white,
   },
   cardOuter: {
     width: "2.125in",
     height: "3.375in",
     borderWidth: 5,
-    borderColor: "#0022C8",
+    borderColor: siteConfig.pdfTheme.primary,
     padding: 2,
     borderRadius: 8,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: siteConfig.pdfTheme.white,
   },
   cardInner: {
     width: "100%",
     height: "100%",
     borderWidth: 1.5,
-    borderColor: "#1E40AF",
+    borderColor: siteConfig.pdfTheme.primaryDark,
     borderRadius: 5,
     padding: 4,
     flexDirection: "column",
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   headerContainer: {
     width: "100%",
     borderBottomWidth: 1.5,
-    borderBottomColor: "#0022C8",
+    borderBottomColor: siteConfig.pdfTheme.primary,
     paddingBottom: 2,
     alignItems: "center",
   },
@@ -67,19 +67,19 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     marginVertical: 4,
     borderWidth: 1,
-    borderColor: "#0022C8",
+    borderColor: siteConfig.pdfTheme.primary,
   },
   nameText: {
     fontSize: 9,
     fontFamily: "HindSiliguriBold",
-    color: "#000000",
+    color: siteConfig.pdfTheme.black,
     textAlign: "center",
     marginBottom: 2,
   },
   infoText: {
     fontSize: 7.5,
     fontFamily: "HindSiliguri",
-    color: "#1F2937",
+    color: siteConfig.pdfTheme.textBody,
     textAlign: "center",
     marginVertical: 0.5,
   },
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   idTag: {
     fontSize: 8,
     fontFamily: "HindSiliguriBold",
-    color: "#0022C8",
+    color: siteConfig.pdfTheme.primary,
     textAlign: "center",
   },
 });
@@ -108,7 +108,7 @@ export const IdCardPdfDocument = ({ students, getStudentClassDetails }) => {
               <View style={styles.cardInner}>
                 {/* হেডার ও লোগো */}
                 <View style={styles.headerContainer}>
-                  <Image src={siteConfig.branding.iconLogo} style={styles.logo} />
+                  <Image src={siteConfig.assets.logo} style={styles.logo} />
                 </View>
 
                 {/* স্টুডেন্ট ছবি */}

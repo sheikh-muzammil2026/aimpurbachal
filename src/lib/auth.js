@@ -1,52 +1,10 @@
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
-import dns from "node:dns";
-import { siteConfig } from "@/config/siteConfig";
 
-try {
-  dns.setDefaultResultOrder("ipv4first");
-} catch (_) {}
-
-function sanitizeEnvValue(val, keyName = "") {
-  if (!val || typeof val !== "string") return "";
-  let cleaned = val.trim();
-  // Strip accidental wrapping quotes ("..." or '...')
-  while (
-    (cleaned.startsWith('"') && cleaned.endsWith('"')) ||
-    (cleaned.startsWith("'") && cleaned.endsWith("'"))
-  ) {
-    cleaned = cleaned.slice(1, -1).trim();
-  }
-  // Strip accidental "KEY_NAME=" prefix if pasted into Vercel Value box
-  if (keyName) {
-    const prefixRegex = new RegExp(`^${keyName}\\s*=\\s*`, "i");
-    cleaned = cleaned.replace(prefixRegex, "").trim();
-  }
-  // Also strip any wrapping quotes remaining after prefix removal
-  while (
-    (cleaned.startsWith('"') && cleaned.endsWith('"')) ||
-    (cleaned.startsWith("'") && cleaned.endsWith("'"))
-  ) {
-    cleaned = cleaned.slice(1, -1).trim();
-  }
-  // If mongodb:// or mongodb+srv:// appears inside the string after an '=' sign, extract from there
-  if (keyName === "MONGODB_URI" && !cleaned.startsWith("mongodb")) {
-    const match = cleaned.match(/(mongodb(?:\+srv)?:\/\/.+)/i);
-    if (match) {
-      cleaned = match[1].trim().replace(/^["']|["']$/g, "");
-    }
-  }
-  return cleaned;
-}
-
-const dbName =
-  sanitizeEnvValue(process.env.MONGODB_DB_NAME, "MONGODB_DB_NAME") ||
-  siteConfig.db.name ||
-  "aimpurbachal";
+const dbName = process.env.MONGODB_DB_NAME || "aimhabiganj";
 const uri =
-  sanitizeEnvValue(process.env.MONGODB_URI, "MONGODB_URI") ||
-  `mongodb://127.0.0.1:27017/${dbName}`;
+  process.env.MONGODB_URI || `mongodb://127.0.0.1:27017/${dbName}`;
 
 const options = {
   serverSelectionTimeoutMS: 15000,
@@ -69,15 +27,8 @@ function isClientClosed(client) {
 }
 
 function getMongoClient() {
-  if (
-    isClientClosed(global._betterAuthMongoClient) ||
-    global._betterAuthMongoUri !== uri
-  ) {
-    if (global._betterAuthMongoClient) {
-      global._betterAuthMongoClient.close().catch(() => {});
-    }
+  if (isClientClosed(global._betterAuthMongoClient)) {
     global._betterAuthMongoClient = new MongoClient(uri, options);
-    global._betterAuthMongoUri = uri;
   }
   return global._betterAuthMongoClient;
 }
@@ -108,25 +59,12 @@ export const auth = betterAuth({
     transaction: isReplicaSet,
   }),
   secret:
-    sanitizeEnvValue(process.env.BETTER_AUTH_SECRET, "BETTER_AUTH_SECRET") ||
+    process.env.BETTER_AUTH_SECRET ||
     "build-time-secret-placeholder-minimum-32-characters-long",
   baseURL:
-    sanitizeEnvValue(process.env.BETTER_AUTH_URL, "BETTER_AUTH_URL") ||
-    sanitizeEnvValue(process.env.NEXT_PUBLIC_BASE_URI, "NEXT_PUBLIC_BASE_URI") ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
-  trustedOrigins: [
+    process.env.BETTER_AUTH_URL ||
+    process.env.NEXT_PUBLIC_BASE_URI ||
     "http://localhost:3000",
-    "https://aimpurbachal.vercel.app",
-    "https://aimpurbachal.com",
-    "https://www.aimpurbachal.com",
-    ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
-    ...(process.env.BETTER_AUTH_URL
-      ? [sanitizeEnvValue(process.env.BETTER_AUTH_URL, "BETTER_AUTH_URL")]
-      : []),
-    ...(process.env.NEXT_PUBLIC_BASE_URI
-      ? [sanitizeEnvValue(process.env.NEXT_PUBLIC_BASE_URI, "NEXT_PUBLIC_BASE_URI")]
-      : []),
-  ].filter(Boolean),
   emailAndPassword: {
     enabled: true,
     autoSignIn: false,

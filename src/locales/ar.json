@@ -1,12 +1,12 @@
 {
   "header": {
-    "title_bn": "As-Salam Ideal Madrasah (AIM) Purbachal",
-    "title_ar": "مدرسة السلام النموذجية",
-    "title_en": "As-Salam Ideal Madrasah (AIM) Purbachal",
-    "slogan": "\"Aim for Ultimate Success\"",
-    "phone": "+880 1234-567890",
-    "email": "info@assalam.edu.bd",
-    "location": "كازيرباغ (بجوار فورباشال)، روبغانج، نارايانغانج"
+    "title_bn": "{{name.headerEn}}",
+    "title_ar": "{{name.ar}}",
+    "title_en": "{{name.fullEn}}",
+    "slogan": "\"{{slogan.en}}\"",
+    "phone": "{{contacts.primaryPhoneIntl}}",
+    "email": "{{contacts.email}}",
+    "location": "{{address.shortAr}}"
   },
   "menu": {
     "home": "الرئيسية",
@@ -63,12 +63,12 @@
     "login": "تسجيل الدخول",
     "register": "إنشاء حساب",
     "more": "المزيد",
-    "menu_title": "قائمة مدرسة السلام النموذجية فورباشال",
+    "menu_title": "قائمة {{name.ar}}",
     "account_menu": "قائمة الحساب"
   },
   "hero": {
     "notice_label": "تنبيه هام:",
-    "notice_text": "📢 القبول مفتوح لقسمي تحفيظ القرآن الكريم والأكاديمي للعام الدراسي 2026 في مدرسة السلام النموذجية فورباشال! المقاعد محدودة. 🌟 ستبدأ امتحانات الفترة الثانية في 23 أغسطس. يُطلب من جميع الطلاب الحضور في الوقت المحدد.",
+    "notice_text": "{{admissionConfig.urgentNoticeAr}}",
     "slides": [
       {
         "title": "مؤسسة فريدة وموثوقة للتعليم الديني والتربوي",

@@ -1,11 +1,11 @@
-# 🏫 AIM Purbachal - Comprehensive Madrasah Management System
+# 🏫 AIM Habiganj - Comprehensive Madrasah Management System
 
 ![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen.svg)
 ![Tech Stack](https://img.shields.io/badge/Tech-Next.js%20%7C%20Node.js%20%7C%20MongoDB-blue)
 
 **Live Project:** [https://aimhabiganj.vercel.app](https://aibhabiganj.vercel.app)
 
-**AIM Purbachal** (As-Salam Ideal Madrasah (AIM) Purbachal) is a robust, full-stack educational management platform designed to digitize, streamline, and automate the day-to-day operations of modern schools and madrasahs. 
+**AIM Habiganj** (As-Salam Ideal Madrasah) is a robust, full-stack educational management platform designed to digitize, streamline, and automate the day-to-day operations of modern schools and madrasahs. 
 
 ---
 
@@ -17,7 +17,7 @@ Most traditional educational institutions rely heavily on manual, paper-based wo
 4. **Communication Gap:** Parents struggle to get instant updates about their child’s progress, class routines, or immediate answers to institutional queries.
 5. **Scattered Academic Data:** Physical attendance registers and offline files are easily lost, making data retrieval extremely slow.
 
-## 💡 The Solution: How AIM Purbachal Solves These Issues
+## 💡 The Solution: How AIM Habiganj Solves These Issues
 This platform acts as a **centralized digital ecosystem** that brings administration, teachers, students, and parents under one seamless system. 
 
 By automating repetitive administrative tasks, it saves **hundreds of administrative hours** per academic year, ensures data accuracy, and drastically improves the communication bridge between the institution and the community. This project demonstrates my ability to identify real-world business logic problems and solve them using modern web technologies.

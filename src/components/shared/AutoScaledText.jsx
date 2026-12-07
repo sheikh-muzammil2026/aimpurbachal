@@ -5,7 +5,7 @@ export default function AutoScaledText({
   text,
   className = "",
   fontWeight = "bold",
-  fill = "#000",
+  fill = "var(--color-text-body)",
   fontFamily,
 }) {
   return (

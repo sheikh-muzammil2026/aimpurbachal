@@ -1,223 +1,428 @@
 /**
- * Centralized Institutional & Site Configuration Module
- * -----------------------------------------------------
- * Drives both Frontend (RSC & Client Components) and Backend (API routes, auth, print/PDF helpers)
- * via environment variables with safe fallback defaults.
+ * ==============================================================================
+ * CENTRALIZED INSTITUTIONAL CONFIGURATION & WHITE-LABEL BRANDING
+ * ==============================================================================
+ * Developed by: MTM Tech BD (https://mtmtechbd.com)
  *
- * SECURITY NOTE:
- * - Frontend-accessible values use `NEXT_PUBLIC_*` variables.
- * - Backend-only values (such as `MONGODB_DB_NAME`) NEVER use `NEXT_PUBLIC_*` and are only
- *   resolved on the server (`typeof window === "undefined"`).
+ * SINGLE SOURCE OF TRUTH — HOW TO REBRAND FOR A NEW MADRASAH IN 2 MINUTES:
+ * 1. Update ONLY this file (`src/config/siteConfig.js`) with the new institution's
+ *    identity, contacts, address, SEO, logo/signatures, campus GPS, and copy.
+ * 2. Update ONLY `src/app/globals.css` with the new institution's palette tokens
+ *    and `.woff2` font declarations.
+ *
+ * Zero page or component files need to be modified when cloning for a new client.
+ * ==============================================================================
  */
 
 export const siteConfig = {
-  institution: {
-    nameBn:
-      process.env.NEXT_PUBLIC_INSTITUTION_NAME_BN ||
-      "আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল",
-    nameEn:
-      process.env.NEXT_PUBLIC_INSTITUTION_NAME_EN ||
+  // ---------------------------------------------------------------------------
+  // 1. INSTITUTION IDENTITY (Multilingual: Bengali, English, Arabic)
+  // ---------------------------------------------------------------------------
+  name: {
+    bn: "আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল",
+    en: "As-Salam Ideal Madrasah (AIM) Purbachal",
+    ar: "مدرسة السلام المثالية (إيم) بورباتشال",
+    short: "AIM Purbachal",
+    shortBn: "এইম পূর্বাচল",
+    initials: "AIM",
+    fullBn: "আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল, নারায়ণগঞ্জ",
+    fullEn: "As-Salam Ideal Madrasah (AIM) Purbachal, Narayanganj",
+    fullAr: "مدرسة السلام المثالية (إيم) بورباتشال، نارايانغانج",
+    headerBn: "আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল",
+    headerEn: "As-Salam Ideal Madrasah (AIM) Purbachal",
+    upperEn: "AS-SALAM IDEAL MADRASAH (AIM) PURBACHAL",
+  },
+
+  slogan: {
+    bn: "দ্বীনি ও আধুনিক শিক্ষার এক অপূর্ব সমন্বয়",
+    en: "In Search of Desired Knowledge",
+    ar: "الجمع بين الأصالة الشرعية والتميز الأكاديمي",
+    taglineBn: "জ্ঞানের আলোয় আলোকিত হোক আগামী প্রজন্ম",
+    taglineEn: "Aim for Ultimate Success",
+    taglineAr: "نبني أجيالاً متفوقة بالعلم والإيمان والأخلاق",
+  },
+
+  description: {
+    bn: "এইম পূর্বাচল বিদেশী বিশ্ববিদ্যালয় থেকে ডিগ্রি প্রাপ্ত অভিজ্ঞ শিক্ষকমণ্ডলী দ্বারা পরিচালিত একটি আধুনিক ও যুগোপযোগী দ্বীনি শিক্ষাপ্রতিষ্ঠান।",
+    en: "As-Salam Ideal Madrasah (AIM) Purbachal - Combining Islamic and modern education to build ideal citizens for the world and the Hereafter.",
+    ar: "مؤسسة تعليمية حديثة تجمع بين العلوم الإسلامية والعصرية لبناء جيل صالح للدنيا والآخرة.",
+    shortBn:
+      "আধুনিক ও সুশৃঙ্খল আবাসন ব্যবস্থাসহ একাডেমিক শিক্ষা ও হিফজ শিক্ষার এক অনন্য প্রতিষ্ঠান, পূর্বাচল।",
+    shortEn:
+      "A distinguished institution combining authentic Hifz and modern academic education with disciplined residential facilities in Purbachal.",
+  },
+
+  establishedYear: {
+    bn: "২০২৪",
+    en: "2024",
+    displayBn: "২০২৪ খ্রিষ্টাব্দ",
+    displayEn: "Est. 2024",
+  },
+
+  eiin: "138569",
+  registrationNo: {
+    bn: "রেজি নং: ৪৫৮৭৯৬৩২",
+    en: "Reg No: 45879632",
+  },
+
+  academicSession: {
+    currentBn: "২০২৬",
+    currentEn: "2026",
+    upcomingBn: "২০২৭",
+    upcomingEn: "2027",
+  },
+
+  // ---------------------------------------------------------------------------
+  // 2. SEO & METADATA CONFIGURATION
+  // ---------------------------------------------------------------------------
+  seo: {
+    siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://www.aimpurbachal.com",
+    defaultTitle:
+      "As-Salam Ideal Madrasah (AIM) Purbachal | আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল",
+    titleTemplate: "%s | As-Salam Ideal Madrasah (AIM) Purbachal",
+    ogImage: "/og-image.jpg",
+    ogImageWidth: 1200,
+    ogImageHeight: 630,
+    ogImageAlt: "As-Salam Ideal Madrasah (AIM) Purbachal Banner",
+    locale: "bn_BD",
+    keywords: [
+      "aimpurbachal",
       "As-Salam Ideal Madrasah (AIM) Purbachal",
-    nameAr:
-      process.env.NEXT_PUBLIC_INSTITUTION_NAME_AR ||
-      "مدرسة السلام المثالية (إيم) بورباتشال",
-    shortName:
-      process.env.NEXT_PUBLIC_INSTITUTION_SHORT_NAME || "AIM Purbachal",
-    shortNameBn:
-      process.env.NEXT_PUBLIC_INSTITUTION_SHORT_NAME_BN || "এইম পূর্বাচল",
-    acronym: process.env.NEXT_PUBLIC_INSTITUTION_ACRONYM || "AIM",
-    campusNameBn:
-      process.env.NEXT_PUBLIC_INSTITUTION_CAMPUS_BN || "পূর্বাচল ক্যাম্পাস",
-    campusNameEn:
-      process.env.NEXT_PUBLIC_INSTITUTION_CAMPUS_EN || "Purbachal Campus",
-    slogan:
-      process.env.NEXT_PUBLIC_INSTITUTION_SLOGAN_EN ||
-      "In Search of Desired Knowledge",
-    sloganBn:
-      process.env.NEXT_PUBLIC_INSTITUTION_SLOGAN_BN ||
-      "Aim for Ultimate Success",
-    sloganAr:
-      process.env.NEXT_PUBLIC_INSTITUTION_SLOGAN_AR ||
-      "Aim for Ultimate Success",
-    foundedYear: process.env.NEXT_PUBLIC_INSTITUTION_FOUNDED_YEAR || "2024",
-    foundedYearBn:
-      process.env.NEXT_PUBLIC_INSTITUTION_FOUNDED_YEAR_BN || "২০২৪",
-    eiin: process.env.NEXT_PUBLIC_INSTITUTION_EIIN || "১৩৮৫৬৯",
-    eiinEn: process.env.NEXT_PUBLIC_INSTITUTION_EIIN_EN || "138569",
-    govRegNo: process.env.NEXT_PUBLIC_INSTITUTION_GOV_REG_NO || "৪৫৮৭৯৬৩২",
-    govRegNoEn: process.env.NEXT_PUBLIC_INSTITUTION_GOV_REG_NO_EN || "45879632",
-    descriptionBn:
-      process.env.NEXT_PUBLIC_INSTITUTION_DESCRIPTION_BN ||
-      "এইমপূর্বাচল বিদেশী বিশ্ববিদ্যালয় থেকে ডিগ্রি প্রাপ্ত অভিজ্ঞ শিক্ষকমন্ডলী দ্বারা পরিচালিত একটি আধুনিক শিক্ষাপ্রতিষ্ঠান।",
-    descriptionEn:
-      process.env.NEXT_PUBLIC_INSTITUTION_DESCRIPTION_EN ||
-      "As-Salam Ideal Madrasah (AIM) Purbachal - Combining Islamic and modern education to build ideal citizens for the world and the Hereafter.",
-    descriptionAr:
-      process.env.NEXT_PUBLIC_INSTITUTION_DESCRIPTION_AR ||
-      "مؤسسة تعليمية حديثة تجمع بين العلوم الإسلامية والعصرية لبناء جيل صالح للدنيا والآخرة.",
-  },
-
-  branding: {
-    logo: process.env.NEXT_PUBLIC_BRAND_LOGO || "/logo-full-trimmed.png",
-    iconLogo: process.env.NEXT_PUBLIC_BRAND_ICON_LOGO || "/aimlogo1.png",
-    banner: process.env.NEXT_PUBLIC_BRAND_BANNER || "/banner.png",
-    bannerRoutine:
-      process.env.NEXT_PUBLIC_BRAND_BANNER_ROUTINE || "/banner_routine.png",
-    bannerAlt: process.env.NEXT_PUBLIC_BRAND_BANNER_ALT || "madrasah banner",
-    favicon: process.env.NEXT_PUBLIC_BRAND_FAVICON || "/favicon.ico",
-    ogImage: process.env.NEXT_PUBLIC_BRAND_OG_IMAGE || "/og-image.jpg",
-    principalSignature:
-      process.env.NEXT_PUBLIC_PRINCIPAL_SIGNATURE ||
-      "/principle's_signature.png",
-    controllerSignature:
-      process.env.NEXT_PUBLIC_CONTROLLER_SIGNATURE ||
-      "/principle's_signature.png",
-  },
-
-  theme: {
-    primaryColor: process.env.NEXT_PUBLIC_THEME_PRIMARY_COLOR || "#00695C",
-    secondaryColor: process.env.NEXT_PUBLIC_THEME_SECONDARY_COLOR || "#10B981",
-    accentColor: process.env.NEXT_PUBLIC_THEME_ACCENT_COLOR || "#D4AF37",
-    darkBgColor: process.env.NEXT_PUBLIC_THEME_DARK_BG_COLOR || "#022C22",
-  },
-
-  contact: {
-    addressBn:
-      process.env.NEXT_PUBLIC_CONTACT_ADDRESS_BN ||
-      "কাজিরবাগ (পূর্বাচল সংলগ্ন), রূপগঞ্জ, নারায়ণগঞ্জ।",
-    addressEn:
-      process.env.NEXT_PUBLIC_CONTACT_ADDRESS_EN ||
-      "Kazirbag (Adjacent to Purbachal), Rupganj, Narayanganj.",
-    addressAr:
-      process.env.NEXT_PUBLIC_CONTACT_ADDRESS_AR ||
-      "كازيرباغ (المجاور لبورباتشال)، روبغانج، نارايانغانج",
-    shortAddressBn:
-      process.env.NEXT_PUBLIC_CONTACT_SHORT_ADDRESS_BN ||
-      "কাজিরবাগ (পূর্বাচল সংলগ্ন), রূপগঞ্জ, নারায়ণগঞ্জ।",
-    shortAddressEn:
-      process.env.NEXT_PUBLIC_CONTACT_SHORT_ADDRESS_EN ||
-      "Kazirbag (Adjacent to Purbachal), Rupganj, Narayanganj.",
-    upazilaBn: process.env.NEXT_PUBLIC_CONTACT_UPAZILA_BN || "রূপগঞ্জ",
-    upazilaEn: process.env.NEXT_PUBLIC_CONTACT_UPAZILA_EN || "Rupganj",
-    districtBn: process.env.NEXT_PUBLIC_CONTACT_DISTRICT_BN || "নারায়ণগঞ্জ",
-    districtEn: process.env.NEXT_PUBLIC_CONTACT_DISTRICT_EN || "Narayanganj",
-    phonePrimary:
-      process.env.NEXT_PUBLIC_CONTACT_PHONE_PRIMARY || "+880 1992-757431",
-    phonePrimaryBn:
-      process.env.NEXT_PUBLIC_CONTACT_PHONE_PRIMARY_BN || "+88০ ১৯৯২-৭৫৭৪৩১",
-    phonePrimaryDisplay:
-      process.env.NEXT_PUBLIC_CONTACT_PHONE_PRIMARY_DISPLAY ||
-      "+880 1992-757431",
-    phoneSecondary:
-      process.env.NEXT_PUBLIC_CONTACT_PHONE_SECONDARY || "+880 1992-757431",
-    phoneSecondaryBn:
-      process.env.NEXT_PUBLIC_CONTACT_PHONE_SECONDARY_BN || "+৮৮০ ১৯৯২-৭৫৭৪৩১",
-    phoneOfficeDisplayBn:
-      process.env.NEXT_PUBLIC_CONTACT_PHONE_OFFICE_BN ||
-      "+৮৮০ ১৭27-১০৬০০৯, +৮৮০ ১৯৯২-৭৫৭৪৩১",
-    whatsapp: process.env.NEXT_PUBLIC_CONTACT_WHATSAPP || "+880 1727-106009",
-    whatsappLocal:
-      process.env.NEXT_PUBLIC_CONTACT_WHATSAPP_LOCAL || "+880 1727-106009",
-    whatsappDisplay:
-      process.env.NEXT_PUBLIC_CONTACT_WHATSAPP_DISPLAY || "+880 1727-106009",
-    whatsappDisplayBn:
-      process.env.NEXT_PUBLIC_CONTACT_WHATSAPP_DISPLAY_BN || "+৮৮০ ১৭২৭-১০৬০০৯",
-    email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "aimpurbachal@gmail.com",
-    supportHoursBn:
-      process.env.NEXT_PUBLIC_CONTACT_SUPPORT_HOURS_BN ||
-      "সকাল ৮:০০ থেকে রাত ৮:০০ (শুক্রবার বন্ধ)",
-    supportHoursEn:
-      process.env.NEXT_PUBLIC_CONTACT_SUPPORT_HOURS_EN ||
-      "8:00 AM to 8:00 PM (Closed on Friday)",
-    baseUrl: process.env.NEXT_PUBLIC_BASE_URI || "http://localhost:3000",
-    serverApiUrl: process.env.NEXT_PUBLIC_SERVER_API || "http://localhost:5000",
-    apiUrl:
-      process.env.NEXT_PUBLIC_SERVER_API ||
-      process.env.NEXT_PUBLIC_API_URL ||
-      "http://localhost:5000",
-    websiteDomain:
-      process.env.NEXT_PUBLIC_WEBSITE_DOMAIN || "www.aimpurbachal.com",
-    websiteDisplay:
-      process.env.NEXT_PUBLIC_WEBSITE_DISPLAY ||
-      process.env.NEXT_PUBLIC_WEBSITE_DOMAIN ||
-      "www.aimpurbachal.com",
-  },
-
-  social: {
-    facebookUrl:
-      process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK_URL ||
-      "https://www.facebook.com/aimpurbachal",
-    facebookHandle:
-      process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK_HANDLE || "fb.com/aimpurbachal",
-    youtubeUrl:
-      process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE_URL ||
-      "https://www.youtube.com/@aimpurbachal",
-    youtubeHandle:
-      process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE_HANDLE || "@aimpurbachal",
-    linkedinUrl:
-      process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN_URL ||
-      "https://www.linkedin.com/company/aimpurbachal",
-  },
-
-  academic: {
-    currentYearBn: process.env.NEXT_PUBLIC_ACADEMIC_YEAR_BN || "২০২৬",
-    currentYearEn: process.env.NEXT_PUBLIC_ACADEMIC_YEAR_EN || "2026",
-    hijriYearBn: process.env.NEXT_PUBLIC_HIJRI_YEAR_BN || "১৪৪৭-৪৮ হিজরি",
-    banglaYearBn: process.env.NEXT_PUBLIC_BANGLA_YEAR_BN || "১৪৩২-৩৩ বঙ্গাব্দ",
-    currencySymbol: process.env.NEXT_PUBLIC_CURRENCY_SYMBOL || "৳",
-    currencyCode: process.env.NEXT_PUBLIC_CURRENCY_CODE || "BDT",
-    resultPortalEnabled:
-      process.env.NEXT_PUBLIC_RESULT_PORTAL_ENABLED !== "false",
-  },
-
-  payment: {
-    bkashNumber: process.env.NEXT_PUBLIC_PAYMENT_BKASH_NUMBER || "01715-926164",
-    bkashNumberBn:
-      process.env.NEXT_PUBLIC_PAYMENT_BKASH_NUMBER_BN || "০১৭১৫-৯২৬১৬৪",
-    nagadNumber: process.env.NEXT_PUBLIC_PAYMENT_NAGAD_NUMBER || "01831-572652",
-    nagadNumberBn:
-      process.env.NEXT_PUBLIC_PAYMENT_NAGAD_NUMBER_BN || "০১৮৩১-৫৭২৬৫২",
-    bankNameBn:
-      process.env.NEXT_PUBLIC_PAYMENT_BANK_NAME_BN ||
-      "ইসলামী ব্যাংক বাংলাদেশ পিএলসি",
-    bankNameEn:
-      process.env.NEXT_PUBLIC_PAYMENT_BANK_NAME_EN ||
-      "Islami Bank Bangladesh PLC",
-    bankAccountNameBn:
-      process.env.NEXT_PUBLIC_PAYMENT_BANK_ACCOUNT_NAME_BN ||
       "আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল",
-    bankAccountNameEn:
-      process.env.NEXT_PUBLIC_PAYMENT_BANK_ACCOUNT_NAME_EN ||
-      "As-Salam Ideal Madrasah (AIM) Purbachal",
-    bankAccountNoBn:
-      process.env.NEXT_PUBLIC_PAYMENT_BANK_ACCOUNT_NO_BN ||
-      "২০৫০ ২১৭০ ২০০০ ৪৫৮০৯",
-    bankAccountNoEn:
-      process.env.NEXT_PUBLIC_PAYMENT_BANK_ACCOUNT_NO_EN ||
-      "2050 2170 2000 45809",
-    bankBranchBn:
-      process.env.NEXT_PUBLIC_PAYMENT_BANK_BRANCH_BN ||
-      "পূর্বাচল শাখা, নারায়ণগঞ্জ",
-    bankBranchEn:
-      process.env.NEXT_PUBLIC_PAYMENT_BANK_BRANCH_EN ||
-      "Purbachal Branch, Narayanganj",
-    bankRoutingNoBn:
-      process.env.NEXT_PUBLIC_PAYMENT_BANK_ROUTING_NO_BN || "১২৫৬৭০৮৯২",
+      "পূর্বাচল মাদ্রাসা",
+      "Hifz Madrasah Purbachal",
+      "Purbachal Islamic School",
+      "রূপগঞ্জ হিফজ মাদ্রাসা",
+      "best madrasah in purbachal",
+      "ইসলামিক শিক্ষা পূর্বাচল",
+    ],
   },
 
-  geofence: {
-    lat: parseFloat(process.env.NEXT_PUBLIC_MADRASA_LAT || "23.860061"),
-    lng: parseFloat(process.env.NEXT_PUBLIC_MADRASA_LNG || "90.546755"),
-    radiusMeters: parseInt(process.env.NEXT_PUBLIC_MADRASA_RADIUS || "15", 10),
+  // ---------------------------------------------------------------------------
+  // 3. BRANDING, MEDIA & FONT ASSETS
+  // ---------------------------------------------------------------------------
+  assets: {
+    logo: "/aimlogo1.png",
+    favicon: "/favicon.ico",
+    favicon16: "/favicon-16x16.png",
+    favicon32: "/favicon-32x32.png",
+    appleTouchIcon: "/apple-touch-icon.png",
+    manifest: "/site.webmanifest",
+    banner: "/banner.png",
+    bannerRoutine: "/banner_routine.png",
+    bannerWithLogo: "/bannerWithLogo.jpeg",
+    principalSignature: "/principle's_signature.png",
+    controllerSignature: "/principle's_signature.png",
+    controllerSignatureAlt: "/principle's_signature.png",
+    sealImage: "/aimlogo1.png",
+    defaultAvatar: "/default-avatar.png",
+    loginBackground: "/loginBackground.png",
+    registerBackground: "/bg-register.png",
+    fonts: {
+      bornomalaRegular: "/fonts/Bornomala-Regular.woff2",
+      bornomalaBold: "/fonts/Bornomala-Bold.woff2",
+      ubuntuSans: "/fonts/UbuntuSans.woff2",
+    },
   },
 
-  // Server-only database configuration (never exposed to browser bundle)
-  db: {
-    name:
-      typeof window === "undefined"
-        ? process.env.MONGODB_DB_NAME || "aimpurbachal"
-        : undefined,
+  heroSlides: [
+    {
+      image: "/slider/slide1.jpg",
+      titleBn: "দ্বীনি শিক্ষার এক অনন্য নির্ভরযোগ্য প্রতিষ্ঠান",
+      titleEn: "A Trusted Sanctuary for Authentic Islamic Education",
+      titleAr: "صرح تعليمي رائد وموثوق للتعليم الشرعي والأكاديمي",
+      subtitleBn: "জ্ঞানের আলোয় আলোকিত হোক আগামী প্রজন্ম",
+      subtitleEn:
+        "Illuminating the Future Generation with Knowledge and Ethics",
+      subtitleAr: "نبني أجيالاً متفوقة بالعلم والإيمان والأخلاق",
+    },
+    {
+      image: "/slider/slide2.jpg",
+      titleBn: "আধুনিক ও সুশৃঙ্খল আবাসন ব্যবস্থা",
+      titleEn: "Modern & Disciplined Residential Hostel Facilities",
+      titleAr: "سكن داخلي متميز وبيئة تربوية راقية",
+      subtitleBn: "ছাত্রদের মননশীল ও নৈতিক বিকাশে আমরা অঙ্গীকারাবদ্ধ",
+      subtitleEn: "Committed to Spiritual Character and Academic Excellence",
+      subtitleAr: "ملتزمون بغرس السلوك القويم والتميز المستمر",
+    },
+    {
+      image: "/slider/slide3.jpg",
+      titleBn: "হিফজ ও একাডেমিক শিক্ষার চমৎকার সমন্বয়",
+      titleEn: "Seamless Integration of Hifzul Quran & Modern Academics",
+      titleAr: "تكامل فريد بين تحفيظ القرآن الكريم والتعليم الحديث",
+      subtitleBn:
+        "বিদেশী বিশ্ববিদ্যালয় থেকে ডিগ্রি প্রাপ্ত অভিজ্ঞ শিক্ষকমণ্ডলী দ্বারা পরিচালিত",
+      subtitleEn: "Guided by Master Huffaz and Experienced Academic Faculty",
+      subtitleAr: "تحت إشراف نخبة من الحفاظ والقراء والأساتذة المتخصصين",
+    },
+  ],
+
+  // ---------------------------------------------------------------------------
+  // 4. CONTACT & LOCATION INFO
+  // ---------------------------------------------------------------------------
+  contacts: {
+    phone: ["01992-757431", "01727-106009"],
+    phoneBn: ["০১৯৯২-৭৫৭৪৩১", "০১৭২৭-১০৬০০৯"],
+    primaryPhone: "01992-757431",
+    primaryPhoneIntl: "+880 1992-757431",
+    primaryPhoneBn: "০১৯৯২-৭৫৭৪৩১",
+    officePhone: "01727-106009",
+    officePhoneBn: "০১৭২৭-১০৬০০৯",
+    whatsapp: "01727-106009",
+    whatsappRaw: "8801727106009",
+    whatsappBn: "০১৭২৭-১০৬০০৯",
+    email: "aimpurbachal@gmail.com",
+    website: "https://www.aimpurbachal.com",
+    domain: "aimpurbachal.com",
+  },
+
+  address: {
+    bn: "কাজিরবাগ (পূর্বাচল সংলগ্ন), রূপগঞ্জ, নারায়ণগঞ্জ, ঢাকা, বাংলাদেশ।",
+    en: "Kazirbag (Adjacent to Purbachal), Rupganj, Narayanganj, Dhaka, Bangladesh.",
+    ar: "كازيرباغ (المجاور لبورباتشال)، روبغانج، نارايانغانج، دكا، بنغلاديش.",
+    shortBn: "পূর্বাচল, নারায়ণগঞ্জ, বাংলাদেশ",
+    shortEn: "Purbachal, Narayanganj, Bangladesh",
+    shortAr: "بورباتشال، نارايانغانج، بنغلاديش",
+    campusAddressBn: "কাজিরবাগ (পূর্বাচল সংলগ্ন), রূপগঞ্জ, নারায়ণগঞ্জ",
+    district: "নারায়ণগঞ্জ",
+    districtEn: "Narayanganj",
+    division: "ঢাকা",
+    divisionEn: "Dhaka",
+    country: "বাংলাদেশ",
+    countryEn: "Bangladesh",
+  },
+
+  campus: {
+    latitude: parseFloat(process.env.NEXT_PUBLIC_MADRASA_LAT || "23.860061"),
+    longitude: parseFloat(process.env.NEXT_PUBLIC_MADRASA_LNG || "90.546755"),
+    radiusMeters: parseFloat(process.env.NEXT_PUBLIC_MADRASA_RADIUS || "15"),
+    maxAllowedAccuracyMeters: 500,
+    accuracyToleranceMeters: 50,
+    nameBn: "আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল ক্যাম্পাস",
+    nameEn: "As-Salam Ideal Madrasah (AIM) Purbachal Campus",
+    timezone: "Asia/Dhaka",
+  },
+
+  officeHours: {
+    bn: "শনিবার - বৃহস্পতিবার: সকাল ৮:০০ - রাত ৮:০০ (শুক্রবার বন্ধ)",
+    en: "Saturday - Thursday: 8:00 AM - 8:00 PM (Friday Closed)",
+    ar: "السبت - الخميس: ٨:٠٠ ص - ٨:٠٠ م (الجمعة عطلة)",
+  },
+
+  googleMapEmbedUrl:
+    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3649.5!2d90.546755!3d23.860061!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjPCsDUxJzM2LjIiTiA5MMKwMzInNDguMyJF!5e0!3m2!1sen!2sbd!4v1620000000000!5m2!1sen!2sbd",
+
+  // ---------------------------------------------------------------------------
+  // 5. SOCIAL MEDIA & DEVELOPER CREDIT
+  // ---------------------------------------------------------------------------
+  socials: {
+    facebook: "https://www.facebook.com/aimpurbachal",
+    facebookHandle: "aimpurbachal",
+    youtube: "https://www.youtube.com/@aimpurbachal",
+    youtubeHandle: "@aimpurbachal",
+    whatsapp: "https://wa.me/8801727106009",
+  },
+
+  developer: {
+    name: "MTM Tech BD",
+    shortName: "MTM Tech",
+    url: "https://mtmtechbd.com",
+    creditText: {
+      bn: "কারিগরি সহযোগিতায়",
+      en: "Developed by",
+      ar: "تطوير بواسطة",
+    },
+  },
+
+  // ---------------------------------------------------------------------------
+  // 6. ADMISSION CONFIGURATION & NOTICES
+  // ---------------------------------------------------------------------------
+  admissionConfig: {
+    isOpen: true,
+    academicYearBn: "২০২৭",
+    academicYearEn: "2027",
+    formRoute: "/admission/form",
+    badgeText: {
+      bn: "নতুন শিক্ষাবর্ষে ভর্তি চলছে",
+      en: "Admissions Open for New Session",
+      ar: "باب القبول والتسجيل مفتوح",
+    },
+    urgentNoticeBn:
+      "📢 আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল-এ নতুন শিক্ষাবর্ষে নূরানী, নাজেরা, হিফজ ও একাডেমিক বিভাগে ভর্তি চলছে! আসন সংখ্যা সীমিত।",
+    urgentNoticeEn:
+      "📢 Admissions are now open for Noorani, Nazera, Hifz, and Academic sections at As-Salam Ideal Madrasah (AIM) Purbachal! Limited seats available.",
+    urgentNoticeAr:
+      "📢 القبول مفتوح لقسمي تحفيظ القرآن الكريم والأكاديمي للعام الدراسي الجديد في مدرسة السلام المثالية (إيم) بورباتشال! المقاعد محدودة.",
+  },
+
+  // ---------------------------------------------------------------------------
+  // 7. ACADEMICS, PRINT, ID CARD & ASSISTANT DEFAULTS
+  // ---------------------------------------------------------------------------
+  academics: {
+    strictClassOrder: [
+      "প্লে",
+      "নার্সারি",
+      "প্রথম",
+      "দ্বিতীয়",
+      "তৃতীয়",
+      "চতুর্থ",
+      "পঞ্চম",
+      "ষষ্ঠ",
+      "সপ্তম",
+      "অষ্টম",
+      "নবম",
+      "দশম",
+      "কায়দা/আমপারা",
+      "নাজেরা",
+      "সবক",
+      "শুনানি",
+      "হিফজ",
+    ],
+    defaultExamLabelBn: "২য় সাময়িক পরীক্ষা",
+  },
+
+  roles: {
+    principal: "প্রিন্সিপাল",
+    principalEn: "Principal",
+    controller: "পরীক্ষা নিয়ন্ত্রক",
+    controllerEn: "Controller of Examinations",
+    preparer: "প্রস্তুতকারী / অফিস সহকারী",
+    guardian: "অভিভাবকের স্বাক্ষর",
+    accountant: "হিসাবরক্ষক",
+  },
+
+  idCard: {
+    orgCode: "AIM",
+    lostReturnNoteEn:
+      "If found, please return this card to the Madrasah Office or contact the official number listed below.",
+    lostReturnNoteBn:
+      "কার্ডটি হারানো অবস্থায় পাওয়া গেলে অনুগ্রহ করে মাদরাসা অফিসে জমা দিন অথবা নিচের নম্বরে যোগাযোগ করুন।",
+    whatsappDefaultMessage:
+      "আসসালামু আলাইকুম, আমি প্রতিষ্ঠান সম্পর্কে জানতে চাই।",
+  },
+
+  assistant: {
+    chatbotWelcomeBn:
+      "আস-সালামু আলাইকুম! আমি আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল-এর এআই সহকারী। ভর্তি, শিক্ষা কার্যক্রম, আবাসন বা নোটিশ সম্পর্কে যেকোনো প্রশ্ন করুন।",
+    fatwaHeaderBadgeBn: "শরয়ী ফতোয়া অনুসন্ধান ও রেফারেন্স সেবা",
+  },
+
+  // ---------------------------------------------------------------------------
+  // 8. PDF THEME BRIDGE (For @react-pdf/renderer documents which cannot read CSS vars)
+  // Keep in sync with `src/app/globals.css` `:root` palette when rebranding.
+  // ---------------------------------------------------------------------------
+  pdfTheme: {
+    primary: "#00695C",
+    primaryDark: "#022C22",
+    accent: "#10B981",
+    accentHover: "#059669",
+    borderSoft: "#6EE7B7",
+    surfaceTint: "#ECFDF5",
+    surfaceSubtle: "#F8FAFC",
+    textBody: "#1E293B",
+    textMuted: "#475569",
+    white: "#FFFFFF",
+    black: "#000000",
+    goldAccent: "#D4AF37",
+    danger: "#DC2626",
+    success: "#047857",
+    fonts: {
+      bnRegular: "/fonts/Bornomala-Regular.woff2",
+      bnBold: "/fonts/Bornomala-Bold.woff2",
+      enRegular: "/fonts/UbuntuSans.woff2",
+    },
   },
 };
+
+/**
+ * Localized helper function to retrieve translated field cleanly
+ * @param {Object|string} fieldObject - e.g. siteConfig.name
+ * @param {string} lang - 'bn' | 'en' | 'ar'
+ * @param {string} fallback - 'bn'
+ * @returns {string}
+ */
+export function getSiteText(fieldObject, lang = "bn", fallback = "bn") {
+  if (!fieldObject) return "";
+  if (typeof fieldObject === "string") return fieldObject;
+  return fieldObject[lang] || fieldObject[fallback] || fieldObject.bn || "";
+}
+
+/**
+ * Builds Next.js App Router metadata dynamically from siteConfig.
+ * @param {Object} [overrides]
+ */
+export function getSiteMetadata(overrides = {}) {
+  const baseUrl = siteConfig.seo.siteUrl;
+  const title = overrides.title || {
+    default: siteConfig.seo.defaultTitle,
+    template: siteConfig.seo.titleTemplate,
+  };
+  const description = overrides.description || siteConfig.description.shortBn;
+
+  return {
+    metadataBase: new URL(baseUrl),
+    title,
+    description,
+    keywords: overrides.keywords || siteConfig.seo.keywords,
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
+    },
+    openGraph: {
+      title: typeof title === "string" ? title : siteConfig.seo.defaultTitle,
+      description,
+      url: baseUrl,
+      siteName: siteConfig.name.headerEn,
+      images: [
+        {
+          url: siteConfig.seo.ogImage,
+          width: siteConfig.seo.ogImageWidth,
+          height: siteConfig.seo.ogImageHeight,
+          alt: siteConfig.seo.ogImageAlt,
+        },
+      ],
+      locale: siteConfig.seo.locale,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: siteConfig.name.fullEn,
+      description,
+      images: [siteConfig.seo.ogImage],
+    },
+    alternates: {
+      canonical: baseUrl,
+    },
+  };
+}
+
+/**
+ * Resolves `{{path.to.value}}` placeholders inside locale strings using siteConfig.
+ * Example: "{{name.headerBn}} মেনু" -> "আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল মেনু"
+ */
+export function interpolateSiteTokens(value) {
+  if (typeof value !== "string" || !value.includes("{{")) {
+    return value;
+  }
+  return value.replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g, (_, tokenPath) => {
+    const parts = tokenPath.split(".");
+    let cur = siteConfig;
+    for (const part of parts) {
+      if (cur && typeof cur === "object" && part in cur) {
+        cur = cur[part];
+      } else {
+        return "";
+      }
+    }
+    return cur == null ? "" : String(cur);
+  });
+}
 
 export default siteConfig;

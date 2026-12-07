@@ -1,10 +1,10 @@
-import LoginPage from '@/components/public/auth/login';
-import React from 'react';
+import LoginPage from "@/components/public/auth/login";
+import { getSiteMetadata } from "@/config/siteConfig";
 
-const page = () => {
-    return (
-        <LoginPage />
-    );
-};
+export const metadata = getSiteMetadata({
+  title: "লগইন | Login",
+});
 
-export default page;
+export default function Page() {
+  return <LoginPage />;
+}

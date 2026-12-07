@@ -1,12 +1,12 @@
 {
   "header": {
-    "title_bn": "আস সালাম আইডিয়াল মাদরাসা (এইম) পুর্বাচল",
-    "title_ar": "مدرسة السلام النموذجية",
-    "title_en": "As-Salam Ideal Madrasah (AIM) Purbachal",
-    "slogan": "\"Aim for Ultimate Success\"",
-    "phone": "+৮৮০১২৩৪৫৬৭৮৯০",
-    "email": "info@assalam.edu.bd",
-    "location": "কাজিরবাগ (পুর্বাচল সংলগ্ন), রূপগঞ্জ, নারায়ণগঞ্জ।"
+    "title_bn": "{{name.headerBn}}",
+    "title_ar": "{{name.ar}}",
+    "title_en": "{{name.fullEn}}",
+    "slogan": "\"{{slogan.en}}\"",
+    "phone": "{{contacts.primaryPhoneIntl}}",
+    "email": "{{contacts.email}}",
+    "location": "{{address.shortBn}}"
   },
   "menu": {
     "home": "হোম",
@@ -63,12 +63,12 @@
     "login": "লগইন",
     "register": "নিবন্ধন",
     "more": "অন্যান্য",
-    "menu_title": "আস সালাম আইডিয়াল মাদরাসা (এইম) পুর্বাচল মেনু",
+    "menu_title": "{{name.headerBn}} মেনু",
     "account_menu": "অ্যাকাউন্ট মেনু"
   },
   "hero": {
     "notice_label": "জরুরী নোটিশ:",
-    "notice_text": "📢 আস সালাম আইডিয়াল মাদরাসা (এইম) পুর্বাচল-এ ২০২৬ শিক্ষাবর্ষে হিফজ ও একাডেমিক বিভাগে ভর্তি চলছে! আসন সংখ্যা সীমিত। 🌟 আগামী ২৩ আগস্ট থেকে দ্বিতীয় সাময়িক পরীক্ষা শুরু হতে যাচ্ছে। সকল ছাত্রদের যথাসময়ে উপস্থিত থাকার নির্দেশ দেওয়া হলো।",
+    "notice_text": "{{admissionConfig.urgentNoticeBn}}",
     "slides": [
       {
         "title": "দ্বীনি শিক্ষার এক অনন্য নির্ভরযোগ্য প্রতিষ্ঠান",

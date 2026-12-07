@@ -85,6 +85,19 @@ export default function ExpenseVoucherHtmlLayout({
   const deficit =
     !isIncome && totalAmount > advanceAmount ? totalAmount - advanceAmount : 0;
   const fundLabel = tx.fundNameBn || tx.fundName || "";
+  const logoSrc =
+    siteConfig.assets?.logo || siteConfig.branding?.iconLogo ;
+  const bannerSrc =
+    siteConfig.assets?.banner || siteConfig.branding?.banner || "/banner.png";
+  const institutionNameEn =
+    siteConfig.name?.en ||
+    siteConfig.institution?.nameEn ||
+    siteConfig.name?.short ||
+    "Institution";
+  const bannerAlt =
+    siteConfig.branding?.bannerAlt || `${siteConfig.name?.short || "AIM"} Banner`;
+  const addressBn =
+    siteConfig.address?.bn || siteConfig.contact?.addressBn || "";
 
   return (
     <div
@@ -93,11 +106,11 @@ export default function ExpenseVoucherHtmlLayout({
       className="expense-voucher-a5-sheet voucher-print-root font-bornomala relative bg-white box-border flex flex-col justify-between w-[148mm] max-w-full min-h-[209mm] mx-auto p-[6mm] text-gray-900"
     >
       {/* Admit Card Style Gold Double Border Frame */}
-      <div className="w-full flex-1 border-[4px] border-double border-[#C5A059] p-3 flex flex-col justify-between box-border relative bg-white">
+      <div className="w-full flex-1 border-[4px] border-double border-gold-accent p-3 flex flex-col justify-between box-border relative bg-white">
         {/* Background Watermark (Exact Admit Card Styling) */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 opacity-[0.08]">
           <Image
-            src={siteConfig.branding.iconLogo}
+            src={logoSrc}
             alt="Watermark Logo"
             width={260}
             height={260}
@@ -115,8 +128,8 @@ export default function ExpenseVoucherHtmlLayout({
             <div className="flex justify-between items-center relative gap-2 flex-shrink-0 w-full overflow-hidden">
               <div className="w-20 h-20 rounded-full overflow-hidden flex-shrink-0 relative flex items-center justify-center">
                 <Image
-                  src={siteConfig.branding.iconLogo}
-                  alt={siteConfig.institution.nameEn}
+                  src={logoSrc}
+                  alt={institutionNameEn}
                   width={120}
                   height={120}
                   unoptimized
@@ -128,8 +141,8 @@ export default function ExpenseVoucherHtmlLayout({
               <div className="flex-1 text-center min-w-0">
                 <div className="w-full text-center">
                   <Image
-                    src={siteConfig.branding.banner}
-                    alt={siteConfig.branding.bannerAlt}
+                    src={bannerSrc}
+                    alt={bannerAlt}
                     width={1200}
                     height={240}
                     unoptimized
@@ -138,13 +151,13 @@ export default function ExpenseVoucherHtmlLayout({
                   />
                 </div>
                 <p className="text-[9.5px] font-semibold text-gray-700 leading-tight mt-0.5">
-                  {siteConfig.contact.addressBn}
+                  {addressBn}
                 </p>
               </div>
             </div>
 
             {/* 2. Gold Double Divider & Emerald Title Pill */}
-            <div className="border-t-4 border-double border-[#C5A059] pt-1.5 text-center">
+            <div className="border-t-4 border-double border-gold-accent pt-1.5 text-center">
               <div className="inline-block bg-emerald-800 text-white px-4 py-0.5 rounded-full border-2 border-emerald-600 shadow-sm mb-1">
                 <h2 className="text-xs font-bold tracking-wider leading-tight">
                   {title}
@@ -269,7 +282,7 @@ export default function ExpenseVoucherHtmlLayout({
             </div>
 
             {deficit > 0 && (
-              <div className="mx-1 px-2 py-1 rounded border border-[#C5A059] bg-rose-50/70 flex items-center justify-between text-[10px] font-bold">
+              <div className="mx-1 px-2 py-1 rounded border border-gold-accent bg-rose-50/70 flex items-center justify-between text-[10px] font-bold">
                 <span className="text-rose-900">
                   ঘাটতি / সমন্বয়যোগ্য পরিমাণ: ৳{" "}
                   {formatBanglaNumber(deficit.toLocaleString("bn-BD"))}
@@ -294,27 +307,27 @@ export default function ExpenseVoucherHtmlLayout({
               {isIncome ? "আয়ের খাতসমূহের বিবরণ" : "ব্যয়ের খাত ও বিবরণ"}
             </h3>
 
-            <table className="w-full table-fixed border-collapse border border-[#C5A059] text-[10.5px] bg-[#FDFBF7]/75">
+            <table className="w-full table-fixed border-collapse border border-gold-accent text-[10.5px] bg-voucher-bg/75">
               <thead>
-                <tr className="bg-[#C5A059]/15 text-gray-900">
-                  <th className="border border-[#C5A059] px-1.5 py-1 text-center font-bold w-11">
+                <tr className="bg-gold-accent/15 text-gray-900">
+                  <th className="border border-gold-accent px-1.5 py-1 text-center font-bold w-11">
                     ক্রমিক
                   </th>
-                  <th className="border border-[#C5A059] px-2 py-1 text-left font-bold">
+                  <th className="border border-gold-accent px-2 py-1 text-left font-bold">
                     বিবরণ
                   </th>
-                  <th className="border border-[#C5A059] px-2 py-1 text-right font-bold w-26">
+                  <th className="border border-gold-accent px-2 py-1 text-right font-bold w-26">
                     টাকার পরিমাণ
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {tx.items?.map((item, index) => (
-                  <tr key={index} className="hover:bg-[#F5EEDC]/50">
-                    <td className="border border-[#C5A059] px-1.5 py-1 text-center text-gray-800 align-top">
+                  <tr key={index} className="hover:bg-voucher-tint/50">
+                    <td className="border border-gold-accent px-1.5 py-1 text-center text-gray-800 align-top">
                       {formatBanglaNumber(index + 1)}
                     </td>
-                    <td className="border border-[#C5A059] px-2 py-1 text-gray-900 font-semibold break-words align-top">
+                    <td className="border border-gold-accent px-2 py-1 text-gray-900 font-semibold break-words align-top">
                       <div>{item.head}</div>
                       {!isIncome && (item.institutionName || item.shopVoucher) && (
                         <div className="text-[8.5px] text-gray-600 font-normal mt-0.5 leading-tight">
@@ -332,7 +345,7 @@ export default function ExpenseVoucherHtmlLayout({
                         </div>
                       )}
                     </td>
-                    <td className="border border-[#C5A059] px-2 py-1 text-right font-bold text-gray-900 whitespace-nowrap align-top">
+                    <td className="border border-gold-accent px-2 py-1 text-right font-bold text-gray-900 whitespace-nowrap align-top">
                       ৳{" "}
                       {formatBanglaNumber(
                         Number(item.amount || 0).toLocaleString("bn-BD"),
@@ -343,14 +356,14 @@ export default function ExpenseVoucherHtmlLayout({
 
                 {isIncome && tx.discount > 0 && (
                   <>
-                    <tr className="bg-[#FDFBF7] font-semibold print:hidden">
+                    <tr className="bg-voucher-bg font-semibold print:hidden">
                       <td
                         colSpan="2"
-                        className="border border-[#C5A059] px-2 py-1 text-right text-gray-700"
+                        className="border border-gold-accent px-2 py-1 text-right text-gray-700"
                       >
                         আসল মোট:
                       </td>
-                      <td className="border border-[#C5A059] px-2 py-1 text-right whitespace-nowrap text-gray-800">
+                      <td className="border border-gold-accent px-2 py-1 text-right whitespace-nowrap text-gray-800">
                         ৳{" "}
                         {formatBanglaNumber(
                           (tx.totalIncome + tx.discount).toLocaleString(
@@ -362,11 +375,11 @@ export default function ExpenseVoucherHtmlLayout({
                     <tr className="bg-rose-50/50 text-rose-800 font-bold print:hidden">
                       <td
                         colSpan="2"
-                        className="border border-[#C5A059] px-2 py-1 text-right"
+                        className="border border-gold-accent px-2 py-1 text-right"
                       >
                         ছাড়:
                       </td>
-                      <td className="border border-[#C5A059] px-2 py-1 text-right whitespace-nowrap">
+                      <td className="border border-gold-accent px-2 py-1 text-right whitespace-nowrap">
                         - ৳{" "}
                         {formatBanglaNumber(tx.discount.toLocaleString("bn-BD"))}
                       </td>
@@ -377,11 +390,11 @@ export default function ExpenseVoucherHtmlLayout({
                 <tr className="bg-emerald-800/10 font-bold text-gray-950">
                   <td
                     colSpan="2"
-                    className="border border-[#C5A059] px-2 py-1.5 text-right text-[11px]"
+                    className="border border-gold-accent px-2 py-1.5 text-right text-[11px]"
                   >
                     সর্বমোট:
                   </td>
-                  <td className="border border-[#C5A059] px-2 py-1.5 text-right text-[11.5px] font-bold whitespace-nowrap text-emerald-950">
+                  <td className="border border-gold-accent px-2 py-1.5 text-right text-[11.5px] font-bold whitespace-nowrap text-emerald-950">
                     ৳ {formatBanglaNumber(totalAmount.toLocaleString("bn-BD"))}
                   </td>
                 </tr>
@@ -389,7 +402,7 @@ export default function ExpenseVoucherHtmlLayout({
             </table>
 
             {/* Amount in Words (কথায়) */}
-            <div className="mt-1.5 px-2 py-1 border border-[#C5A059] bg-[#FDFBF7]/90 text-[10px] leading-snug">
+            <div className="mt-1.5 px-2 py-1 border border-gold-accent bg-voucher-bg/90 text-[10px] leading-snug">
               <span className="font-bold text-gray-900">কথায়: </span>
               <span className="font-semibold text-gray-800">
                 {amountToBanglaWords(totalAmount)}
@@ -398,7 +411,7 @@ export default function ExpenseVoucherHtmlLayout({
 
             {/* Remarks Section */}
             {tx.description && (
-              <div className="mt-1.5 px-2 py-1 border border-dotted border-[#C5A059] bg-white/80 text-[9.5px] leading-snug break-words">
+              <div className="mt-1.5 px-2 py-1 border border-dotted border-gold-accent bg-white/80 text-[9.5px] leading-snug break-words">
                 <span className="font-bold text-gray-800">
                   বিবরণ / মন্তব্য:{" "}
                 </span>

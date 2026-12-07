@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import siteConfig from "@/config/siteConfig";
 import {
   LayoutDashboard,
   GraduationCap,
@@ -17,14 +18,14 @@ import {
   UserCheck,
   Shield,
   Settings,
+  MessageSquareQuote,
+  Frame,
 } from "lucide-react";
 import { IoNotificationsCircle } from "react-icons/io5";
-import { siteConfig } from "@/config/siteConfig";
 
-const API_BASE = siteConfig.contact.serverApiUrl;
-
-export default function Sidebar() {
+export default function Sidebar({ initialUser = null }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [openDropdown, setOpenDropdown] = useState(null);
   const [openNestedSubmenus, setOpenNestedSubmenus] = useState({});
 
@@ -67,36 +68,10 @@ export default function Sidebar() {
   // বটম মেনুর ড্রয়ার স্টেট ট্র্যাকিং
   const [activeMobileDrawer, setActiveMobileDrawer] = useState(null); // 'full' (অন্যান্য) অথবা নির্দিষ্ট item object
 
-  // Better Auth থেকে সেশন ডেটা
+  // Better Auth সেশন ও SSR-supplied initialUser (zero client-side fetch)
   const { data: session, isPending, refetch } = authClient.useSession();
-  const [liveUser, setLiveUser] = useState(null);
+  const liveUser = initialUser;
 
-  // Sync user role and permissions from DB
-  const syncUserData = useCallback(async () => {
-    try {
-      const email = session?.user?.email || "";
-      const query = email ? `?email=${encodeURIComponent(email)}` : "";
-      const res = await fetch(`${API_BASE}/api/user/me${query}`, {
-        headers: email ? { "x-user-email": email } : {},
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success && data.user) {
-          setLiveUser(data.user);
-        }
-      }
-    } catch (e) {
-      console.warn("Failed to sync user data in sidebar:", e);
-    }
-  }, [session?.user?.email]);
-
-  useEffect(() => {
-    if (session?.user) {
-      syncUserData();
-    }
-  }, [session, syncUserData]);
-
-  // Reactive listener for permission changes across tabs and windows
   useEffect(() => {
     let channel;
     try {
@@ -106,29 +81,26 @@ export default function Sidebar() {
           event.data?.type === "PERMISSIONS_UPDATED" ||
           event.data?.type === "ROLE_UPDATED"
         ) {
-          syncUserData();
+          router.refresh();
           if (typeof refetch === "function") refetch();
         }
       };
     } catch (_) {}
 
     const handleCustomSync = () => {
-      syncUserData();
+      router.refresh();
       if (typeof refetch === "function") refetch();
     };
 
     window.addEventListener("aim-auth-sync", handleCustomSync);
     window.addEventListener("storage", handleCustomSync);
 
-    const interval = setInterval(syncUserData, 15000);
-
     return () => {
       if (channel) channel.close();
       window.removeEventListener("aim-auth-sync", handleCustomSync);
       window.removeEventListener("storage", handleCustomSync);
-      clearInterval(interval);
     };
-  }, [syncUserData, refetch]);
+  }, [router, refetch]);
 
   const user = liveUser || session?.user;
   const userRole = (
@@ -224,16 +196,20 @@ export default function Sidebar() {
                   title: "সীট প্ল্যান",
                   submenu: [
                     {
-                      title: "সীট প্ল্যান এন্ট্রি",
-                      href: "/dashboard/shared/academics/exam-results/exam/seat-plan/seat-plan-entry",
+                      title: "সীট এন্ট্রি",
+                      href: "/dashboard/shared/academics/exam-results/exam/seat-plan/seat-entry",
                     },
                     {
-                      title: "হল ও ক্লাস ভিত্তিক সামারি",
+                      title: "হল ভিত্তিক ছাত্র সংখ্যা",
                       href: "/dashboard/shared/academics/exam-results/exam/seat-plan/Hall&Class-wise-summary",
                     },
                     {
-                      title: "হল ভিত্তিক ম্যাপ",
-                      href: "/dashboard/shared/academics/exam-results/exam/seat-plan/hall-wise-map",
+                      title: "হলের ম্যাপ",
+                      href: "/dashboard/shared/academics/exam-results/exam/seat-plan/hall-map",
+                    },
+                    {
+                      title: "আসন স্টিকার",
+                      href: "/dashboard/shared/academics/exam-results/exam/seat-plan/seat-stickers",
                     },
                   ],
                 },
@@ -286,9 +262,9 @@ export default function Sidebar() {
     },
     {
       id: "gallery",
-      title: "মিডিয়া গ্যালারি",
+      title: "গ্যালারি",
       icon: "🖼️",
-      lucideIcon: <Sparkles className="w-5 h-5" />,
+      lucideIcon: <Frame className="w-5 h-5" />,
       roles: ["admin", "teacher"],
       permissions: ["manage_gallery"],
       dropdown: [
@@ -432,6 +408,14 @@ export default function Sidebar() {
       roles: ["admin"],
     },
     {
+      id: "parent-management",
+      title: "অভিভাবক ব্যবস্থাপনা",
+      icon: "💬",
+      lucideIcon: <MessageSquareQuote className="w-5 h-5" />,
+      href: "/dashboard/admin/parent-management",
+      roles: ["admin"],
+    },
+    {
       id: "staff-corner",
       title: "স্টাফ কর্নার",
       icon: "👤",
@@ -476,6 +460,10 @@ export default function Sidebar() {
   ];
 
   const isItemAllowed = (item) => {
+    // Parent Portal is strictly isolated to Admin role only
+    if (item.id === "parent-portal") {
+      return userRole === "admin" || userRole === "superadmin";
+    }
     // Parent Corner and Staff Corner are strictly isolated to their respective roles
     if (item.id === "parent-corner") {
       return userRole === "parent";
@@ -600,25 +588,23 @@ export default function Sidebar() {
           <button
             type="button"
             onClick={() => toggleNestedSubmenu(node.title, node)}
-            className={`w-full flex items-center justify-between py-2 px-3 text-[11px] sm:text-xs rounded-lg transition-all duration-200 font-semibold ${
-              isOpen || isActive
-                ? "text-amber-350 bg-emerald-900/40 text-amber-300"
-                : "text-emerald-200/80 hover:text-white hover:bg-emerald-800/20"
-            }`}
+            className={`w-full flex items-center justify-between py-2 px-3 text-[11px] sm:text-xs rounded-lg transition-all duration-200 font-semibold ${isOpen || isActive
+              ? "text-white bg-accent-hover/50 font-bold"
+              : "text-border-soft hover:text-white hover:bg-accent-hover/20"
+              }`}
             style={{ paddingLeft: `${12 + level * 8}px` }}
           >
             <span className="truncate">📂 {node.title}</span>
             <span
-              className={`text-[8px] transition-transform duration-200 ml-1 ${
-                isOpen ? "rotate-180" : ""
-              }`}
+              className={`text-[8px] transition-transform duration-200 ml-1 ${isOpen ? "rotate-180" : ""
+                }`}
             >
               ▼
             </span>
           </button>
 
           {isOpen && (
-            <div className="pl-3 space-y-1 ml-2 overflow-hidden transition-all duration-200 border-l border-emerald-700/50">
+            <div className="pl-3 space-y-1 ml-2 overflow-hidden transition-all duration-200 border-l border-border-soft/40">
               {node.submenu.map((child, childIdx) =>
                 renderDesktopSubmenu(child, childIdx, level + 1),
               )}
@@ -633,11 +619,10 @@ export default function Sidebar() {
       <Link
         key={node.href || index}
         href={node.href || "#"}
-        className={`block py-1.5 px-3 text-[10px] sm:text-[11px] rounded-md transition-all duration-200 font-medium ${
-          isChildActive
-            ? "text-amber-400 font-bold bg-emerald-900/60 border-l-2 border-amber-400 pl-2"
-            : "text-emerald-300/70 hover:text-white hover:bg-emerald-800/10 hover:pl-4"
-        }`}
+        className={`block py-1.5 px-3 text-[10px] sm:text-[11px] rounded-md transition-all duration-200 font-medium ${isChildActive
+          ? "text-white font-bold bg-accent/50 border-l-2 border-white pl-2"
+          : "text-border-soft hover:text-white hover:bg-accent-hover/20 hover:pl-4"
+          }`}
         style={{ paddingLeft: `${12 + level * 6}px` }}
       >
         {level === 0 ? "✨" : "✦"} {node.title}
@@ -656,28 +641,26 @@ export default function Sidebar() {
           <button
             type="button"
             onClick={() => toggleNestedSubmenu(node.title, node)}
-            className={`w-full flex items-center justify-between p-3 rounded-xl border text-xs font-bold transition-all ${
-              isOpen || isAnyChildActive
-                ? "bg-emerald-900 text-amber-300 border-amber-400"
-                : "bg-emerald-950/50 text-emerald-100 border-emerald-800/40"
-            }`}
+            className={`w-full flex items-center justify-between p-3 rounded-xl border text-xs font-bold transition-all ${isOpen || isAnyChildActive
+              ? "bg-accent text-white border-white"
+              : "bg-primary-hover/50 text-surface-tint border-border-soft/30"
+              }`}
             style={{ paddingLeft: `${12 + level * 8}px` }}
           >
             <div className="flex items-center gap-3 truncate">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300 flex-shrink-0" />
+              <Sparkles className="w-3.5 h-3.5 text-border-soft flex-shrink-0" />
               <span className="truncate">📂 {node.title}</span>
             </div>
             <span
-              className={`text-[8px] transition-transform duration-200 ml-1 ${
-                isOpen ? "rotate-180" : ""
-              }`}
+              className={`text-[8px] transition-transform duration-200 ml-1 ${isOpen ? "rotate-180" : ""
+                }`}
             >
               ▼
             </span>
           </button>
 
           {isOpen && (
-            <div className="pl-4 space-y-2 py-1 border-l border-emerald-700/40 ml-2">
+            <div className="pl-4 space-y-2 py-1 border-l border-border-soft/40 ml-2">
               {node.submenu.map((subChild, childIdx) =>
                 renderMobileActiveSubmenu(subChild, childIdx, level + 1),
               )}
@@ -693,11 +676,10 @@ export default function Sidebar() {
         key={node.href || index}
         href={node.href || "#"}
         onClick={() => setActiveMobileDrawer(null)}
-        className={`flex items-center gap-3 p-2.5 rounded-lg border text-[11px] font-semibold transition-all ${
-          isChildActive
-            ? "bg-amber-400 text-[#043e30] border-amber-400 font-bold"
-            : "bg-emerald-950/30 text-emerald-200 border-emerald-800/30 hover:bg-emerald-900/40"
-        }`}
+        className={`flex items-center gap-3 p-2.5 rounded-lg border text-[11px] font-semibold transition-all ${isChildActive
+          ? "bg-accent text-white border-white font-bold"
+          : "bg-primary-hover/40 text-surface-tint border-border-soft/30 hover:bg-accent-hover/30"
+          }`}
         style={{ paddingLeft: `${12 + level * 8}px` }}
       >
         <span>✦ {node.title}</span>
@@ -714,30 +696,28 @@ export default function Sidebar() {
       return (
         <div
           key={node.title || index}
-          className="space-y-1 pl-4 pr-2 py-1 bg-emerald-950/40"
+          className="space-y-1 pl-4 pr-2 py-1 bg-primary-hover/40"
           style={{ paddingLeft: `${16 + level * 8}px` }}
         >
           <button
             type="button"
             onClick={() => toggleNestedSubmenu(node.title, node)}
-            className={`w-full flex items-center justify-between p-2 text-xs font-bold transition-colors ${
-              isOpen || isAnyChildActive ? "text-amber-300" : "text-emerald-200"
-            }`}
+            className={`w-full flex items-center justify-between p-2 text-xs font-bold transition-colors ${isOpen || isAnyChildActive ? "text-white" : "text-border-soft"
+              }`}
           >
             <div className="flex items-center gap-2 truncate">
               <span className="truncate">📂 {node.title}</span>
             </div>
             <span
-              className={`text-[8px] transition-transform duration-200 ml-1 ${
-                isOpen ? "rotate-180" : ""
-              }`}
+              className={`text-[8px] transition-transform duration-200 ml-1 ${isOpen ? "rotate-180" : ""
+                }`}
             >
               ▼
             </span>
           </button>
 
           {isOpen && (
-            <div className="pl-4 space-y-1 pb-1 border-l border-emerald-800/40 ml-1">
+            <div className="pl-4 space-y-1 pb-1 border-l border-border-soft/40 ml-1">
               {node.submenu.map((subChild, childIdx) =>
                 renderMobileFullSubmenu(subChild, childIdx, level + 1),
               )}
@@ -753,14 +733,13 @@ export default function Sidebar() {
         key={node.href || index}
         href={node.href || "#"}
         onClick={() => setActiveMobileDrawer(null)}
-        className={`flex items-center gap-2 p-2 text-[11px] font-medium transition-colors ${
-          isChildActive
-            ? "text-amber-400 font-bold bg-emerald-900/30"
-            : "text-emerald-300/80 hover:text-white"
-        }`}
+        className={`flex items-center gap-2 p-2 text-[11px] font-medium transition-colors ${isChildActive
+          ? "text-white font-bold bg-accent/50"
+          : "text-border-soft hover:text-white"
+          }`}
         style={{ paddingLeft: `${16 + level * 8}px` }}
       >
-        <Sparkles className="w-2.5 h-2.5 text-amber-400 flex-shrink-0" />
+        <Sparkles className="w-2.5 h-2.5 text-border-soft flex-shrink-0" />
         <span>{node.title}</span>
       </Link>
     );
@@ -799,40 +778,40 @@ export default function Sidebar() {
       {/* ========================================================= */}
       {/* 1. DESKTOP SIDEBAR (বড় স্ক্রিনে দেখাবে: lg:flex)          */}
       {/* ========================================================= */}
-      <aside className="hidden lg:flex sticky top-0 left-0 w-66 bg-[#043e30] text-gray-100 h-screen flex-col border-r border-emerald-800/40 z-50 print:hidden">
+      <aside className="hidden lg:flex sticky top-0 left-0 w-66 bg-primary text-gray-100 h-screen flex-col border-r border-border-soft/30 z-50 print:hidden">
         {/* ব্র্যান্ড লোগো */}
-        <div className="p-4 border-b border-emerald-800/40 flex items-center justify-between bg-emerald-950/30">
+        <div className="p-4 border-b border-border-soft/30 flex items-center justify-between bg-primary-hover/60">
           <Link
             href="/"
             className="group flex items-center gap-2.5 focus:outline-none"
           >
-            <div className="w-10 h-10 rounded-full border border-blue-900 p-0.5 flex-shrink-0 flex items-center justify-center bg-white">
+            <div className="w-10 h-10 rounded-full border border-border-soft p-0.5 flex-shrink-0 flex items-center justify-center bg-white shadow-sm">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={siteConfig.branding.iconLogo}
-                alt={`${siteConfig.institution.shortName} Logo`}
+                src={siteConfig.assets.logo}
+                alt={`${siteConfig.name.short} Logo`}
                 className="w-full h-full object-contain rounded-full"
               />
             </div>
             <div>
-              <h2 className="font-black text-sm text-amber-400 tracking-wide">
-                {siteConfig.institution.nameBn}
+              <h2 className="font-black text-sm text-white tracking-wide">
+                {siteConfig.name.bn}
               </h2>
-              <p className="text-[10px] text-emerald-300/80 font-medium tracking-wider">
-                {siteConfig.contact.addressBn}
+              <p className="text-[10px] text-border-soft font-medium tracking-wider">
+                {siteConfig.address.district}, {siteConfig.address.country}
               </p>
             </div>
           </Link>
         </div>
 
         {/* মেনু আইটেমসমূহ */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-1.5 scrollbar-thin scrollbar-thumb-emerald-900/60 scrollbar-track-transparent">
+        <div className="flex-1 overflow-y-auto p-3 space-y-1.5 scrollbar-thin scrollbar-thumb-accent-hover/60 scrollbar-track-transparent">
           {isPending ? (
             <div className="space-y-3 p-2 animate-pulse">
               {[...Array(6)].map((_, i) => (
                 <div
                   key={i}
-                  className="h-9 bg-emerald-900/40 rounded-xl w-full"
+                  className="h-9 bg-accent-hover/40 rounded-xl w-full"
                 ></div>
               ))}
             </div>
@@ -849,11 +828,10 @@ export default function Sidebar() {
                       onClick={() =>
                         setOpenDropdown(isDropdownOpen ? null : item.id)
                       }
-                      className={`w-full flex items-center justify-between px-3 py-2.5 text-xs sm:text-sm rounded-xl transition-all duration-300 group/btn ${
-                        isDropdownOpen
-                          ? "bg-emerald-900/80 text-amber-300 shadow-inner border-l-4 border-amber-400 pl-2"
-                          : "text-emerald-100/90 hover:bg-emerald-800/40 hover:text-white hover:translate-x-1"
-                      }`}
+                      className={`w-full flex items-center justify-between px-3 py-2.5 text-xs sm:text-sm rounded-xl transition-all duration-300 group/btn ${isDropdownOpen
+                        ? "bg-accent text-white shadow-md border-l-4 border-white pl-2"
+                        : "text-surface-tint/90 hover:bg-accent-hover/40 hover:text-white hover:translate-x-1"
+                        }`}
                     >
                       <div className="flex items-center gap-3">
                         <span className="text-base group-hover/btn:scale-110 transition-transform">
@@ -864,7 +842,7 @@ export default function Sidebar() {
                         </span>
                       </div>
                       <span
-                        className={`text-[10px] text-emerald-400 transition-transform duration-300 ${isDropdownOpen ? "rotate-180 text-amber-400" : ""}`}
+                        className={`text-[10px] text-border-soft transition-transform duration-300 ${isDropdownOpen ? "rotate-180 text-white" : ""}`}
                       >
                         ▼
                       </span>
@@ -872,11 +850,10 @@ export default function Sidebar() {
                   ) : (
                     <Link
                       href={item.href || "#"}
-                      className={`flex items-center gap-3 px-3 py-2.5 text-xs sm:text-sm rounded-xl transition-all duration-300 group/link ${
-                        isActive
-                          ? "bg-amber-400 text-[#043e30] font-black shadow-md border-r-4 border-emerald-900 scale-[1.02]"
-                          : "text-emerald-100/90 hover:bg-emerald-800/40 hover:text-white hover:translate-x-1"
-                      }`}
+                      className={`flex items-center gap-3 px-3 py-2.5 text-xs sm:text-sm rounded-xl transition-all duration-300 group/link ${isActive
+                        ? "bg-accent text-white font-black shadow-md border-r-4 border-white scale-[1.02]"
+                        : "text-surface-tint/90 hover:bg-accent-hover/40 hover:text-white hover:translate-x-1"
+                        }`}
                     >
                       <span className="text-base transform group-hover/link:scale-110 transition-transform">
                         {item.icon}
@@ -890,11 +867,10 @@ export default function Sidebar() {
                   {/* ড্রপডাউন মেনু */}
                   {hasDropdown && (
                     <div
-                      className={`pl-4 space-y-1 border-l-2 border-emerald-800/50 ml-5 transition-all duration-300 ${
-                        isDropdownOpen
-                          ? "max-h-[2000px] opacity-100 py-1"
-                          : "max-h-0 opacity-0 overflow-hidden"
-                      }`}
+                      className={`pl-4 space-y-1 border-l-2 border-border-soft/40 ml-5 transition-all duration-300 ${isDropdownOpen
+                        ? "max-h-[2000px] opacity-100 py-1"
+                        : "max-h-0 opacity-0 overflow-hidden"
+                        }`}
                     >
                       {item.dropdown.map((sub, subIdx) =>
                         renderDesktopSubmenu(sub, subIdx, 0),
@@ -909,13 +885,13 @@ export default function Sidebar() {
 
         {/* ইউজার প্রোফাইল কার্ড */}
         {!isPending && session && (
-          <div className="p-3 border-t border-emerald-800/40 bg-emerald-950/40">
+          <div className="p-3 border-t border-border-soft/30 bg-primary-hover/60">
             <Link
               href="/dashboard/profile-settings"
-              className="flex items-center gap-3 px-2 py-2 rounded-xl bg-emerald-900/30 border border-emerald-800/30 hover:bg-emerald-900/60 hover:border-amber-400/30 transition-all group"
+              className="flex items-center gap-3 px-2 py-2 rounded-xl bg-primary/80 border border-border-soft/30 hover:bg-accent-hover/50 hover:border-white/40 transition-all group"
               title="প্রোফাইল সেটিংস"
             >
-              <div className="w-8 h-8 rounded-full bg-amber-400 text-[#043e30] flex items-center justify-center font-black text-sm group-hover:scale-105 transition-transform">
+              <div className="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center font-black text-sm group-hover:scale-105 transition-transform shadow-xs">
                 {user?.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -928,14 +904,14 @@ export default function Sidebar() {
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="text-xs font-bold text-slate-100 truncate group-hover:text-amber-300 transition-colors">
+                <h4 className="text-xs font-bold text-white truncate group-hover:text-border-soft transition-colors">
                   {userName}
                 </h4>
-                <span className="inline-block text-[9px] font-extrabold bg-amber-400/10 text-amber-400 px-2 py-0.5 rounded-md uppercase tracking-widest mt-0.5">
+                <span className="inline-block text-[9px] font-extrabold bg-accent/25 text-border-soft border border-border-soft/30 px-2 py-0.5 rounded-md uppercase tracking-widest mt-0.5">
                   {displayRoleName(userRole)}
                 </span>
               </div>
-              <Settings className="w-3.5 h-3.5 text-emerald-400 opacity-60 group-hover:opacity-100 group-hover:rotate-90 transition-all" />
+              <Settings className="w-3.5 h-3.5 text-border-soft opacity-75 group-hover:opacity-100 group-hover:rotate-90 transition-all" />
             </Link>
           </div>
         )}
@@ -945,7 +921,7 @@ export default function Sidebar() {
       {/* 2. MOBILE BOTTOM NAVBAR (ছোট স্ক্রিনে দেখাবে: lg:hidden)      */}
       {/* ========================================================= */}
 
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-[#043e30] border-t-2 border-amber-400/40 shadow-2xl lg:hidden pb-safe print:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-50 bg-primary border-t-2 border-border-soft/40 shadow-2xl lg:hidden pb-safe print:hidden">
         <div className="flex justify-around items-center h-16 px-1">
           {/* রোল ভিত্তিক ৪টি স্পেসিফিক ডাইনামিক মেনু */}
           {mobileBottomNavItems.map((item) => {
@@ -954,23 +930,23 @@ export default function Sidebar() {
             const isRouteActive = item.href
               ? pathname === item.href
               : item.dropdown?.some((sub) => {
-                  if (sub.href) {
-                    return pathname.startsWith(sub.href.split("?")[0]);
-                  }
-                  if (sub.submenu) {
-                    return sub.submenu.some(
-                      (child) =>
-                        child.href &&
-                        pathname.startsWith(child.href.split("?")[0]),
-                    );
-                  }
-                  return false;
-                });
+                if (sub.href) {
+                  return pathname.startsWith(sub.href.split("?")[0]);
+                }
+                if (sub.submenu) {
+                  return sub.submenu.some(
+                    (child) =>
+                      child.href &&
+                      pathname.startsWith(child.href.split("?")[0]),
+                  );
+                }
+                return false;
+              });
 
             const Content = (
               <>
                 {(isDrawerActive || isRouteActive) && (
-                  <span className="absolute top-0 w-8 h-1 bg-amber-400 rounded-full shadow-md" />
+                  <span className="absolute top-0 w-8 h-1 bg-accent rounded-full shadow-md" />
                 )}
                 <div
                   className={`transition-transform duration-300 ${isDrawerActive || isRouteActive ? "scale-110" : ""}`}
@@ -988,11 +964,10 @@ export default function Sidebar() {
                 <button
                   key={item.id}
                   onClick={() => handleBottomNavItemClick(item)}
-                  className={`flex flex-col items-center justify-center flex-1 h-full transition-all duration-300 relative ${
-                    isDrawerActive || isRouteActive
-                      ? "text-amber-400 font-bold"
-                      : "text-emerald-200/70 hover:text-white"
-                  }`}
+                  className={`flex flex-col items-center justify-center flex-1 h-full transition-all duration-300 relative ${isDrawerActive || isRouteActive
+                    ? "text-accent font-bold"
+                    : "text-border-soft/80 hover:text-white"
+                    }`}
                 >
                   {Content}
                 </button>
@@ -1004,11 +979,10 @@ export default function Sidebar() {
                 key={item.id}
                 href={item.href || "#"}
                 onClick={() => setActiveMobileDrawer(null)}
-                className={`flex flex-col items-center justify-center flex-1 h-full transition-all duration-300 relative ${
-                  isRouteActive
-                    ? "text-amber-400 font-bold"
-                    : "text-emerald-200/70 hover:text-white"
-                }`}
+                className={`flex flex-col items-center justify-center flex-1 h-full transition-all duration-300 relative ${isRouteActive
+                  ? "text-accent font-bold"
+                  : "text-border-soft/80 hover:text-white"
+                  }`}
               >
                 {Content}
               </Link>
@@ -1022,17 +996,16 @@ export default function Sidebar() {
                 activeMobileDrawer === "full" ? null : "full",
               )
             }
-            className={`flex flex-col items-center justify-center flex-1 h-full transition-all duration-300 relative ${
-              activeMobileDrawer === "full"
-                ? "text-amber-400 font-bold"
-                : "text-emerald-200/70 hover:text-white"
-            }`}
+            className={`flex flex-col items-center justify-center flex-1 h-full transition-all duration-300 relative ${activeMobileDrawer === "full"
+              ? "text-accent font-bold"
+              : "text-border-soft/80 hover:text-white"
+              }`}
           >
             {activeMobileDrawer === "full" && (
-              <span className="absolute top-0 w-8 h-1 bg-amber-400 rounded-full" />
+              <span className="absolute top-0 w-8 h-1 bg-accent rounded-full" />
             )}
             <div
-              className={`p-1 rounded-lg transition-transform duration-300 ${activeMobileDrawer === "full" ? "rotate-90 text-amber-400" : ""}`}
+              className={`p-1 rounded-lg transition-transform duration-300 ${activeMobileDrawer === "full" ? "rotate-90 text-accent" : ""}`}
             >
               {activeMobileDrawer === "full" ? (
                 <X className="w-5 h-5" />
@@ -1051,30 +1024,30 @@ export default function Sidebar() {
 
       {activeMobileDrawer && (
         <div
-          className="fixed inset-0 z-40 bg-emerald-950/60 backdrop-blur-xs lg:hidden transition-all duration-300"
+          className="fixed inset-0 z-40 bg-primary/60 backdrop-blur-xs lg:hidden transition-all duration-300"
           onClick={() => setActiveMobileDrawer(null)}
         >
           <div
-            className="fixed bottom-16 left-0 right-0 max-h-[75vh] bg-[#043e30] rounded-t-3xl overflow-y-auto p-4 border-t border-emerald-700/50 text-gray-100 shadow-2xl"
+            className="fixed bottom-16 left-0 right-0 max-h-[75vh] bg-primary rounded-t-3xl overflow-y-auto p-4 border-t border-border-soft/40 text-gray-100 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* ড্রয়ার গ্রিপ বার */}
-            <div className="w-12 h-1.5 bg-emerald-700/60 rounded-full mx-auto mb-3" />
+            <div className="w-12 h-1.5 bg-border-soft/50 rounded-full mx-auto mb-3" />
 
             {/* ৩.১ নির্দিষ্ট মেনুর নিজ ড্রয়ার (Item-Specific Drawer) */}
             {typeof activeMobileDrawer === "object" &&
               activeMobileDrawer?.dropdown && (
                 <div>
-                  <div className="flex items-center justify-between border-b border-emerald-800/60 pb-3 mb-3">
+                  <div className="flex items-center justify-between border-b border-border-soft/30 pb-3 mb-3">
                     <div className="flex items-center gap-2">
                       <span className="text-xl">{activeMobileDrawer.icon}</span>
-                      <h3 className="font-bold text-amber-400 text-base">
+                      <h3 className="font-bold text-white text-base">
                         {activeMobileDrawer.title}
                       </h3>
                     </div>
                     <button
                       onClick={() => setActiveMobileDrawer(null)}
-                      className="text-emerald-300 hover:text-white"
+                      className="text-border-soft hover:text-white"
                     >
                       <X className="w-5 h-5" />
                     </button>
@@ -1092,16 +1065,16 @@ export default function Sidebar() {
             {activeMobileDrawer === "full" && (
               <div>
                 {!isPending && session && (
-                  <div className="bg-emerald-950/80 border border-emerald-800/60 p-3 rounded-2xl mb-4 flex items-center justify-between shadow-inner">
+                  <div className="bg-primary-hover/80 border border-border-soft/30 p-3 rounded-2xl mb-4 flex items-center justify-between shadow-inner">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-amber-400 text-[#043e30] font-bold flex items-center justify-center text-sm">
+                      <div className="w-9 h-9 rounded-full bg-accent text-white font-bold flex items-center justify-center text-sm shadow-xs">
                         {avatarLetter.toUpperCase()}
                       </div>
                       <div>
-                        <p className="text-xs text-amber-300 font-semibold">
+                        <p className="text-xs text-white font-semibold">
                           {userName}
                         </p>
-                        <p className="text-[10px] text-emerald-300 capitalize">
+                        <p className="text-[10px] text-border-soft capitalize">
                           {displayRoleName(userRole)}
                         </p>
                       </div>
@@ -1109,7 +1082,7 @@ export default function Sidebar() {
                   </div>
                 )}
 
-                <div className="text-center font-bold text-amber-400 text-sm mb-3 pb-2 border-b border-emerald-800/50">
+                <div className="text-center font-bold text-white text-sm mb-3 pb-2 border-b border-border-soft/30">
                   সকল ড্যাশবোর্ড মেনুসমূহ
                 </div>
 
@@ -1122,7 +1095,7 @@ export default function Sidebar() {
                     return (
                       <div
                         key={item.id}
-                        className="bg-emerald-950/40 rounded-xl border border-emerald-800/30 overflow-hidden"
+                        className="bg-primary-hover/40 rounded-xl border border-border-soft/25 overflow-hidden"
                       >
                         {hasDropdown ? (
                           <div>
@@ -1130,11 +1103,10 @@ export default function Sidebar() {
                               onClick={() =>
                                 setOpenDropdown(isDropdownOpen ? null : item.id)
                               }
-                              className={`w-full flex justify-between items-center p-3 text-left font-medium transition-colors ${
-                                isDropdownOpen
-                                  ? "bg-emerald-900/60 text-amber-300"
-                                  : "text-emerald-100"
-                              }`}
+                              className={`w-full flex justify-between items-center p-3 text-left font-medium transition-colors ${isDropdownOpen
+                                ? "bg-accent text-white"
+                                : "text-surface-tint"
+                                }`}
                             >
                               <div className="flex items-center gap-3">
                                 <span className="text-base">{item.icon}</span>
@@ -1143,12 +1115,12 @@ export default function Sidebar() {
                                 </span>
                               </div>
                               <ChevronDown
-                                className={`w-4 h-4 text-emerald-400 transition-transform duration-300 ${isDropdownOpen ? "rotate-180 text-amber-400" : ""}`}
+                                className={`w-4 h-4 text-border-soft transition-transform duration-300 ${isDropdownOpen ? "rotate-180 text-white" : ""}`}
                               />
                             </button>
 
                             {isDropdownOpen && (
-                              <div className="bg-emerald-950/90 border-t border-emerald-800/40 divide-y divide-emerald-900/40">
+                              <div className="bg-primary/90 border-t border-border-soft/30 divide-y divide-border-soft/20">
                                 {item.dropdown.map((subItem, subIdx) =>
                                   renderMobileFullSubmenu(subItem, subIdx, 0),
                                 )}
@@ -1159,11 +1131,10 @@ export default function Sidebar() {
                           <Link
                             href={item.href || "#"}
                             onClick={() => setActiveMobileDrawer(null)}
-                            className={`flex items-center gap-3 p-3 text-xs font-semibold transition-colors ${
-                              isActive
-                                ? "text-amber-400 bg-emerald-900/60"
-                                : "text-emerald-100 hover:text-white"
-                            }`}
+                            className={`flex items-center gap-3 p-3 text-xs font-semibold transition-colors ${isActive
+                              ? "text-white bg-accent"
+                              : "text-surface-tint hover:text-white"
+                              }`}
                           >
                             <span className="text-base">{item.icon}</span>
                             {item.title}

@@ -1,4 +1,5 @@
 import React from "react";
+import siteConfig from "@/config/siteConfig";
 import {
   Document,
   Page,
@@ -8,24 +9,23 @@ import {
   StyleSheet,
   Font,
 } from "@react-pdf/renderer";
-import { siteConfig } from "@/config/siteConfig";
 
 // Register fonts
 Font.register({
   family: "HindSiliguri",
-  src: "https://fonts.gstatic.com/ea/hindsiliguri/v1/HindSiliguri-Regular.ttf",
+  src: siteConfig.pdfTheme.fonts.bnRegular,
 });
 
 Font.register({
   family: "HindSiliguriBold",
-  src: "https://fonts.gstatic.com/ea/hindsiliguri/v1/HindSiliguri-Bold.ttf",
+  src: siteConfig.pdfTheme.fonts.bnBold,
 });
 
 const styles = StyleSheet.create({
   // A4 Landscape Page (Prints multiple cards per sheet)
   a4Page: {
     padding: 20,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: siteConfig.pdfTheme.surfaceSubtle,
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 16,
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
     width: 243,
     height: 153,
     padding: 0,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: siteConfig.pdfTheme.white,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -53,16 +53,16 @@ const styles = StyleSheet.create({
     height: 153,
     borderRadius: 8,
     overflow: "hidden",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: siteConfig.pdfTheme.white,
     borderWidth: 0.5,
-    borderColor: "#CBD5E1",
+    borderColor: siteConfig.pdfTheme.borderSoft,
     position: "relative",
   },
 
   // ================= FRONT SIDE STYLES =================
   frontHeader: {
     height: 42,
-    backgroundColor: "#087F77",
+    backgroundColor: siteConfig.pdfTheme.primary,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 6,
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: siteConfig.pdfTheme.white,
     padding: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -89,19 +89,19 @@ const styles = StyleSheet.create({
   },
   arabicText: {
     fontSize: 7.5,
-    color: "#FFFFFF",
+    color: siteConfig.pdfTheme.white,
     fontFamily: "Helvetica-Bold",
     textAlign: "center",
   },
   banglaTitle: {
     fontSize: 6,
-    color: "#D1FAE5",
+    color: siteConfig.pdfTheme.surfaceTint,
     fontFamily: "HindSiliguriBold",
     textAlign: "center",
     marginTop: 0.5,
   },
   englishPill: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: siteConfig.pdfTheme.white,
     paddingHorizontal: 4,
     paddingVertical: 0.5,
     borderRadius: 4,
@@ -110,13 +110,13 @@ const styles = StyleSheet.create({
   englishTitle: {
     fontSize: 7,
     fontFamily: "Helvetica-Bold",
-    color: "#C02626",
+    color: siteConfig.pdfTheme.danger,
     textAlign: "center",
   },
   mottoText: {
     fontSize: 4.8,
     fontFamily: "Helvetica-Oblique",
-    color: "#A7F3D0",
+    color: siteConfig.pdfTheme.primary,
     textAlign: "center",
     marginTop: 0.5,
   },
@@ -134,9 +134,9 @@ const styles = StyleSheet.create({
     height: 68,
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: "#087F77",
+    borderColor: siteConfig.pdfTheme.primary,
     overflow: "hidden",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: siteConfig.pdfTheme.surfaceSubtle,
   },
   teacherImg: {
     width: "100%",
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
   nameText: {
     fontSize: 9,
     fontFamily: "HindSiliguriBold",
-    color: "#0F172A",
+    color: siteConfig.pdfTheme.textBody,
     textTransform: "uppercase",
   },
   infoRows: {
@@ -166,25 +166,25 @@ const styles = StyleSheet.create({
   infoLabel: {
     fontSize: 6.2,
     fontFamily: "Helvetica-Bold",
-    color: "#087F77",
+    color: siteConfig.pdfTheme.primary,
     width: 48,
   },
   infoColon: {
     fontSize: 6.2,
     fontFamily: "Helvetica-Bold",
-    color: "#087F77",
+    color: siteConfig.pdfTheme.primary,
     marginRight: 2,
   },
   infoValue: {
     fontSize: 6.2,
     fontFamily: "HindSiliguriBold",
-    color: "#1E293B",
+    color: siteConfig.pdfTheme.textBody,
     flex: 1,
   },
   bloodValue: {
     fontSize: 7,
     fontFamily: "Helvetica-Bold",
-    color: "#DC2626",
+    color: siteConfig.pdfTheme.danger,
   },
   signatureContainer: {
     alignItems: "flex-end",
@@ -198,33 +198,33 @@ const styles = StyleSheet.create({
   signatureText: {
     fontSize: 4.8,
     fontFamily: "Helvetica-Bold",
-    color: "#087F77",
+    color: siteConfig.pdfTheme.primary,
   },
   badgeVertical: {
     width: 14,
     height: 75,
     borderRadius: 2,
     borderWidth: 0.5,
-    borderColor: "#087F77",
+    borderColor: siteConfig.pdfTheme.primary,
     overflow: "hidden",
     alignItems: "center",
   },
   badgeTop: {
     width: "100%",
-    backgroundColor: "#087F77",
+    backgroundColor: siteConfig.pdfTheme.primary,
     paddingVertical: 3,
     alignItems: "center",
   },
   badgeTopText: {
     fontSize: 4.5,
     fontFamily: "Helvetica-Bold",
-    color: "#FFFFFF",
+    color: siteConfig.pdfTheme.white,
     textAlign: "center",
   },
   badgeBottom: {
     width: "100%",
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: siteConfig.pdfTheme.white,
     paddingVertical: 3,
     alignItems: "center",
     justifyContent: "center",
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
   badgeBottomText: {
     fontSize: 5,
     fontFamily: "Helvetica-Bold",
-    color: "#0B2545",
+    color: siteConfig.pdfTheme.primary,
     textAlign: "center",
   },
 
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 18,
-    backgroundColor: "#087F77",
+    backgroundColor: siteConfig.pdfTheme.primary,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   barcodeContainer: {
     height: 13,
     width: 65,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: siteConfig.pdfTheme.white,
     borderRadius: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -266,11 +266,11 @@ const styles = StyleSheet.create({
   },
   barcodeBar: {
     height: 10,
-    backgroundColor: "#000000",
+    backgroundColor: siteConfig.pdfTheme.black,
   },
   footerBrand: {
     fontSize: 4.5,
-    color: "#D1FAE5",
+    color: siteConfig.pdfTheme.surfaceTint,
     fontFamily: "Helvetica",
   },
 
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     borderWidth: 1,
-    borderColor: "#000000",
+    borderColor: siteConfig.pdfTheme.black,
     borderRadius: 6,
     padding: 5,
     alignItems: "center",
@@ -294,21 +294,21 @@ const styles = StyleSheet.create({
   backNoticeRegular: {
     fontSize: 5.5,
     fontFamily: "Helvetica",
-    color: "#1E293B",
+    color: siteConfig.pdfTheme.textBody,
     textAlign: "center",
     marginVertical: 0.4,
   },
   backNoticeBold: {
     fontSize: 6.5,
     fontFamily: "Helvetica-Bold",
-    color: "#000000",
+    color: siteConfig.pdfTheme.black,
     textAlign: "center",
     marginVertical: 0.4,
   },
   backPill: {
-    backgroundColor: "#E6F7F5",
+    backgroundColor: siteConfig.pdfTheme.surfaceTint,
     borderWidth: 0.5,
-    borderColor: "#0D7E75",
+    borderColor: siteConfig.pdfTheme.primary,
     borderRadius: 8,
     paddingHorizontal: 6,
     paddingVertical: 1,
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
   backPillText: {
     fontSize: 5.8,
     fontFamily: "Helvetica-Bold",
-    color: "#DC2626",
+    color: siteConfig.pdfTheme.danger,
     textAlign: "center",
   },
   backOrgSection: {
@@ -326,27 +326,27 @@ const styles = StyleSheet.create({
   backOrgName: {
     fontSize: 7.5,
     fontFamily: "Helvetica-Bold",
-    color: "#000000",
+    color: siteConfig.pdfTheme.black,
     textAlign: "center",
   },
   backOrgAddr: {
     fontSize: 6,
     fontFamily: "Helvetica-Bold",
-    color: "#334155",
+    color: siteConfig.pdfTheme.textBody,
     textAlign: "center",
     marginTop: 0.5,
   },
   backOrgPhone: {
     fontSize: 6.5,
     fontFamily: "Helvetica-Bold",
-    color: "#000000",
+    color: siteConfig.pdfTheme.black,
     textAlign: "center",
     marginTop: 0.5,
   },
   backFooter: {
     width: "100%",
     borderTopWidth: 0.5,
-    borderTopColor: "#CBD5E1",
+    borderTopColor: siteConfig.pdfTheme.borderSoft,
     paddingTop: 2,
     flexDirection: "row",
     alignItems: "center",
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
   backFooterItem: {
     fontSize: 4.8,
     fontFamily: "Helvetica-Bold",
-    color: "#334155",
+    color: siteConfig.pdfTheme.textBody,
   },
 });
 
@@ -378,7 +378,7 @@ const PdfBarcode = ({ code = "AIM" }) => {
         style={{
           width: isThick ? 2 : 1,
           height: 10,
-          backgroundColor: isSpacer ? "#FFFFFF" : "#000000",
+          backgroundColor: isSpacer ? siteConfig.pdfTheme.white : siteConfig.pdfTheme.black,
           marginRight: 0.8,
         }}
       />,
@@ -397,12 +397,10 @@ export const PdfTeacherFront = ({ teacher = {}, origin = "" }) => {
   const mobile = teacher?.phone || teacher?.mobile || "—";
   const bloodGroup = teacher?.bloodGroup || teacher?.blood || "—";
   const idNo = teacher?.teacherId || teacher?.idNo || "—";
-  const logoUrl = origin
-    ? `${origin}${siteConfig.branding.iconLogo}`
-    : siteConfig.branding.iconLogo;
+  const logoUrl = origin ? `${origin}${siteConfig.assets.logo}` : siteConfig.assets.logo;
   const sigUrl = origin
-    ? `${origin}${siteConfig.branding.principalSignature}`
-    : siteConfig.branding.principalSignature;
+    ? `${origin}${siteConfig.assets.principalSignature}`
+    : siteConfig.assets.principalSignature;
   const photoUrl =
     teacher?.profileImage ||
     teacher?.image ||
@@ -416,12 +414,12 @@ export const PdfTeacherFront = ({ teacher = {}, origin = "" }) => {
           <Image src={logoUrl} style={styles.logoImg} alt="AIM Logo" />
         </View>
         <View style={styles.headerTitles}>
-          <Text style={styles.arabicText}>{siteConfig.institution.nameAr}</Text>
-          <Text style={styles.banglaTitle}>{siteConfig.institution.nameBn}</Text>
+          <Text style={styles.arabicText}>{siteConfig.name.ar}</Text>
+          <Text style={styles.banglaTitle}>{siteConfig.name.headerBn}</Text>
           <View style={styles.englishPill}>
-            <Text style={styles.englishTitle}>{siteConfig.institution.nameEn.toUpperCase()}</Text>
+            <Text style={styles.englishTitle}>{siteConfig.name.upperEn}</Text>
           </View>
-          <Text style={styles.mottoText}>✦ {siteConfig.institution.slogan} ✦</Text>
+          <Text style={styles.mottoText}>✦ AIM For Ultimate Success ✦</Text>
         </View>
       </View>
 
@@ -511,20 +509,20 @@ export const PdfTeacherBack = () => {
             This card remains the property of
           </Text>
           <Text style={styles.backNoticeBold}>
-            {siteConfig.institution.nameEn}
+            {siteConfig.name.headerEn}
           </Text>
           <Text style={styles.backNoticeBold}>Not Transferable</Text>
           <Text style={styles.backNoticeRegular}>
             This card identifies you as an employee of
           </Text>
           <Text style={styles.backNoticeBold}>
-            {siteConfig.institution.nameEn}
+            {siteConfig.name.headerEn}
           </Text>
           <Text style={styles.backNoticeRegular}>
             You must produce this card on demand. If you leave the job
           </Text>
           <Text style={styles.backNoticeRegular}>
-            you must return this card to the office of {siteConfig.institution.shortName}.
+            you must return this card to the office of AIM.
           </Text>
         </View>
 
@@ -537,19 +535,19 @@ export const PdfTeacherBack = () => {
 
         {/* Org Details */}
         <View style={styles.backOrgSection}>
-          <Text style={styles.backOrgName}>{siteConfig.institution.nameEn}</Text>
-          <Text style={styles.backOrgAddr}>{siteConfig.contact.addressEn}</Text>
+          <Text style={styles.backOrgName}>{siteConfig.name.headerEn}</Text>
+          <Text style={styles.backOrgAddr}>{siteConfig.address.en}</Text>
           <Text style={styles.backOrgPhone}>
-            Please Call : {siteConfig.contact.phonePrimary} (office)
+            Please Call : {siteConfig.contacts.officePhone} (office)
           </Text>
         </View>
 
         {/* Footer */}
         <View style={styles.backFooter}>
-          <Text style={styles.backFooterItem}>web: {siteConfig.contact.websiteDomain}</Text>
-          <Text style={styles.backFooterItem}>YT: {siteConfig.social.youtubeHandle}</Text>
-          <Text style={styles.backFooterItem}>FB: {siteConfig.social.facebookHandle}</Text>
-          <Text style={styles.backFooterItem}>{siteConfig.contact.email}</Text>
+          <Text style={styles.backFooterItem}>web: {siteConfig.contacts.domain}</Text>
+          <Text style={styles.backFooterItem}>YT: {siteConfig.socials.youtube}</Text>
+          <Text style={styles.backFooterItem}>FB: {siteConfig.socials.facebook}</Text>
+          <Text style={styles.backFooterItem}>{siteConfig.contacts.email}</Text>
         </View>
       </View>
     </View>

@@ -1,14 +1,95 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-sans: "Ubuntu Sans", "Bornomala", sans-serif;
-  --font-bornomala: "Bornomala", "Ubuntu Sans", sans-serif;
-  --font-ubuntu: "Ubuntu Sans", "Bornomala", sans-serif;
+/* ==============================================================================
+   CENTRALIZED THEME & TYPOGRAPHY SYSTEM (White-Label Template)
+   To rebrand colors or fonts for a new madrasah, ONLY modify the CSS variables
+   and @font-face declarations in this file (plus src/config/siteConfig.js).
+   ============================================================================== */
+:root {
+  /* Core Brand Palette */
+  --color-primary: #0D47A1;           /* Deep Primary – Headers, footers, H1/H2, base identity */
+  --color-primary-dark: #082C66;      /* Darker Primary – Deep headers, gradients, shadows */
+  --color-primary-hover: #0A3880;     /* Primary hover state */
+  --color-accent: #2196F3;            /* Vibrant Accent – High-priority CTAs, active states, badges */
+  --color-accent-hover: #1976D2;      /* Deeper accent on interactive hover */
+  --color-accent-soft: #64B5F6;       /* Soft accent highlight */
+  --color-border-soft: #90CAF9;       /* Soft structural borders, input focus, dividers */
+  --color-surface-tint: #E3F2FD;      /* Light tinted section backgrounds, soft cards */
+  --color-surface-subtle: #F5FAFF;    /* Very light alternating background */
+  --color-surface-card: #FFFFFF;      /* Card surface */
+  --color-surface-dark: #06152B;      /* Dark mode base canvas */
+  --color-surface-dark-elevated: #0F172A; /* Dark mode elevated panel */
+  --color-text-body: #1E293B;         /* High-contrast accessible body copy */
+  --color-text-muted: #475569;        /* Secondary/caption copy */
+  --color-text-on-primary: #FFFFFF;   /* Text on primary/accent surfaces */
+
+  /* Secondary / Document / Status Tokens */
+  --color-brand-secondary: #0D7E75;       /* Secondary institutional accent (ID cards, badges) */
+  --color-brand-secondary-dark: #064E3B;  /* Deep secondary accent */
+  --color-gold-accent: #C5A059;           /* Formal voucher / certificate gold accent */
+  --color-voucher-bg: #FDFBF7;            /* Formal voucher warm paper surface */
+  --color-voucher-tint: #F5EEDC;          /* Formal voucher header tint */
+  --color-whatsapp: #25D366;              /* WhatsApp floating action button */
+  --color-whatsapp-hover: #20BA59;        /* WhatsApp button hover */
+  --color-success: #047857;
+  --color-warning: #D97706;
+  --color-danger: #DC2626;
+  --color-highlight-yellow: #FEF08A;      /* Print/result merit highlight */
+
+  /* Typography Tokens */
+  --font-family-bn: "Bornomala", "Ubuntu Sans", sans-serif;
+  --font-family-en: "Ubuntu Sans", "Bornomala", sans-serif;
+
+  /* Layout */
+  --container-max-width: 1380px;
 }
 
-/* --- Custom Font Declarations --- */
-/* 1. Bengali Font: Bornomala */
+.dark {
+  --color-surface-card: #0F172A;
+  --color-surface-subtle: #0B1B34;
+  --color-text-body: #F1F5F9;
+  --color-text-muted: #94A3B8;
+}
+
+/* Tailwind v4 @theme bindings (generates bg-primary, text-accent, border-border-soft, etc.) */
+@theme {
+  --color-primary: var(--color-primary);
+  --color-primary-dark: var(--color-primary-dark);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-border-soft: var(--color-border-soft);
+  --color-surface-tint: var(--color-surface-tint);
+  --color-surface-subtle: var(--color-surface-subtle);
+  --color-surface-card: var(--color-surface-card);
+  --color-surface-dark: var(--color-surface-dark);
+  --color-surface-dark-elevated: var(--color-surface-dark-elevated);
+  --color-text-body: var(--color-text-body);
+  --color-text-muted: var(--color-text-muted);
+  --color-text-on-primary: var(--color-text-on-primary);
+  --color-brand-secondary: var(--color-brand-secondary);
+  --color-brand-secondary-dark: var(--color-brand-secondary-dark);
+  --color-gold-accent: var(--color-gold-accent);
+  --color-voucher-bg: var(--color-voucher-bg);
+  --color-voucher-tint: var(--color-voucher-tint);
+  --color-whatsapp: var(--color-whatsapp);
+  --color-whatsapp-hover: var(--color-whatsapp-hover);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
+  --color-highlight-yellow: var(--color-highlight-yellow);
+
+  --font-sans: var(--font-family-en);
+  --font-bornomala: var(--font-family-bn);
+  --font-ubuntu: var(--font-family-en);
+  --font-heading: var(--font-family-bn);
+}
+
+/* ==============================================================================
+   CUSTOM FONT DECLARATIONS (.woff2 Local Assets)
+   ============================================================================== */
 @font-face {
   font-family: "Bornomala";
   src: url("/fonts/Bornomala-Regular.woff2") format("woff2");
@@ -25,7 +106,6 @@
   font-display: swap;
 }
 
-/* 2. English / UI Font: Ubuntu Sans */
 @font-face {
   font-family: "Ubuntu Sans";
   src: url("/fonts/UbuntuSans.woff2") format("woff2");
@@ -34,14 +114,17 @@
   font-display: swap;
 }
 
-/* Primary Base UI / English Font Stack */
+/* Primary Base UI / English / Arabic Font Stack */
 html,
 body,
 .font-sans,
 :lang(en),
 html[lang="en"],
-html[lang="en"] body {
-  font-family: "Ubuntu Sans", "Bornomala", sans-serif;
+html[lang="en"] body,
+:lang(ar),
+html[lang="ar"],
+html[lang="ar"] body {
+  font-family: var(--font-family-en);
 }
 
 /* Primary Bengali Font Configuration */
@@ -66,10 +149,10 @@ html[lang="bn"] label,
 html[lang="bn"] input,
 html[lang="bn"] textarea,
 html[lang="bn"] select {
-  font-family: "Bornomala", "Ubuntu Sans", sans-serif;
+  font-family: var(--font-family-bn);
 }
 
-/* Utility classes preserved for existing component class names */
+/* Standardized Font Utility Classes */
 .font-bornomala,
 .font-shalda,
 .font-siliguri,
@@ -77,15 +160,17 @@ html[lang="bn"] select {
 .heading,
 .header-title,
 .title {
-  font-family: "Bornomala", "Ubuntu Sans", sans-serif;
+  font-family: var(--font-family-bn);
 }
 
 .font-ubuntu,
 .font-britanic {
-  font-family: "Ubuntu Sans", "Bornomala", sans-serif;
+  font-family: var(--font-family-en);
 }
 
-/* --- Notice Board Marquee Animation --- */
+/* ==============================================================================
+   ANIMATIONS & MARQUEES
+   ============================================================================== */
 html {
   scroll-behavior: smooth;
 }
@@ -94,7 +179,6 @@ html {
   0% {
     transform: translate3d(0, 0, 0);
   }
-
   100% {
     transform: translate3d(-100%, 0, 0);
   }
@@ -112,7 +196,6 @@ html {
   animation-play-state: paused;
 }
 
-/* --- Continuous Loop Marquee Animation (Right to Left) --- */
 @keyframes marquee-scroll {
   from {
     transform: translateX(0);
@@ -134,7 +217,6 @@ html {
   animation-play-state: paused;
 }
 
-/* --- Continuous Loop Marquee Animation (Left to Right / Reverse) --- */
 @keyframes marquee-scroll-reverse {
   from {
     transform: translateX(calc(-100% - 1.5rem));
@@ -156,34 +238,349 @@ html {
   animation-play-state: paused;
 }
 
-/* --- Print & Voucher Typography Defaults --- */
-.voucher-print-root,
-.voucher-print-root * {
-  font-family: "Bornomala", "Ubuntu Sans", sans-serif;
+/* ==============================================================================
+   WHITE-LABEL BRAND GRADIENT & SURFACE UTILITIES (Zero Hardcoded Gradients in JSX)
+   ============================================================================== */
+.bg-brand-gradient {
+  background-image: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-primary-dark) 100%
+  );
+}
+
+.bg-brand-gradient-accent {
+  background-image: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-accent) 100%
+  );
+}
+
+.bg-brand-gradient-soft {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-surface-tint) 0%,
+    var(--color-surface-subtle) 100%
+  );
+}
+
+.bg-brand-gradient-dark {
+  background-image: linear-gradient(
+    135deg,
+    var(--color-primary-dark) 0%,
+    var(--color-surface-dark) 100%
+  );
+}
+
+.bg-brand-gradient-secondary {
+  background-image: linear-gradient(
+    135deg,
+    var(--color-brand-secondary-dark) 0%,
+    var(--color-brand-secondary) 100%
+  );
+}
+
+.bg-voucher-gradient {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-voucher-bg) 0%,
+    var(--color-voucher-tint) 100%
+  );
+}
+
+.border-brand-divider {
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-border-soft) 50%, transparent),
+    transparent
+  );
+}
+
+/* ==============================================================================
+   REUSABLE INSTITUTIONAL COMPONENT CLASSES
+   ============================================================================== */
+.site-container {
+  max-width: var(--container-max-width, 1380px);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+@media (min-width: 640px) {
+  .site-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  .site-container {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+}
+
+.page-wrapper {
+  min-height: 820px;
+  padding-top: 7rem;
+  padding-bottom: 4rem;
+  background-color: var(--color-surface-tint);
+  transition: background-color 0.3s ease;
+}
+@media (min-width: 640px) {
+  .page-wrapper {
+    padding-top: 8rem;
+  }
+}
+@media (min-width: 1024px) {
+  .page-wrapper {
+    padding-top: 9rem;
+  }
+}
+
+.auth-container {
+  min-height: 820px;
+  background-color: var(--color-surface-tint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 7rem;
+  padding-bottom: 4rem;
+}
+@media (min-width: 640px) {
+  .auth-container {
+    padding-top: 8rem;
+  }
+}
+@media (min-width: 1024px) {
+  .auth-container {
+    padding-top: 9rem;
+  }
+}
+
+.dashboard-container {
+  min-height: 100vh;
+  background-color: color-mix(in srgb, var(--color-surface-tint) 40%, transparent);
+  padding: 1.5rem 1.25rem 2rem 1.25rem;
+}
+@media (min-width: 640px) {
+  .dashboard-container {
+    padding: 2rem 2rem 2.5rem 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  .dashboard-container {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+}
+
+.section-padding {
+  padding-top: 3.5rem;
+  padding-bottom: 3.5rem;
+}
+@media (min-width: 640px) {
+  .section-padding {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+}
+
+.heading-primary {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--color-primary);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+@media (min-width: 640px) {
+  .heading-primary { font-size: 1.875rem; }
+}
+@media (min-width: 768px) {
+  .heading-primary { font-size: 2.25rem; }
+}
+@media (min-width: 1024px) {
+  .heading-primary { font-size: 2.625rem; }
+}
+
+.heading-secondary {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-primary);
+  letter-spacing: -0.02em;
+}
+@media (min-width: 640px) {
+  .heading-secondary { font-size: 1.5rem; }
+}
+@media (min-width: 768px) {
+  .heading-secondary { font-size: 1.875rem; }
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--color-accent);
+  color: var(--color-text-on-primary);
+  font-weight: 700;
+  font-size: 0.875rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  box-shadow:
+    0 4px 6px -1px color-mix(in srgb, var(--color-accent) 25%, transparent),
+    0 2px 4px -2px color-mix(in srgb, var(--color-accent) 20%, transparent);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  user-select: none;
+}
+.btn-primary:hover {
+  background-color: var(--color-accent-hover);
+  transform: translateY(-2px);
+  box-shadow:
+    0 10px 15px -3px color-mix(in srgb, var(--color-accent) 35%, transparent),
+    0 4px 6px -4px color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--color-surface-card);
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: 0.875rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 0.5rem;
+  border: 2px solid var(--color-border-soft);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  user-select: none;
+}
+.btn-secondary:hover {
+  background-color: var(--color-surface-tint);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px -1px color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+.btn-secondary:active {
+  transform: scale(0.97);
+}
+
+.btn-navy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--color-primary);
+  color: var(--color-text-on-primary);
+  font-weight: 700;
+  font-size: 0.875rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 6px -1px color-mix(in srgb, var(--color-primary) 25%, transparent);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  user-select: none;
+}
+.btn-navy:hover {
+  background-color: var(--color-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+.btn-navy:active {
+  transform: scale(0.97);
+}
+
+.card-institutional {
+  background-color: var(--color-surface-card);
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-border-soft);
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px 0 color-mix(in srgb, var(--color-primary) 5%, transparent);
+  transition: all 0.3s ease;
+}
+.card-institutional:hover {
+  box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--color-primary) 10%, transparent);
+  transform: translateY(-2px);
+}
+
+.badge-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background-color: var(--color-surface-tint);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border-soft);
+}
+
+.input-institutional {
+  width: 100%;
+  background-color: var(--color-surface-card);
+  color: var(--color-text-body);
+  font-size: 0.875rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-border-soft);
+  outline: none;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+.input-institutional:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+.table-institutional {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--color-border-soft);
+  font-size: 0.875rem;
+  color: var(--color-text-body);
+}
+.table-institutional th {
+  background-color: var(--color-primary);
+  color: var(--color-text-on-primary);
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-weight: 700;
+  border: 1px solid color-mix(in srgb, var(--color-border-soft) 40%, transparent);
+}
+.table-institutional td {
+  padding: 0.65rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-border-soft) 30%, transparent);
+}
+.table-institutional tbody tr:nth-child(even) {
+  background-color: color-mix(in srgb, var(--color-surface-tint) 40%, transparent);
+}
+.table-institutional tbody tr:hover {
+  background-color: color-mix(in srgb, var(--color-surface-tint) 70%, transparent);
+}
+
+/* ==============================================================================
+   PRINT TYPOGRAPHY & SURFACE BASE (Eliminates inline <style> font hardcoding)
+   ============================================================================== */
+.print-document {
+  font-family: var(--font-family-bn);
+  color: var(--color-text-body);
+  background-color: #ffffff;
 }
 
 @media print {
-  html,
   body {
-    margin: 0 !important;
-    padding: 0 !important;
-    height: auto !important;
-    min-height: 0 !important;
-    background: #ffffff !important;
-    color: #000000 !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-
-  .voucher-print-root,
-  .voucher-print-root * {
-    font-family: "Bornomala", "Ubuntu Sans", sans-serif;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-
-  .voucher-print-root {
-    break-inside: avoid;
-    page-break-inside: avoid;
+    font-family: var(--font-family-bn);
+    background-color: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

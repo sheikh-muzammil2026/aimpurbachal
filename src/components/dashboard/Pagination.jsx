@@ -25,7 +25,7 @@ export default function Pagination({
       <div
         className={
           className ||
-          "flex flex-col sm:flex-row justify-between items-center gap-4 bg-white dark:bg-[#0f172a] p-4 border-t border-slate-100 dark:border-slate-800/80 mt-4 rounded-b-lg"
+          "flex flex-col sm:flex-row justify-between items-center gap-4 bg-white dark:bg-surface-dark-elevated p-4 border-t border-slate-100 dark:border-slate-800/80 mt-4 rounded-b-lg"
         }
       >
         <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">

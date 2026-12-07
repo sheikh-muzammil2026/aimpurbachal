@@ -1,15 +1,24 @@
-"use client";
+import StudentAdmissionEditor from "@/components/shared/admission/StudentAdmissionEditor";
+import { expressGet, getServerAuthUser } from "@/lib/expressApi";
 
-import { useParams } from "next/navigation";
-import StudentAdmissionEditor from "@/components/admission/StudentAdmissionEditor";
+export const dynamic = "force-dynamic";
 
-export default function EditStudentPage() {
-  const params = useParams();
-  const id = params?.id;
+export default async function EditStudentPage({ params }) {
+  const { id } = await params;
+  const user = await getServerAuthUser();
+
+  const initialRecord = id
+    ? await expressGet(`/api/students/edit/${encodeURIComponent(id)}`, {
+        user,
+        cache: "no-store",
+        fallback: null,
+      })
+    : null;
 
   return (
     <StudentAdmissionEditor
       id={id}
+      initialRecord={initialRecord?.data || initialRecord || null}
       apiEndpoint="/api/students/edit"
       backHref="/dashboard/admin/students-management"
       backLabel="⬅ তালিকায় ফিরে যান"

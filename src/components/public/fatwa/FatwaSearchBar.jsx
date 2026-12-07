@@ -35,8 +35,8 @@ export default function FatwaSearchBar({ onSearch, isLoading }) {
     <div className="w-full max-w-4xl mx-auto">
       {/* Search Input Box */}
       <form onSubmit={handleSubmit} className="relative group">
-        <div className="relative flex items-center rounded-2xl bg-white dark:bg-zinc-900 border-2 border-emerald-600/30 hover:border-emerald-600/60 focus-within:border-emerald-600 dark:focus-within:border-emerald-500 shadow-[0_8px_30px_rgb(4,120,87,0.12)] transition-all duration-300">
-          <div className="pl-4 sm:pl-5 text-emerald-700 dark:text-emerald-400 shrink-0">
+        <div className="relative flex items-center rounded-2xl bg-white border-2 border-border-soft hover:border-accent focus-within:border-accent shadow-md transition-all duration-300">
+          <div className="pl-4 sm:pl-5 text-accent shrink-0">
             {isLoading ? (
               <Loader2 className="w-5 h-5 sm:w-6 sm:h-6 animate-spin" />
             ) : (
@@ -51,14 +51,14 @@ export default function FatwaSearchBar({ onSearch, isLoading }) {
             maxLength={300}
             disabled={isLoading}
             placeholder="আপনার মাসআলা বা ফতোয়ার প্রশ্নটি এখানে লিখুন..."
-            className="w-full py-4 sm:py-5 px-3 sm:px-4 text-sm sm:text-base text-gray-900 dark:text-gray-100 bg-transparent focus:outline-hidden placeholder:text-gray-400 dark:placeholder:text-zinc-500"
+            className="w-full py-4 sm:py-5 px-3 sm:px-4 text-sm sm:text-base text-text-body bg-transparent focus:outline-hidden placeholder:text-slate-400"
           />
 
           {query && !isLoading && (
             <button
               type="button"
               onClick={handleClear}
-              className="p-1.5 mr-2 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
+              className="p-1.5 mr-2 rounded-full text-slate-400 hover:text-primary hover:bg-surface-tint transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -68,9 +68,9 @@ export default function FatwaSearchBar({ onSearch, isLoading }) {
             <button
               type="submit"
               disabled={!query.trim() || isLoading}
-              className="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-medium text-xs sm:text-sm shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 transition-all duration-200"
+              className="btn-primary inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
-              <Sparkles className="w-4 h-4 text-amber-300" />
+              <Sparkles className="w-4 h-4 text-white" />
               <span>অনুসন্ধান</span>
             </button>
           </div>
@@ -79,7 +79,7 @@ export default function FatwaSearchBar({ onSearch, isLoading }) {
 
       {/* Suggested Topic Chips */}
       <div className="mt-4">
-        <div className="flex items-center gap-1.5 mb-2 text-xs font-medium text-gray-500 dark:text-zinc-400">
+        <div className="flex items-center gap-1.5 mb-2 text-xs font-bold text-primary">
           <span>সাধারণ জিজ্ঞাসা ও বিষয়সমূহ:</span>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -89,7 +89,7 @@ export default function FatwaSearchBar({ onSearch, isLoading }) {
               type="button"
               onClick={() => handleChipClick(suggestion)}
               disabled={isLoading}
-              className="text-xs px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100/80 text-emerald-900 dark:bg-zinc-800/80 dark:hover:bg-zinc-800 dark:text-emerald-300 border border-emerald-200/60 dark:border-zinc-700/60 transition-all duration-200 hover:scale-[1.02] active:scale-98 disabled:opacity-50"
+              className="text-xs px-3 py-1.5 rounded-lg bg-surface-tint hover:bg-border-soft/40 text-primary border border-border-soft transition-all duration-200 hover:scale-[1.02] active:scale-98 disabled:opacity-50 cursor-pointer"
             >
               {suggestion}
             </button>

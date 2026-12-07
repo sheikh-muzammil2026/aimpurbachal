@@ -1,83 +1,27 @@
 import Footer from "@/components/shared/footer";
 import BottomNavbar from "@/components/shared/BottomNavbar";
-import AIChatbot from "@/components/shared/AIChatbot";
-import React from "react";
-import WhatsAppButton from "@/components/shared/WhatsAppButton";
 import Navbar from "@/components/shared/navbar";
-import { siteConfig } from "@/config/siteConfig";
+import { getSiteMetadata } from "@/config/siteConfig";
+import { expressGet } from "@/lib/expressApi";
 
-export const metadata = {
-  // মেটাডাটা বেস URL (ওপেন গ্রাফ ইমেজের জন্য আবশ্যক)
-  metadataBase: new URL(siteConfig.contact.baseUrl),
+export const metadata = getSiteMetadata();
 
-  title: {
-    default: `${siteConfig.institution.nameEn} | ${siteConfig.institution.nameBn}`,
-    template: `%s | ${siteConfig.institution.nameEn}`,
-  },
-  description: siteConfig.institution.descriptionBn,
+export default async function PublicLayout({ children }) {
+  const tickerRes = await expressGet("/api/notices/ticker", {
+    revalidate: 60,
+    tags: ["notices", "ticker"],
+    fallback: { success: false, tickerNotices: [] },
+  });
 
-  // কিওয়ার্ড সংখ্যা ও প্রাসঙ্গিকতা বৃদ্ধি
-  keywords: [
-    siteConfig.institution.shortName.toLowerCase().replace(/\s+/g, ""),
-    siteConfig.institution.nameEn,
-    siteConfig.institution.nameBn,
-    "পুর্বাচল মাদ্রাসা",
-    "Hifz Madrasah Purbachal",
-    "Purbachal Islamic School",
-    "পুর্বাচল হিফজ মাদ্রাসা",
-    "best madrasah in purbachal",
-    "ইসলামিক শিক্ষা পুর্বাচল",
-  ],
+  const initialTickerNotices = Array.isArray(tickerRes?.tickerNotices)
+    ? tickerRes.tickerNotices
+    : tickerRes?.latestNotice
+      ? [tickerRes.latestNotice]
+      : [];
 
-  // Google Search & indexing নির্দেশিকা
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-
-  // সোশ্যাল মিডিয়া রিচ বাড়াতে OpenGraph (Facebook, WhatsApp, LinkedIn)
-  openGraph: {
-    title: `${siteConfig.institution.nameEn} | ${siteConfig.institution.nameBn}`,
-    description: siteConfig.institution.descriptionBn,
-    url: siteConfig.contact.baseUrl,
-    siteName: siteConfig.institution.nameEn,
-    images: [
-      {
-        url: siteConfig.branding.ogImage,
-        width: 1200,
-        height: 630,
-        alt: `${siteConfig.institution.nameEn} Banner`,
-      },
-    ],
-    locale: "bn_BD",
-    type: "website",
-  },
-
-  // Twitter / X কার্ড মেটাডেটা
-  twitter: {
-    card: "summary_large_image",
-    title: siteConfig.institution.nameEn,
-    description: siteConfig.institution.descriptionBn,
-    images: [siteConfig.branding.ogImage],
-  },
-
-  // ডুপ্লিকেট ইউআরএল সমস্যা দূর করতে
-  alternates: {
-    canonical: siteConfig.contact.baseUrl,
-  },
-};
-
-const layout = ({ children }) => {
   return (
     <div>
-      <Navbar />
+      <Navbar initialTickerNotices={initialTickerNotices} />
 
       <main className="min-h-screen">{children}</main>
 
@@ -86,8 +30,4 @@ const layout = ({ children }) => {
       <Footer />
     </div>
   );
-};
-
-export default layout;
-
-
+}

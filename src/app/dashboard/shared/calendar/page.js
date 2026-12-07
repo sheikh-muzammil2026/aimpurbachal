@@ -68,8 +68,8 @@ export default function CalendarPage() {
                 {/* Left Logo */}
                 <div className="md:col-span-2 flex justify-center">
                     <Image
-                        src={siteConfig.branding.iconLogo}
-                        alt={siteConfig.institution.nameEn}
+                        src={siteConfig.assets.logo}
+                        alt={`${siteConfig.name.short} Logo`}
                         width={120}
                         height={120}
                         priority
@@ -80,13 +80,13 @@ export default function CalendarPage() {
                 {/* Center Title */}
                 {/* <div className="md:col-span-7 text-center space-y-1">
                     <p className="text-xl font-bold text-gray-700 tracking-wide">
-                        مدرسة السلام النموذجية
+                        {siteConfig.name.ar}
                     </p>
                     <h1 className="text-3xl font-extrabold text-red-700">
-                        আস-সালাম আইডিয়াল মাদ্রাসা <span className="text-emerald-800">(এইম)</span>
+                        {siteConfig.name.bn} <span className="text-primary">({siteConfig.name.shortBn})</span>
                     </h1>
                     <h2 className="text-2xl font-bold text-emerald-900 tracking-tight">
-                        As-Salam Ideal Madrasah
+                        {siteConfig.name.en}
                     </h2>
                     <p className="text-sm font-semibold text-emerald-700 italic">
                         A I M For Ultimate Success
@@ -94,8 +94,8 @@ export default function CalendarPage() {
                 </div> */}
                 <div className="md:col-span-10 relative h-60 w-full  overflow-hidden">
                     <Image
-                        src={siteConfig.branding.bannerRoutine}
-                        alt={siteConfig.institution.nameEn}
+                        src={siteConfig.assets.bannerRoutine}
+                        alt="Institutional Campus Banner"
                         fill
                         sizes="(max-width: 768px) 100vw, 66vw"
                         className="object-fill object-center"
@@ -109,16 +109,16 @@ export default function CalendarPage() {
                         যে কোনো প্রয়োজনে সহযোগিতা করুন
                     </p>
                     <p>
-                        <strong>Ac Name:</strong> As-Salam Ideal Madrasah
+                        <strong>Ac Name:</strong> {siteConfig.name.en}
                     </p>
                     <p>
                         <strong>Ac No:</strong> 190712100000675
                     </p>
                     <p className="text-[10px] text-gray-200">
-                        Shahjalal Islami Bank, Habiganj Branch
+                        Islami Bank, {siteConfig.address.districtEn} Branch
                     </p>
                     <div className="bg-pink-700 text-center py-1 mt-1 rounded font-bold">
-                        বিকাশ / নগদ (Personal): 01748-868161
+                        বিকাশ / নগদ (Personal): {siteConfig.contacts.primaryPhone}
                     </div>
                     <p className="text-[11px] text-center text-yellow-200 pt-1 font-semibold">
                         আবাসিক শিক্ষার্থীদের সাথে যোগাযোগ: 01314-738585
@@ -138,7 +138,7 @@ export default function CalendarPage() {
                 {/* <div className="md:col-span-8 relative h-48 w-full rounded-lg overflow-hidden shadow">
                     <Image
                         src="/banner.png"
-                        alt="As-Salam Ideal Madrasah (AIM) Purbachal Campus Banner"
+                        alt="Institutional Campus Banner"
                         fill
                         sizes="(max-width: 768px) 100vw, 66vw"
                         className="object-cover object-center"
@@ -270,13 +270,13 @@ export default function CalendarPage() {
             <footer className="mt-4 bg-emerald-900 text-white p-4 rounded-lg flex flex-col md:flex-row justify-between items-center text-xs space-y-2 md:space-y-0">
                 <div>
                     <p className="font-bold text-emerald-200">
-                        {siteConfig.contact.addressBn}
+                        {siteConfig.address.bn}
                     </p>
-                    <p>মোবাইল (অফিস): {siteConfig.contact.phoneOffice}, {siteConfig.contact.phoneSecondary}</p>
+                    <p>মোবাইল (অফিস): {siteConfig.contacts.phone}</p>
                 </div>
                 <div className="text-right">
-                    <p>{siteConfig.contact.websiteDisplay}</p>
-                    <p>{siteConfig.contact.email}</p>
+                    <p>{siteConfig.contacts.domain}</p>
+                    <p>{siteConfig.contacts.email}</p>
                 </div>
             </footer>
         </div>

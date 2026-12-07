@@ -2,12 +2,12 @@
 
 import React from "react";
 import Image from "next/image";
+import siteConfig from "@/config/siteConfig";
 import PrintSocialFooter from "@/components/shared/print/PrintSocialFooter";
 import {
   resolveVoucherParty,
   VoucherHeader,
 } from "@/components/dashboard/finance/VoucherSharedParts";
-import siteConfig from "@/config/siteConfig";
 
 // Single Half for Income Voucher (Office Copy or Donor/Student Copy)
 function VoucherSingleHalf({
@@ -23,10 +23,10 @@ function VoucherSingleHalf({
 
   const copyBadgeText =
     copyType === "office"
-      ? "অফিস কপি"
+      ? "অফিস কপি (Office Copy)"
       : isStudent
-        ? "শিক্ষার্থী কপি"
-        : "দাতা কপি";
+        ? "শিক্ষার্থী কপি (Student Copy)"
+        : "দাতা কপি (Donor Copy)";
 
   const items = Array.isArray(tx.items) && tx.items.length > 0 ? tx.items : [];
   const discount = Number(tx.discount) || 0;
@@ -34,11 +34,11 @@ function VoucherSingleHalf({
   const originalTotal = grandTotal + discount;
 
   return (
-    <div className="relative w-full h-full bg-white rounded-lg border-2 border-double border-[#C5A059] p-3 flex flex-col justify-between overflow-hidden shadow-xs text-slate-800 font-sans">
+    <div className="relative w-full h-full bg-white rounded-lg border-2 border-double border-gold-accent p-3 flex flex-col justify-between overflow-hidden shadow-xs text-slate-800 font-sans">
       {/* Background Watermark Logo matching Admit Card */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 opacity-[0.06]">
         <Image
-          src={siteConfig.branding.iconLogo}
+          src={siteConfig.assets.logo}
           alt="Watermark Logo"
           width={180}
           height={180}
@@ -114,7 +114,9 @@ function VoucherSingleHalf({
                 <th className="p-1 border border-slate-300 text-center w-8">
                   ক্র.
                 </th>
-                <th className="p-1 border border-slate-300">বিবরণ</th>
+                <th className="p-1 border border-slate-300">
+                  আয়ের খাত ও বিবরণ
+                </th>
                 <th className="p-1 border border-slate-300 text-right w-24">
                   পরিমাণ (টাকা)
                 </th>
@@ -199,7 +201,7 @@ function VoucherSingleHalf({
               স্বাক্ষর ও তারিখ
             </span>
           </div>
-
+       
           <div className="border-t border-slate-400 pt-1">
             <p>অনুমোদনকারী</p>
             <span className="text-[7px] text-slate-400 block font-normal">

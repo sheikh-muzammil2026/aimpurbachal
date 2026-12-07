@@ -1,14 +1,15 @@
 // components/AIChatbot.jsx
 "use client";
+import { serverRequest } from "@/lib/serverActionClient";
+import siteConfig from "@/config/siteConfig";
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { MessageSquare, X, Send, Bot, BookOpen } from "lucide-react";
-import { siteConfig } from "@/config/siteConfig";
 
 export default function AIChatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
-    { role: "assistant", content: `আস-সালামু আলাইকুম! ${siteConfig.institution.nameBn} পোর্টালে আপনাকে স্বাগতম। আমি আপনাকে কীভাবে সাহায্য করতে পারি?` }
+    { role: "assistant", content: siteConfig.assistant.chatbotWelcomeBn }
   ]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -29,7 +30,7 @@ export default function AIChatbot() {
     setIsLoading(true);
 
     try {
-      const response = await fetch("/api/chat", {
+      const response = await serverRequest("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: [...messages, userMsg] }),
@@ -65,16 +66,16 @@ export default function AIChatbot() {
       {/* ২. চ্যাট উইন্ডো ইন্টারফেস */}
       {isOpen && (
         /* চ্যাট উইন্ডোটিও এখন বাম পাশে (left-4 sm:left-6) পপ-আপ হবে */
-        <div className="fixed bottom-36 left-4 right-4 sm:right-auto sm:w-96 z-50 bg-gradient-to-b from-white to-[#f7fdfa] rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.12)] border border-emerald-600/10 overflow-hidden flex flex-col h-[450px] sm:h-[500px] animate-slideUp  print:hidden">
+        <div className="fixed bottom-36 left-4 right-4 sm:right-auto sm:w-96 z-50 bg-gradient-to-b from-white to-surface-tint rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.12)] border border-emerald-600/10 overflow-hidden flex flex-col h-[450px] sm:h-[500px] animate-slideUp  print:hidden">
 
           {/* চ্যাট হেডার (ইসলামিক থিম) */}
-          <div className="bg-gradient-to-r from-emerald-800 to-emerald-700 text-white p-4 flex justify-between items-center shadow-md">
+          <div className="bg-brand-gradient text-white p-4 flex justify-between items-center shadow-md">
             <div className="flex items-center gap-2.5">
               <div className="bg-emerald-600/40 p-2 rounded-xl border border-white/10">
                 <Bot className="w-5 h-5 text-amber-400" />
               </div>
               <div>
-                <h4 className="font-bold text-sm tracking-wide font-serif">আস-সালাম এআই সহকারী</h4>
+                <h4 className="font-bold text-sm tracking-wide">{siteConfig.name.short} এআই সহকারী</h4>
                 <p className="text-[10px] text-emerald-200/90 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> অনলাইন পোর্টাল গাইড
                 </p>
@@ -86,7 +87,7 @@ export default function AIChatbot() {
           </div>
 
           {/* চ্যাট মেসেজ এরিয়া */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#fafdfb]">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-surface-subtle">
             {messages.map((msg, index) => (
               <div key={index} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"} animate-fadeIn`}>
                 <div

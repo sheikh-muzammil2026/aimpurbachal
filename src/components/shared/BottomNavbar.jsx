@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { useLanguage } from "@/context/LanguageContext";
+import siteConfig from "@/config/siteConfig";
 import {
   Home,
   FileText,
@@ -193,7 +194,7 @@ export default function BottomNavbar() {
     {
       name: t("menu.fatwa"),
       href: "/fatwa",
-      icon: <BookOpen className="w-4 h-4 text-emerald-600 dark:text-amber-400" />,
+      icon: <BookOpen className="w-4 h-4 text-accent" />,
     },
     {
       name: t("menu.contact"),
@@ -223,15 +224,15 @@ export default function BottomNavbar() {
     },
     isLoggedIn
       ? {
-          name: t("menu.dashboard"),
-          href: getDashboardPath(),
-          icon: <UserCheck className="w-[21px] h-[21px]" />,
-        }
+        name: t("menu.dashboard"),
+        href: getDashboardPath(),
+        icon: <UserCheck className="w-[21px] h-[21px]" />,
+      }
       : {
-          name: t("menu.login"),
-          href: "/login",
-          icon: <LogIn className="w-[21px] h-[21px]" />,
-        },
+        name: t("menu.login"),
+        href: "/login",
+        icon: <LogIn className="w-[21px] h-[21px]" />,
+      },
   ];
 
   const toggleDropdown = (index) => {
@@ -240,8 +241,8 @@ export default function BottomNavbar() {
 
   return (
     <>
-      {/* ১. মূল বটম নেভিগেশন বার (মোবাইল ভিউ - লাইট ও লাক্সারি ডার্ক মোড) */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-b from-white/95 to-[#f4fbf7]/95 dark:from-[#031910]/95 dark:to-[#010a06]/95 backdrop-blur-xl border-t border-emerald-600/25 dark:border-amber-400/25 shadow-[0_-8px_30px_rgba(2,32,20,0.1)] dark:shadow-[0_-10px_35px_rgba(0,0,0,0.85)] rounded-t-2xl md:hidden pb-safe print:hidden transition-colors duration-300">
+      {/* ১. মূল বটম নেভিগেশন বার (মোবাইল ভিউ) */}
+      <div className="fixed bottom-0 left-0 right-0 z-[70] bg-primary border-t border-border-soft/40 shadow-xl rounded-t-xl md:hidden pb-safe print:hidden transition-colors duration-300 text-white">
         <div className="flex justify-around items-center h-16 px-2">
           {primaryItems.map((item, idx) => {
             const isActive = pathname === item.href;
@@ -251,21 +252,19 @@ export default function BottomNavbar() {
                 key={idx}
                 href={item.href}
                 onClick={(e) => handleSubmenuClick(e, item.href)}
-                className={`flex flex-col items-center justify-center flex-1 h-full transition-all duration-300 relative group ${
-                  isActive
-                    ? "text-emerald-800 dark:text-amber-300 font-bold"
-                    : "text-slate-500 dark:text-emerald-100/65 hover:text-emerald-700 dark:hover:text-amber-200"
-                }`}
+                className={`flex flex-col items-center justify-center flex-1 h-full transition-all duration-300 relative group ${isActive
+                  ? "text-white font-bold"
+                  : "text-surface-tint/70 hover:text-white"
+                  }`}
               >
                 {isActive && (
-                  <span className="absolute top-0 w-8 h-1 bg-gradient-to-r from-amber-400 to-amber-500 rounded-full shadow-[0_2px_10px_rgba(245,158,11,0.6)]" />
+                  <span className="absolute top-0 w-8 h-1 bg-accent rounded-full shadow-[0_2px_10px_rgba(33,150,243,0.6)]" />
                 )}
                 <div
-                  className={`transition-transform duration-300 ${
-                    isActive
-                      ? "scale-110 drop-shadow-[0_2px_6px_rgba(245,158,11,0.3)]"
-                      : "group-hover:scale-105"
-                  }`}
+                  className={`transition-transform duration-300 ${isActive
+                    ? "text-accent scale-110 drop-shadow-[0_2px_6px_rgba(33,150,243,0.4)]"
+                    : "group-hover:scale-105"
+                    }`}
                 >
                   {item.icon}
                 </div>
@@ -279,21 +278,19 @@ export default function BottomNavbar() {
           <button
             type="button"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className={`flex flex-col items-center justify-center flex-1 h-full transition-all duration-300 relative group cursor-pointer ${
-              isMenuOpen
-                ? "text-amber-600 dark:text-amber-300 font-bold"
-                : "text-slate-500 dark:text-emerald-100/65 hover:text-emerald-700 dark:hover:text-amber-200"
-            }`}
+            className={`flex flex-col items-center justify-center flex-1 h-full transition-all duration-300 relative group cursor-pointer ${isMenuOpen
+              ? "text-white font-bold"
+              : "text-surface-tint/70 hover:text-white"
+              }`}
           >
             {isMenuOpen && (
-              <span className="absolute top-0 w-8 h-1 bg-amber-500 rounded-full" />
+              <span className="absolute top-0 w-8 h-1 bg-accent rounded-full" />
             )}
             <div
-              className={`p-1.5 rounded-xl transition-all duration-300 ${
-                isMenuOpen
-                  ? "bg-amber-50 dark:bg-amber-400/20 text-amber-600 dark:text-amber-300 rotate-90"
-                  : "bg-emerald-50 dark:bg-emerald-950/80 text-emerald-800 dark:text-amber-300 border border-transparent dark:border-amber-400/25 group-hover:bg-emerald-100"
-              }`}
+              className={`p-1.5 rounded-xl transition-all duration-300 ${isMenuOpen
+                ? "bg-accent text-white rotate-90"
+                : "bg-white/10 text-white border border-border-soft/30 hover:bg-white/20"
+                }`}
             >
               {isMenuOpen ? (
                 <X className="w-5 h-5" />
@@ -308,27 +305,27 @@ export default function BottomNavbar() {
         </div>
       </div>
 
-      {/* ২. "অন্যান্য" বটম শিট ড্রয়ার (লাইট ও ডার্ক মোড) */}
+      {/* ২. "অন্যান্য" বটম শিট ড্রয়ার */}
       {isMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-emerald-950/50 dark:bg-black/75 backdrop-blur-xs md:hidden transition-all duration-300"
+          className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-xs md:hidden transition-all duration-300"
           onClick={() => setIsMenuOpen(false)}
         >
           <div
-            className="fixed bottom-16 left-0 right-0 max-h-[75vh] bg-[#f8fcfa] dark:bg-gradient-to-b dark:from-[#031910] dark:to-[#010a06] rounded-t-3xl overflow-y-auto p-4 shadow-[0_-15px_40px_rgba(2,32,20,0.2)] dark:shadow-[0_-20px_50px_rgba(0,0,0,0.9)] border-t border-emerald-600/15 dark:border-amber-400/30"
+            className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-xs md:hidden transition-all duration-300"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-16 h-1.5 bg-emerald-300/60 dark:bg-amber-400/40 rounded-full mx-auto mb-4" />
+            <div className="w-16 h-1.5 bg-border-soft rounded-full mx-auto mb-4" />
 
             {/* লগইন থাকলে ইউজার ইনফো ও লগআউট বাটন */}
             {isLoggedIn && (
-              <div className="bg-gradient-to-r from-[#022014] to-emerald-900 dark:from-[#05291b] dark:to-[#02140d] border border-amber-400/30 text-white p-3.5 rounded-2xl mb-4 flex items-center justify-between shadow-md">
+              <div className="bg-primary border border-border-soft/40 text-white p-3.5 rounded-xl mb-4 flex items-center justify-between shadow-md">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-amber-500 to-amber-300 text-slate-950 font-bold flex items-center justify-center text-sm">
+                  <div className="w-9 h-9 rounded-full bg-accent text-white font-bold flex items-center justify-center text-sm shadow-sm">
                     {userRole ? userRole[0].toUpperCase() : "U"}
                   </div>
                   <div>
-                    <p className="text-xs text-amber-300 capitalize font-medium">
+                    <p className="text-xs text-border-soft capitalize font-medium">
                       {userRole || "User"}
                     </p>
                     <p className="text-sm font-semibold truncate max-w-[150px]">
@@ -347,9 +344,9 @@ export default function BottomNavbar() {
               </div>
             )}
 
-            <div className="flex items-center justify-center gap-2 mb-4 border-b border-emerald-100 dark:border-emerald-800/50 pb-3">
-              <School className="w-5 h-5 text-emerald-700 dark:text-amber-400" />
-              <h3 className="text-center font-bold text-emerald-950 dark:text-amber-200 text-base">
+            <div className="flex items-center justify-center gap-2 mb-4 border-b border-border-soft/40 pb-3">
+              <School className="w-5 h-5 text-accent" />
+              <h3 className="text-center font-bold text-primary text-base">
                 {t("menu.menu_title")}
               </h3>
             </div>
@@ -362,26 +359,24 @@ export default function BottomNavbar() {
                 return (
                   <div
                     key={idx}
-                    className="bg-white dark:bg-[#042217]/80 rounded-xl border border-emerald-600/10 dark:border-emerald-500/20 shadow-[0_2px_8px_rgba(6,95,70,0.03)] overflow-hidden transition-all"
+                    className="bg-white rounded-xl border border-border-soft shadow-xs overflow-hidden transition-all"
                   >
                     {hasDropdown ? (
                       <div>
                         <button
                           type="button"
                           onClick={() => toggleDropdown(idx)}
-                          className={`w-full flex justify-between items-center p-3.5 text-left font-medium transition-colors cursor-pointer ${
-                            isDropdownOpen
-                              ? "bg-emerald-50 dark:bg-emerald-900/50 text-emerald-900 dark:text-amber-300"
-                              : "text-slate-700 dark:text-slate-100 hover:bg-emerald-50/40 dark:hover:bg-emerald-900/30"
-                          }`}
+                          className={`w-full flex justify-between items-center p-3.5 text-left font-medium transition-colors cursor-pointer ${isDropdownOpen
+                            ? "bg-surface-tint text-primary"
+                            : "text-text-body hover:bg-surface-tint/50 hover:text-primary"
+                            }`}
                         >
                           <div className="flex items-center gap-3">
                             <div
-                              className={`p-1.5 rounded-lg ${
-                                isDropdownOpen
-                                  ? "bg-emerald-700 dark:bg-amber-400 text-white dark:text-slate-950"
-                                  : "bg-emerald-50 dark:bg-[#02140d] text-emerald-700 dark:text-amber-300 border border-transparent dark:border-amber-400/25"
-                              }`}
+                              className={`p-1.5 rounded-lg ${isDropdownOpen
+                                ? "bg-accent text-white"
+                                : "bg-surface-tint text-primary border border-border-soft/40"
+                                }`}
                             >
                               {item.icon}
                             </div>
@@ -390,14 +385,13 @@ export default function BottomNavbar() {
                             </span>
                           </div>
                           <ChevronRight
-                            className={`w-4 h-4 text-emerald-600/60 dark:text-amber-300/70 transition-transform duration-300 ${
-                              isDropdownOpen ? "rotate-90 text-amber-500" : ""
-                            }`}
+                            className={`w-4 h-4 text-border-soft transition-transform duration-300 ${isDropdownOpen ? "rotate-90 text-accent" : ""
+                              }`}
                           />
                         </button>
 
                         {isDropdownOpen && (
-                          <div className="bg-[#f4fbf7] dark:bg-[#02120c] border-t border-emerald-100 dark:border-emerald-800/50 divide-y divide-emerald-100/40 dark:divide-emerald-900/40">
+                          <div className="bg-surface-tint/40 border-t border-border-soft/40 divide-y divide-border-soft/30">
                             {item.dropdown.map((subItem, subIdx) => (
                               <Link
                                 key={subIdx}
@@ -405,9 +399,9 @@ export default function BottomNavbar() {
                                 onClick={(e) =>
                                   handleSubmenuClick(e, subItem.href)
                                 }
-                                className="flex items-center gap-2.5 p-3.5 pl-12 text-xs font-medium text-slate-600 dark:text-emerald-100/80 hover:text-emerald-800 dark:hover:text-amber-300 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/30 transition-colors"
+                                className="flex items-center gap-2.5 p-3.5 pl-12 text-xs font-medium text-text-body hover:text-primary hover:bg-white/80 transition-colors"
                               >
-                                <span className="w-1.5 h-1.5 rotate-45 bg-amber-400" />
+                                <span className="w-1.5 h-1.5 rotate-45 bg-accent" />
                                 <span>{subItem.name}</span>
                               </Link>
                             ))}
@@ -418,9 +412,9 @@ export default function BottomNavbar() {
                       <Link
                         href={item.href || "#"}
                         onClick={(e) => handleSubmenuClick(e, item.href)}
-                        className="flex items-center gap-3 p-3.5 text-sm font-semibold text-slate-700 dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-800 dark:hover:text-amber-300 transition-colors"
+                        className="flex items-center gap-3 p-3.5 text-sm font-semibold text-text-body hover:bg-surface-tint/60 hover:text-primary transition-colors"
                       >
-                        <div className="p-1.5 rounded-lg bg-emerald-50 dark:bg-[#02140d] text-emerald-700 dark:text-amber-300 border border-transparent dark:border-amber-400/25">
+                        <div className="p-1.5 rounded-lg bg-surface-tint text-primary border border-border-soft/40">
                           {item.icon}
                         </div>
                         <span>{item.name}</span>

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import siteConfig from "@/config/siteConfig";
 import {
   Document,
   Page,
@@ -10,7 +11,6 @@ import {
   StyleSheet,
   Font,
 } from "@react-pdf/renderer";
-import siteConfig from "@/config/siteConfig";
 
 // Register HindSiliguri Bangla Fonts with fallback
 try {
@@ -49,10 +49,10 @@ const styles = StyleSheet.create({
   page: {
     size: "A4",
     orientation: "landscape",
-    backgroundColor: "#F8FAFC",
+    backgroundColor: siteConfig.pdfTheme.surfaceSubtle,
     padding: 12,
     fontFamily: "HindSiliguri",
-    color: "#0F172A",
+    color: siteConfig.pdfTheme.textBody,
   },
   splitContainer: {
     flexDirection: "row",
@@ -63,10 +63,10 @@ const styles = StyleSheet.create({
   halfVoucher: {
     width: "48.8%",
     height: "100%",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: siteConfig.pdfTheme.white,
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: "#C5A059", // Match Admit Card gold border
+    borderColor: siteConfig.pdfTheme.goldAccent, // Match Admit Card gold border
     padding: 8,
     flexDirection: "column",
     justifyContent: "space-between",
@@ -85,18 +85,18 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: "50%",
     borderLeftWidth: 1,
-    borderLeftColor: "#94A3B8",
+    borderLeftColor: siteConfig.pdfTheme.textMuted,
     borderLeftStyle: "dashed",
   },
   scissorBadge: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: siteConfig.pdfTheme.surfaceSubtle,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: siteConfig.pdfTheme.borderSoft,
     borderRadius: 10,
     paddingHorizontal: 3,
     paddingVertical: 4,
     fontSize: 9,
-    color: "#64748B",
+    color: siteConfig.pdfTheme.textMuted,
     textAlign: "center",
   },
   watermark: {
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
   },
   innerBorder: {
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: siteConfig.pdfTheme.borderSoft,
     borderRadius: 4,
     padding: 6,
     height: "100%",
@@ -122,23 +122,22 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     borderBottomWidth: 1.5,
-    borderBottomColor: "#C5A059",
+    borderBottomColor: siteConfig.pdfTheme.goldAccent,
     paddingBottom: 4,
     marginBottom: 4,
   },
   logoContainer: {
-    width: 75,
-    height: 75,
-    border: "1px solid #dcfce7",
-    borderRadius: "6px",
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
   },
   logoImage: {
-    width: "100%", // w-full
-    maxHeight: 160,
-    borderRadius: "6px",
+    width: 55, // scale-[1.05] (80 * 1.05 = 84)
+    height: 55,
+    borderRadius: "9999px",
     objectFit: "cover", // object-cover
   },
   bannerContainer: {
@@ -155,18 +154,18 @@ const styles = StyleSheet.create({
   madrasaTitleFallback: {
     fontSize: 13,
     fontWeight: "bold",
-    color: "#064E3B",
+    color: siteConfig.pdfTheme.primary,
     textAlign: "center",
   },
   headerSubtitle: {
     fontSize: 7.5,
-    color: "#475569",
+    color: siteConfig.pdfTheme.textMuted,
     textAlign: "center",
     marginTop: 1,
   },
   headerContact: {
     fontSize: 7,
-    color: "#059669",
+    color: siteConfig.pdfTheme.accent,
     fontWeight: "bold",
     textAlign: "center",
     marginTop: 1,
@@ -178,36 +177,36 @@ const styles = StyleSheet.create({
     marginVertical: 3,
   },
   titleBadge: {
-    backgroundColor: "#064E3B",
+    backgroundColor: siteConfig.pdfTheme.primary,
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderWidth: 1,
-    borderColor: "#059669",
+    borderColor: siteConfig.pdfTheme.accent,
   },
   titleBadgeText: {
-    color: "#FFFFFF",
+    color: siteConfig.pdfTheme.white,
     fontSize: 8.5,
     fontWeight: "bold",
     textAlign: "center",
   },
   copyBadge: {
-    backgroundColor: "#FEF3C7",
+    backgroundColor: siteConfig.pdfTheme.surfaceTint,
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: "#F59E0B",
+    borderColor: siteConfig.pdfTheme.primary,
     paddingHorizontal: 6,
     paddingVertical: 1.5,
   },
   copyBadgeText: {
-    color: "#92400E",
+    color: siteConfig.pdfTheme.primary,
     fontSize: 7.5,
     fontWeight: "bold",
   },
   metaGrid: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: siteConfig.pdfTheme.surfaceSubtle,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: siteConfig.pdfTheme.borderSoft,
     borderRadius: 4,
     padding: 4,
     marginBottom: 4,
@@ -224,56 +223,56 @@ const styles = StyleSheet.create({
   },
   metaLabel: {
     fontSize: 7.5,
-    color: "#64748B",
+    color: siteConfig.pdfTheme.textMuted,
     fontWeight: "bold",
     width: "36%",
   },
   metaValue: {
     fontSize: 8,
-    color: "#0F172A",
+    color: siteConfig.pdfTheme.textBody,
     fontWeight: "bold",
     flex: 1,
   },
   table: {
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: siteConfig.pdfTheme.borderSoft,
     borderRadius: 3,
     overflow: "hidden",
     marginBottom: 4,
   },
   tableHeader: {
     flexDirection: "row",
-    backgroundColor: "#F1F5F9",
+    backgroundColor: siteConfig.pdfTheme.surfaceSubtle,
     borderBottomWidth: 1,
-    borderBottomColor: "#CBD5E1",
+    borderBottomColor: siteConfig.pdfTheme.borderSoft,
     paddingVertical: 3,
     paddingHorizontal: 4,
   },
   tableHeaderCell: {
     fontSize: 7.5,
     fontWeight: "bold",
-    color: "#334155",
+    color: siteConfig.pdfTheme.textBody,
   },
   tableRow: {
     flexDirection: "row",
     borderBottomWidth: 0.5,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: siteConfig.pdfTheme.borderSoft,
     paddingVertical: 2.5,
     paddingHorizontal: 4,
     alignItems: "center",
   },
   tableCell: {
     fontSize: 7.5,
-    color: "#1E293B",
+    color: siteConfig.pdfTheme.textBody,
   },
   colSl: { width: "10%", textAlign: "center" },
   colHead: { width: "65%", paddingLeft: 4 },
   colAmount: { width: "25%", textAlign: "right", paddingRight: 4 },
   totalRow: {
     flexDirection: "row",
-    backgroundColor: "#ECFDF5",
+    backgroundColor: siteConfig.pdfTheme.surfaceTint,
     borderTopWidth: 1,
-    borderTopColor: "#059669",
+    borderTopColor: siteConfig.pdfTheme.accent,
     paddingVertical: 3,
     paddingHorizontal: 4,
     alignItems: "center",
@@ -282,7 +281,7 @@ const styles = StyleSheet.create({
     width: "75%",
     fontSize: 8,
     fontWeight: "bold",
-    color: "#064E3B",
+    color: siteConfig.pdfTheme.primary,
     textAlign: "right",
     paddingRight: 6,
   },
@@ -290,21 +289,21 @@ const styles = StyleSheet.create({
     width: "25%",
     fontSize: 9,
     fontWeight: "bold",
-    color: "#064E3B",
+    color: siteConfig.pdfTheme.primary,
     textAlign: "right",
     paddingRight: 4,
   },
   remarksBox: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: siteConfig.pdfTheme.surfaceSubtle,
     borderWidth: 0.5,
-    borderColor: "#CBD5E1",
+    borderColor: siteConfig.pdfTheme.borderSoft,
     borderRadius: 3,
     padding: 3,
     marginBottom: 4,
   },
   remarksText: {
     fontSize: 7,
-    color: "#475569",
+    color: siteConfig.pdfTheme.textMuted,
   },
   signatureRow: {
     flexDirection: "row",
@@ -317,24 +316,24 @@ const styles = StyleSheet.create({
     width: "30%",
     alignItems: "center",
     borderTopWidth: 1,
-    borderTopColor: "#64748B",
+    borderTopColor: siteConfig.pdfTheme.textMuted,
     paddingTop: 2,
   },
   signatureTitle: {
     fontSize: 7,
     fontWeight: "bold",
-    color: "#334155",
+    color: siteConfig.pdfTheme.textBody,
     textAlign: "center",
   },
   signatureSubtitle: {
     fontSize: 5.5,
-    color: "#94A3B8",
+    color: siteConfig.pdfTheme.textMuted,
     textAlign: "center",
     marginTop: 0.5,
   },
   socialFooter: {
     borderTopWidth: 0.5,
-    borderTopColor: "#D1D5DB",
+    borderTopColor: siteConfig.pdfTheme.borderSoft,
     paddingTop: 3,
     marginTop: 4,
     flexDirection: "row",
@@ -345,7 +344,7 @@ const styles = StyleSheet.create({
   socialFooterText: {
     fontSize: 6.5,
     fontWeight: "bold",
-    color: "#1F2937",
+    color: siteConfig.pdfTheme.textBody,
     textAlign: "center",
   },
 });
@@ -387,19 +386,15 @@ function VoucherHalf({ tx, copyType, baseUrl = "" }) {
     subInfo = "দাতা / অনুদানকারী";
   }
 
-  const logoUrl = baseUrl
-    ? `${baseUrl}${siteConfig.branding.iconLogo}`
-    : siteConfig.branding.iconLogo;
-  const bannerUrl = baseUrl
-    ? `${baseUrl}${siteConfig.branding.banner}`
-    : siteConfig.branding.banner;
+  const logoUrl = baseUrl ? `${baseUrl}${siteConfig.assets.logo}` : siteConfig.assets.logo;
+  const bannerUrl = baseUrl ? `${baseUrl}${siteConfig.assets.banner}` : siteConfig.assets.banner;
 
   const copyLabel =
     copyType === "office"
-      ? "অফিস কপি"
+      ? "অফিস কপি (Office Copy)"
       : isStudent
-        ? "শিক্ষার্থী কপি"
-        : "দাতা কপি";
+        ? "শিক্ষার্থী কপি (Student Copy)"
+        : "দাতা কপি (Donor Copy)";
 
   const items = Array.isArray(tx.items) && tx.items.length > 0 ? tx.items : [];
   const discount = Number(tx.discount) || 0;
@@ -427,7 +422,7 @@ function VoucherHalf({ tx, copyType, baseUrl = "" }) {
               alt="Madrasah Banner"
             />
             <Text style={styles.headerSubtitle}>
-              {siteConfig.contact.addressBn}
+              {siteConfig.address.bn}
             </Text>
           </View>
         </View>
@@ -435,7 +430,9 @@ function VoucherHalf({ tx, copyType, baseUrl = "" }) {
         {/* Voucher Title and Copy Type Badges */}
         <View style={styles.badgeRow}>
           <View style={styles.titleBadge}>
-            <Text style={styles.titleBadgeText}>আদায় রসিদ</Text>
+            <Text style={styles.titleBadgeText}>
+              আদায় রসিদ (INCOME VOUCHER)
+            </Text>
           </View>
           <View style={styles.copyBadge}>
             <Text style={styles.copyBadgeText}>{copyLabel}</Text>
@@ -447,7 +444,7 @@ function VoucherHalf({ tx, copyType, baseUrl = "" }) {
           <View style={styles.metaRow}>
             <View style={styles.metaCol}>
               <Text style={styles.metaLabel}>রসিদ নম্বর:</Text>
-              <Text style={[styles.metaValue, { color: "#064E3B" }]}>
+              <Text style={[styles.metaValue, { color: siteConfig.pdfTheme.primary }]}>
                 {tx.receiptNo || "N/A"}
               </Text>
             </View>
@@ -492,7 +489,9 @@ function VoucherHalf({ tx, copyType, baseUrl = "" }) {
         <View style={styles.table}>
           <View style={styles.tableHeader}>
             <Text style={[styles.tableHeaderCell, styles.colSl]}>ক্র.</Text>
-            <Text style={[styles.tableHeaderCell, styles.colHead]}>বিবরণ</Text>
+            <Text style={[styles.tableHeaderCell, styles.colHead]}>
+              আয়ের খাত ও বিবরণ
+            </Text>
             <Text style={[styles.tableHeaderCell, styles.colAmount]}>
               পরিমাণ (টাকা)
             </Text>
@@ -525,7 +524,7 @@ function VoucherHalf({ tx, copyType, baseUrl = "" }) {
                 style={[
                   styles.tableCell,
                   styles.colHead,
-                  { color: "#B91C1C", fontWeight: "bold" },
+                  { color: siteConfig.pdfTheme.danger, fontWeight: "bold" },
                 ]}
               >
                 ডিসকাউন্ট
@@ -534,7 +533,7 @@ function VoucherHalf({ tx, copyType, baseUrl = "" }) {
                 style={[
                   styles.tableCell,
                   styles.colAmount,
-                  { color: "#B91C1C", fontWeight: "bold" },
+                  { color: siteConfig.pdfTheme.danger, fontWeight: "bold" },
                 ]}
               >
                 - ৳ {formatAmountBangla(discount)}
@@ -564,7 +563,10 @@ function VoucherHalf({ tx, copyType, baseUrl = "" }) {
             <Text style={styles.signatureTitle}>আদায়কারী</Text>
             <Text style={styles.signatureSubtitle}>স্বাক্ষর ও তারিখ</Text>
           </View>
-
+          <View style={styles.signatureBlock}>
+            <Text style={styles.signatureTitle}>হিসাবরক্ষক</Text>
+            <Text style={styles.signatureSubtitle}>ক্যাশিয়ার</Text>
+          </View>
           <View style={styles.signatureBlock}>
             <Text style={styles.signatureTitle}>অনুমোদনকারী</Text>
             <Text style={styles.signatureSubtitle}>প্রিন্সিপাল</Text>
@@ -574,10 +576,7 @@ function VoucherHalf({ tx, copyType, baseUrl = "" }) {
         {/* সোশ্যাল ও কন্টাক্ট ইনফো */}
         <View style={styles.socialFooter}>
           <Text style={styles.socialFooterText}>
-            {siteConfig.contact.phoneOfficeBn} | WhatsApp:{" "}
-            {siteConfig.contact.phoneSecondaryBn} |{" "}
-            {siteConfig.contact.websiteDisplay} | {siteConfig.contact.email} |
-            FB/YT: {siteConfig.social.facebookHandle}
+            {siteConfig.contacts.phone} | WhatsApp: {siteConfig.contacts.whatsapp} | {siteConfig.contacts.domain} | {siteConfig.contacts.email} | FB/YT: {siteConfig.socials.facebook}
           </Text>
         </View>
       </View>
@@ -591,8 +590,8 @@ export default function IncomeVoucherPdfDocument({ tx, baseUrl = "" }) {
 
   return (
     <Document
-      title={`${siteConfig.institution.shortName}-Income-Voucher-${tx.receiptNo || "Receipt"}`}
-      author={siteConfig.institution.nameEn}
+      title={`AIM-Income-Voucher-${tx.receiptNo || "Receipt"}`}
+      author="Assalam Ideal Madrasah"
       subject="Official Income Receipt"
     >
       <Page size="A4" orientation="landscape" style={styles.page}>

@@ -1,5 +1,3 @@
-const isVercel = Boolean(process.env.VERCEL);
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   /* Remote Images Config */
@@ -13,7 +11,7 @@ const nextConfig = {
     ],
   },
 
-  ...(isVercel ? {} : { output: "standalone" }),
+  output: "standalone",
   serverExternalPackages: ["@react-pdf/renderer"],
   async rewrites() {
     return [
@@ -23,14 +21,13 @@ const nextConfig = {
       },
     ];
   },
-  ...(isVercel
-    ? {}
-    : {
-        experimental: {
-          cpus: 1, // এটি সরাসরি Next.js কে ১টি কোর ব্যবহারে বাধ্য করবে
-          workerThreads: false, // মাল্টি-থ্রেডিং বন্ধ রাখবে যাতে EAGAIN এরর না আসে
-        },
-      }),
+  experimental: {
+    cpus: 1, // এটি সরাসরি Next.js কে ১টি কোর ব্যবহারে বাধ্য করবে
+    workerThreads: false, // মাল্টি-থ্রেডিং বন্ধ রাখবে যাতে EAGAIN এরর না আসে
+    serverActions: {
+      bodySizeLimit: "10mb",
+    },
+  },
 };
 
 export default nextConfig;

@@ -1,5 +1,6 @@
 "use client";
 
+import siteConfig from "@/config/siteConfig";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -13,7 +14,6 @@ import {
   Layers,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { siteConfig } from "@/config/siteConfig";
 
 export default function FeaturedSections() {
   const { language } = useLanguage();
@@ -78,7 +78,7 @@ export default function FeaturedSections() {
           icon: GraduationCap,
           watermark: "الأكاديمية",
           tag: "সমন্বিত আধুনিক শিক্ষা",
-          title: "একাডেমিক ও জেনারেল বিভাগ",
+          title: "একাডেমিক বিভাগ",
           sub: "দ্বীনি ও আধুনিক সমন্বিত একাডেমিক শাখা",
           highlightPill: "দ্বীনি শিক্ষার পাশাপাশি জেনারেল শিক্ষায় ১০০% দক্ষতা",
           description:
@@ -100,7 +100,8 @@ export default function FeaturedSections() {
       badge: "Our Core Curriculum",
       headingPrefix: "Signature Academic",
       headingHighlight: "Departments",
-      subtitle: `Every department at ${siteConfig.institution.nameEn} is thoughtfully structured to unite authentic Quranic scholarship with contemporary academic excellence.`,
+      subtitle:
+        `Every department at ${siteConfig.name.en} is thoughtfully structured to unite authentic Quranic scholarship with contemporary academic excellence.`,
       applyBtn: "Apply for Admission",
       detailsBtn: "Explore Curriculum",
       departments: [
@@ -208,127 +209,88 @@ export default function FeaturedSections() {
   return (
     <section
       ref={sectionRef}
-      className="relative py-20 md:py-28 bg-white dark:bg-gradient-to-b dark:from-[#010b07] dark:via-[#031810] dark:to-[#010b07] transition-colors duration-300 overflow-hidden"
+      className="relative py-20 md:py-28 bg-surface-tint transition-colors duration-300 overflow-hidden"
     >
-      {/* ডার্ক মোড গোল্ডেন ডট প্যাটার্ন ও অ্যাম্বিয়েন্ট লাইট ডেকোরেশন */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-0 dark:opacity-[0.04] transition-opacity duration-300"
-        style={{
-          backgroundImage: `radial-gradient(circle at 2px 2px, rgba(251, 191, 36, 0.9) 1px, transparent 0)`,
-          backgroundSize: "34px 34px",
-        }}
-      />
+      {/* সূক্ষ্ম অ্যাম্বিয়েন্ট লাইট ডেকোরেশন */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/3 -left-24 w-96 h-96 bg-emerald-500/8 dark:bg-emerald-500/15 rounded-full blur-[120px]" />
-        <div className="absolute bottom-1/4 -right-24 w-96 h-96 bg-amber-500/8 dark:bg-amber-500/15 rounded-full blur-[120px]" />
+        <div className="absolute top-1/4 -left-24 w-96 h-96 bg-border-soft/25 rounded-full blur-[100px]" />
+        <div className="absolute bottom-1/4 -right-24 w-96 h-96 bg-accent/15 rounded-full blur-[100px]" />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 site-container">
         {/* সেকশন হেডার */}
         <div
-          className={`text-center max-w-3xl mx-auto mb-16 md:mb-20 space-y-4 transition-all duration-1000 ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-          }`}
+          className={`text-center max-w-3xl mx-auto mb-16 md:mb-20 space-y-4 transition-all duration-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+            }`}
         >
-          <div className="inline-flex items-center gap-2 bg-emerald-950/5 dark:bg-gradient-to-r dark:from-amber-500/15 dark:to-emerald-500/10 border border-emerald-800/15 dark:border-amber-400/35 px-4 py-1.5 rounded-full shadow-xs dark:shadow-[0_0_20px_rgba(245,158,11,0.12)]">
-            <Layers className="w-3.5 h-3.5 text-amber-500 dark:text-amber-300" />
-            <span className="text-emerald-900 dark:text-amber-300 font-bold text-xs uppercase tracking-widest">
+          <div className="inline-flex items-center gap-2 bg-white border border-border-soft px-4 py-1.5 rounded-full shadow-xs">
+
+            <span className="text-primary font-bold text-xs uppercase tracking-widest">
               {active.badge}
             </span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-black text-slate-900 dark:text-white leading-tight tracking-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-black text-primary leading-tight tracking-tight">
             {active.headingPrefix}{" "}
-            <span className="bg-gradient-to-r from-emerald-800 via-emerald-600 to-amber-600 dark:from-amber-200 dark:via-amber-400 dark:to-emerald-300 bg-clip-text text-transparent">
+            <span className="text-accent">
               {active.headingHighlight}
             </span>
           </h2>
 
-          <p className="text-sm sm:text-base text-slate-600 dark:text-emerald-100/75 leading-relaxed max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base text-text-body leading-relaxed max-w-2xl mx-auto">
             {active.subtitle}
           </p>
 
           <div className="flex items-center justify-center gap-2 pt-2">
-            <div className="h-[1px] w-14 bg-gradient-to-r from-transparent to-amber-500" />
-            <div className="h-2 w-2 rotate-45 bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.5)]" />
-            <div className="h-[1px] w-14 bg-gradient-to-l from-transparent to-amber-500" />
+            <div className="h-[1px] w-14 bg-gradient-to-r from-transparent to-border-soft" />
+            <div className="h-2 w-2 rotate-45 bg-accent shadow-[0_0_8px_rgba(33,150,243,0.5)]" />
+            <div className="h-[1px] w-14 bg-gradient-to-l from-transparent to-border-soft" />
           </div>
         </div>
 
-        {/* ২টি রয়েল ডিপার্টমেন্ট শোকেস কার্ড */}
+        {/* ২টি ডিপার্টমেন্ট শোকেস কার্ড */}
         <div
-          className={`grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 transition-all duration-1000 ease-out ${
-            isVisible
-              ? "opacity-100 translate-y-0"
-              : "opacity-0 translate-y-12"
-          }`}
+          className={`grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 transition-all duration-1000 ease-out ${isVisible
+            ? "opacity-100 translate-y-0"
+            : "opacity-0 translate-y-12"
+            }`}
         >
-          {active.departments.map((dept, index) => {
+          {active.departments.map((dept) => {
             const IconComponent = dept.icon;
-            const isHifz = index === 0;
 
             return (
               <div
                 key={dept.id}
                 id={dept.id}
-                className={`group relative rounded-[28px] p-[1.5px] transition-all duration-500 hover:-translate-y-2 scroll-mt-28 ${
-                  isHifz
-                    ? "bg-gradient-to-b from-amber-400/60 via-emerald-500/35 to-amber-500/40 shadow-[0_20px_60px_-15px_rgba(2,32,20,0.18)] hover:shadow-[0_30px_70px_-15px_rgba(2,32,20,0.28)] dark:shadow-[0_25px_70px_-15px_rgba(0,0,0,0.9),0_0_40px_rgba(245,158,11,0.12)]"
-                    : "bg-gradient-to-b from-emerald-600/45 via-amber-400/35 to-emerald-900/40 dark:from-emerald-400/55 dark:via-amber-400/35 dark:to-emerald-600/40 shadow-[0_20px_60px_-15px_rgba(2,32,20,0.12)] hover:shadow-[0_30px_70px_-15px_rgba(2,32,20,0.22)] dark:shadow-[0_25px_70px_-15px_rgba(0,0,0,0.9),0_0_40px_rgba(16,185,129,0.12)]"
-                }`}
+                className="group relative rounded-2xl p-[1px] bg-border-soft hover:bg-accent transition-all duration-300 hover:-translate-y-1.5 shadow-md shadow-primary/5 hover:shadow-xl hover:shadow-primary/10 scroll-mt-28"
               >
                 <div
-                  className={`relative h-full w-full rounded-[26.5px] p-7 sm:p-10 flex flex-col justify-between overflow-hidden ${
-                    isHifz
-                      ? "bg-gradient-to-br from-[#022014] via-[#042f1e] to-[#01160e] dark:from-[#05291b] dark:via-[#031910] dark:to-[#010a06] text-white dark:shadow-[inset_0_1px_1px_rgba(251,191,36,0.2)]"
-                      : "bg-gradient-to-br from-white via-[#f9fcfb] to-[#f1f8f5] dark:from-[#042418] dark:via-[#02160f] dark:to-[#010906] text-slate-900 dark:text-white dark:shadow-[inset_0_1px_1px_rgba(52,211,153,0.2)]"
-                  }`}
+                  className="relative h-full w-full rounded-[15px] p-7 sm:p-9 flex flex-col justify-between overflow-hidden bg-white text-text-body"
                 >
-                  {/* টপ গোল্ডেন অ্যাকসেন্ট বার */}
-                  <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-amber-400 to-transparent opacity-85" />
+                  {/* টপ ব্লু অ্যাকসেন্ট বার */}
+                  <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-accent via-border-soft to-accent" />
 
                   {/* আরবি ক্যালিগ্রাফি ওয়াটারমার্ক */}
                   <div
-                    className={`pointer-events-none select-none absolute -right-4 -bottom-6 text-7xl sm:text-8xl font-bold kufi-custom transition-transform duration-700 group-hover:scale-110 ${
-                      isHifz
-                        ? "text-white/[0.04] dark:text-amber-300/[0.05]"
-                        : "text-emerald-950/[0.04] dark:text-emerald-300/[0.05]"
-                    }`}
+                    className="pointer-events-none select-none absolute -right-4 -bottom-6 text-7xl sm:text-8xl font-bold kufi-custom transition-transform duration-700 group-hover:scale-110 text-primary/[0.04]"
                     dir="rtl"
                     lang="ar"
                   >
                     {dept.watermark}
                   </div>
 
-                  {/* অ্যাম্বিয়েন্ট কর্নার লাইট */}
-                  <div
-                    className={`pointer-events-none absolute -top-20 -right-20 w-60 h-60 rounded-full blur-3xl transition-opacity duration-500 ${
-                      isHifz
-                        ? "bg-amber-400/15 dark:bg-amber-400/20"
-                        : "bg-emerald-500/10 dark:bg-emerald-400/20"
-                    }`}
-                  />
-
                   <div className="relative z-10 space-y-6">
                     {/* কার্ড হেডার: আইকন ও ব্যাজ */}
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <span
-                        className={`inline-flex items-center gap-1.5 text-[11px] font-extrabold px-3.5 py-1.5 rounded-full uppercase tracking-wider border ${
-                          isHifz
-                            ? "bg-amber-400/15 text-amber-300 border-amber-400/35 shadow-[0_0_15px_rgba(245,158,11,0.15)]"
-                            : "bg-emerald-950/8 dark:bg-amber-400/15 text-emerald-900 dark:text-amber-300 border-emerald-800/20 dark:border-amber-400/35 dark:shadow-[0_0_15px_rgba(245,158,11,0.15)]"
-                        }`}
+                        className="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-3.5 py-1.5 rounded-full uppercase tracking-wider bg-surface-tint text-primary border border-border-soft"
                       >
-                        <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+
                         <span>{dept.tag}</span>
                       </span>
 
                       <div
-                        className={`w-13 h-13 rounded-2xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 ${
-                          isHifz
-                            ? "bg-gradient-to-br from-amber-400/20 to-emerald-500/20 border border-amber-400/45 text-amber-300 shadow-[0_0_25px_rgba(245,158,11,0.25)]"
-                            : "bg-gradient-to-br from-[#022014] to-emerald-800 dark:from-emerald-500/20 dark:to-amber-400/20 text-amber-300 ring-1 ring-amber-400/45 shadow-lg dark:shadow-[0_0_25px_rgba(16,185,129,0.25)]"
-                        }`}
+                        className="w-12 h-12 rounded-xl flex items-center justify-center bg-primary text-white shadow-md transition-transform duration-300 group-hover:scale-105 group-hover:bg-accent"
                       >
                         <IconComponent className="w-6 h-6" />
                       </div>
@@ -337,20 +299,12 @@ export default function FeaturedSections() {
                     {/* টাইটেল ও সাব-টাইটেল */}
                     <div>
                       <h3
-                        className={`text-2xl sm:text-3xl font-black tracking-tight ${
-                          isHifz
-                            ? "bg-gradient-to-r from-white via-amber-50 to-amber-200 bg-clip-text text-transparent"
-                            : "text-slate-900 dark:bg-gradient-to-r dark:from-white dark:via-amber-50 dark:to-amber-200 dark:bg-clip-text dark:text-transparent"
-                        }`}
+                        className="text-2xl sm:text-3xl font-black text-primary tracking-tight"
                       >
                         {dept.title}
                       </h3>
                       <p
-                        className={`text-xs font-semibold mt-1 ${
-                          isHifz
-                            ? "text-amber-300/90"
-                            : "text-emerald-700 dark:text-amber-300/90"
-                        }`}
+                        className="text-xs font-semibold text-accent mt-1"
                       >
                         {dept.sub}
                       </p>
@@ -358,27 +312,15 @@ export default function FeaturedSections() {
 
                     {/* স্পেশাল হাইলাইট ব্যানার */}
                     <div
-                      className={`flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border text-xs sm:text-[13px] font-bold ${
-                        isHifz
-                          ? "bg-white/[0.06] dark:bg-gradient-to-r dark:from-amber-500/15 dark:to-emerald-500/10 border-amber-400/35 text-amber-200"
-                          : "bg-emerald-950/[0.04] dark:bg-gradient-to-r dark:from-emerald-500/15 dark:to-amber-500/10 border-emerald-800/15 dark:border-amber-400/35 text-emerald-900 dark:text-amber-200"
-                      }`}
+                      className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-border-soft bg-surface-tint text-xs sm:text-[13px] font-bold text-primary"
                     >
-                      {isHifz ? (
-                        <Clock className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                      ) : (
-                        <Award className="w-4 h-4 text-amber-500 dark:text-amber-400 flex-shrink-0" />
-                      )}
+                      <Clock className="w-4 h-4 text-accent flex-shrink-0" />
                       <span>{dept.highlightPill}</span>
                     </div>
 
                     {/* বিবরণ */}
                     <p
-                      className={`text-sm leading-relaxed ${
-                        isHifz
-                          ? "text-emerald-100/85"
-                          : "text-slate-600 dark:text-emerald-100/85"
-                      }`}
+                      className="text-sm leading-relaxed text-text-body"
                     >
                       {dept.description}
                     </p>
@@ -388,18 +330,10 @@ export default function FeaturedSections() {
                       {dept.points.map((pt, i) => (
                         <li
                           key={i}
-                          className={`flex items-start gap-2.5 p-2.5 rounded-xl border text-xs sm:text-[13px] font-medium transition-all duration-200 ${
-                            isHifz
-                              ? "bg-white/[0.04] dark:bg-[#062d1e]/55 hover:bg-white/[0.08] dark:hover:bg-[#083a27]/70 border-white/10 dark:border-emerald-500/20 dark:hover:border-amber-400/40 text-slate-100"
-                              : "bg-white/80 dark:bg-[#05291b]/55 hover:bg-emerald-50/60 dark:hover:bg-[#073624]/70 border-slate-200/70 dark:border-emerald-500/20 dark:hover:border-amber-400/40 text-slate-700 dark:text-slate-100"
-                          }`}
+                          className="flex items-start gap-2.5 p-2.5 rounded-lg border border-border-soft/60 bg-surface-tint/50 hover:bg-surface-tint text-xs sm:text-[13px] font-medium text-text-body transition-all duration-200"
                         >
                           <CheckCircle2
-                            className={`w-4 h-4 mt-0.5 flex-shrink-0 ${
-                              isHifz
-                                ? "text-amber-400"
-                                : "text-emerald-600 dark:text-amber-400"
-                            }`}
+                            className="w-4 h-4 mt-0.5 flex-shrink-0 text-accent"
                           />
                           <span className="leading-snug">{pt}</span>
                         </li>
@@ -409,19 +343,11 @@ export default function FeaturedSections() {
 
                   {/* নিচের অ্যাকশন বাটনসমূহ */}
                   <div
-                    className={`relative z-10 mt-8 pt-6 border-t flex flex-wrap items-center gap-3 ${
-                      isHifz
-                        ? "border-white/10 dark:border-emerald-800/50"
-                        : "border-slate-200/80 dark:border-emerald-800/50"
-                    }`}
+                    className="relative z-10 mt-8 pt-6 border-t border-border-soft/40 flex flex-wrap items-center gap-3"
                   >
                     <Link
                       href={dept.primaryHref}
-                      className={`inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold px-5 py-3 rounded-xl transition-all duration-300 hover:-translate-y-0.5 ${
-                        isHifz
-                          ? "bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 text-slate-950 shadow-[0_8px_25px_rgba(245,158,11,0.35)]"
-                          : "bg-gradient-to-r from-[#022014] via-emerald-900 to-emerald-800 dark:from-amber-400 dark:via-amber-500 dark:to-amber-400 text-white dark:text-slate-950 shadow-md dark:shadow-[0_8px_25px_rgba(245,158,11,0.35)]"
-                      }`}
+                      className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold px-6 py-3 rounded-md bg-accent hover:bg-accent-hover text-white shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
                     >
                       <span>{active.applyBtn}</span>
                       <ArrowRight className="w-4 h-4 rtl:rotate-180" />
@@ -429,11 +355,7 @@ export default function FeaturedSections() {
 
                     <Link
                       href={dept.secondaryHref}
-                      className={`inline-flex items-center gap-2 text-xs sm:text-sm font-bold px-5 py-3 rounded-xl border transition-all duration-300 hover:-translate-y-0.5 ${
-                        isHifz
-                          ? "bg-white/[0.07] hover:bg-white/[0.14] text-white border-white/20 dark:border-amber-400/25 dark:hover:border-amber-400/50"
-                          : "bg-slate-100 hover:bg-emerald-50 dark:bg-white/[0.07] dark:hover:bg-white/[0.14] text-slate-800 dark:text-white border-slate-200 dark:border-amber-400/25 dark:hover:border-amber-400/50"
-                      }`}
+                      className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold px-5 py-3 rounded-md border-2 border-border-soft bg-white hover:bg-surface-tint text-primary transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
                     >
                       <span>{active.detailsBtn}</span>
                     </Link>

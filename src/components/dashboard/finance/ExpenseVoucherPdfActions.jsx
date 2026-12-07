@@ -25,7 +25,7 @@ export default function ExpenseVoucherPdfActions({ tx, contentRef }) {
             height: 100% !important;
             margin: 0 !important;
             padding: 0 !important;
-            background: #ffffff !important;
+            background: var(--color-surface-card) !important;
           }
 
           .expense-voucher-a5-sheet {

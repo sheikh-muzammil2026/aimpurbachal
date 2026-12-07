@@ -1,8 +1,8 @@
 "use client";
 
+import siteConfig from "@/config/siteConfig";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { siteConfig } from "@/config/siteConfig";
 
 export default function HomePage() {
     // স্লাইডারের জন্য স্টেট
@@ -94,7 +94,7 @@ export default function HomePage() {
             <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
                 <div className="text-center max-w-2xl mx-auto mb-12">
                     <h2 className="text-3xl font-bold text-slate-900 border-b-4 border-emerald-600 pb-3 inline-block">
-                        এক নজরে {siteConfig.institution.nameBn}
+                        এক নজরে {siteConfig.name.short}
                     </h2>
                     <p className="text-gray-600 mt-4 text-sm md:text-base">
                         মাদ্রাসার সামগ্রিক অবকাঠামো, জনবল ও শিক্ষার্থীদের একটি সংক্ষিপ্ত পরিসংখ্যান।

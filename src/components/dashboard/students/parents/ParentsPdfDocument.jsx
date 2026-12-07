@@ -1,3 +1,4 @@
+import siteConfig from "@/config/siteConfig";
 import React from "react";
 import {
   Document,
@@ -7,7 +8,6 @@ import {
   StyleSheet,
   Font,
 } from "@react-pdf/renderer";
-import { siteConfig } from "@/config/siteConfig";
 
 // Register HindSiliguri Bangla Fonts
 Font.register({
@@ -31,21 +31,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     fontSize: 7.5,
     fontFamily: "HindSiliguri",
-    backgroundColor: "#FFFFFF",
-    color: "#1F2937",
+    backgroundColor: siteConfig.pdfTheme.white,
+    color: siteConfig.pdfTheme.textBody,
   },
   header: {
     alignItems: "center",
     marginBottom: 8,
     borderBottomWidth: 1.5,
-    borderBottomColor: "#059669",
+    borderBottomColor: siteConfig.pdfTheme.accent,
     paddingBottom: 6,
   },
   madrasaTitle: {
     fontSize: 14,
     fontFamily: "HindSiliguri",
     fontWeight: "bold",
-    color: "#064E3B",
+    color: siteConfig.pdfTheme.primary,
     textAlign: "center",
     marginBottom: 1,
   },
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     fontSize: 9.5,
     fontFamily: "HindSiliguri",
     fontWeight: "bold",
-    color: "#047857",
+    color: siteConfig.pdfTheme.primaryDark,
     textAlign: "center",
     marginBottom: 2,
   },
@@ -63,15 +63,15 @@ const styles = StyleSheet.create({
     width: "100%",
     marginTop: 3,
     fontSize: 7,
-    color: "#4B5563",
+    color: siteConfig.pdfTheme.textMuted,
   },
   classBlock: {
     marginBottom: 6,
   },
   classHeader: {
-    backgroundColor: "#ECFDF5",
+    backgroundColor: siteConfig.pdfTheme.surfaceTint,
     borderWidth: 0.8,
-    borderColor: "#6EE7B7",
+    borderColor: siteConfig.pdfTheme.primary,
     paddingVertical: 3,
     paddingHorizontal: 6,
     marginTop: 6,
@@ -85,25 +85,25 @@ const styles = StyleSheet.create({
     fontSize: 8.5,
     fontFamily: "HindSiliguri",
     fontWeight: "bold",
-    color: "#065F46",
+    color: siteConfig.pdfTheme.primaryDark,
   },
   classCount: {
     fontSize: 7.5,
     fontFamily: "HindSiliguri",
     fontWeight: "bold",
-    color: "#047857",
+    color: siteConfig.pdfTheme.primaryDark,
   },
   table: {
     width: "100%",
     borderWidth: 0.5,
-    borderColor: "#D1D5DB",
+    borderColor: siteConfig.pdfTheme.borderSoft,
     marginBottom: 4,
   },
   tableHeader: {
     flexDirection: "row",
-    backgroundColor: "#F3F4F6",
+    backgroundColor: siteConfig.pdfTheme.surfaceSubtle,
     borderBottomWidth: 0.8,
-    borderBottomColor: "#9CA3AF",
+    borderBottomColor: siteConfig.pdfTheme.primary,
     minHeight: 18,
     alignItems: "center",
   },
@@ -111,43 +111,43 @@ const styles = StyleSheet.create({
     fontSize: 7,
     fontFamily: "HindSiliguri",
     fontWeight: "bold",
-    color: "#374151",
+    color: siteConfig.pdfTheme.primary,
     paddingVertical: 2,
     paddingHorizontal: 3,
     borderRightWidth: 0.5,
-    borderRightColor: "#D1D5DB",
+    borderRightColor: siteConfig.pdfTheme.borderSoft,
   },
   tableRow: {
     flexDirection: "row",
     borderBottomWidth: 0.5,
-    borderBottomColor: "#E5E7EB",
+    borderBottomColor: siteConfig.pdfTheme.borderSoft,
     minHeight: 18,
     alignItems: "center",
   },
   tableRowEven: {
-    backgroundColor: "#F9FAFB",
+    backgroundColor: siteConfig.pdfTheme.surfaceSubtle,
   },
   tableCell: {
     fontSize: 6.8,
     fontFamily: "HindSiliguri",
-    color: "#1F2937",
+    color: siteConfig.pdfTheme.textBody,
     paddingVertical: 2,
     paddingHorizontal: 3,
     borderRightWidth: 0.5,
-    borderRightColor: "#E5E7EB",
+    borderRightColor: siteConfig.pdfTheme.borderSoft,
   },
   cellBold: {
     fontFamily: "HindSiliguri",
     fontWeight: "bold",
-    color: "#111827",
+    color: siteConfig.pdfTheme.textBody,
   },
   cellSecondary: {
     fontSize: 6,
-    color: "#6B7280",
+    color: siteConfig.pdfTheme.textMuted,
   },
   cellPhone: {
     fontSize: 6.5,
-    color: "#047857",
+    color: siteConfig.pdfTheme.primaryDark,
     fontFamily: "HindSiliguri",
     fontWeight: "bold",
   },
@@ -179,10 +179,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     borderTopWidth: 0.5,
-    borderTopColor: "#E5E7EB",
+    borderTopColor: siteConfig.pdfTheme.borderSoft,
     paddingTop: 3,
     fontSize: 6.5,
-    color: "#9CA3AF",
+    color: siteConfig.pdfTheme.primary,
   },
 });
 
@@ -203,11 +203,11 @@ export const ParentsPdfDocument = ({
   );
 
   return (
-    <Document title={`AIM-Parents-Directory-${sessionYear}`} author={siteConfig.institution.nameEn}>
+    <Document title={`${siteConfig.name.short}-Parents-Directory-${sessionYear}`} author={siteConfig.name.en}>
       <Page size="A4" orientation="landscape" style={styles.page}>
         {/* Document Header */}
         <View style={styles.header} fixed>
-          <Text style={styles.madrasaTitle}>{siteConfig.institution.nameBn}</Text>
+          <Text style={styles.madrasaTitle}>{siteConfig.name.headerBn}</Text>
           <Text style={styles.subTitle}>
             অভিভাবকের তথ্য ও যোগাযোগ ডিরেক্টরি (Parents Information Directory)
           </Text>
@@ -336,7 +336,7 @@ export const ParentsPdfDocument = ({
 
         {/* Page Footer */}
         <View style={styles.footer} fixed>
-          <Text>{siteConfig.institution.nameBn} • প্রশাসনিক নথি (গোপনীয় ও সংরক্ষিত)</Text>
+          <Text>{siteConfig.name.bn} • প্রশাসনিক নথি (গোপনীয় ও সংরক্ষিত)</Text>
           <Text
             render={({ pageNumber, totalPages }) =>
               `পৃষ্ঠা ${pageNumber} / ${totalPages}`

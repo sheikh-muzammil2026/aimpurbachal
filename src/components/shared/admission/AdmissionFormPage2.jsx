@@ -1,6 +1,7 @@
 // components/AdmissionFormPage2.jsx
 "use client";
 
+import { serverRequest } from "@/lib/serverActionClient";
 import React, { useState, useEffect, useRef } from "react";
 
 export default function AdmissionFormPage2({ formData, handleChange }) {
@@ -33,7 +34,7 @@ export default function AdmissionFormPage2({ formData, handleChange }) {
     try {
       // আপনার ImgBB API Key
       const apiKey = "5a4f8c279ddcedf0d73f50444bad88b0";
-      const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
+      const response = await serverRequest(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
         method: "POST",
         body: data,
       });
@@ -250,7 +251,7 @@ export default function AdmissionFormPage2({ formData, handleChange }) {
 
       {/* সেকশন ২: অভিভাবকের তথ্য */}
       <div className="w-full mb-4">
-        <div className="bg-[#231f20] text-white font-bold px-4 py-1.5 text-sm inline-block rounded-r-md mb-4 transform -skew-x-12">
+        <div className="bg-text-body text-white font-bold px-4 py-1.5 text-sm inline-block rounded-r-md mb-4 transform -skew-x-12">
           <span className="inline-block skew-x-12">অভিভাবকের তথ্য:</span>
         </div>
 
@@ -511,7 +512,7 @@ export default function AdmissionFormPage2({ formData, handleChange }) {
       </div>
 
       {/* বিশেষ জ্ঞাতব্য বিষয় */}
-      <div className="w-full bg-[#1a1a1a] text-white p-3 rounded-sm text-xs md:text-sm space-y-1 my-4 shadow-sm">
+      <div className="w-full bg-text-body text-white p-3 rounded-sm text-xs md:text-sm space-y-1 my-4 shadow-sm">
         <span className="font-bold text-orange-400 underline block mb-1">বিশেষ জ্ঞাতব্য বিষয়:</span>
         <p className="pl-2">● ভর্তি পরীক্ষায় উত্তীর্ণ হয়ে যথাসময়ে ভর্তি না হলে ভর্তির অযোগ্য হিসেবে বিবেচিত হবে।</p>
         <p className="pl-2">● কোনো শিক্ষার্থী কোনো কারণে ভর্তি বাতিল করলে তার প্রদেয় ফি ফেরত পাবে না।</p>

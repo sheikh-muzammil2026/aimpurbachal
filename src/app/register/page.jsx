@@ -1,10 +1,10 @@
-import RegisterPage from '@/components/public/auth/register';
-import React from 'react';
+import RegisterPage from "@/components/public/auth/register";
+import { getSiteMetadata } from "@/config/siteConfig";
 
-const page = () => {
-    return (
-        <RegisterPage />
-    );
-};
+export const metadata = getSiteMetadata({
+  title: "নিবন্ধন | Register",
+});
 
-export default page;
+export default function Page() {
+  return <RegisterPage />;
+}

@@ -50,7 +50,7 @@ export default function LanguageSwitcher() {
         <Globe className="w-3.5 h-3.5 text-black" />
 
         <ChevronDown
-          className={`className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#008744] transition-colors ${
+          className={`className="w-3.5 h-3.5 text-slate-400 group-hover:text-brand-secondary transition-colors ${
             isOpen ? "rotate-180 text-amber-300" : ""
           }`}
         />
@@ -72,14 +72,14 @@ export default function LanguageSwitcher() {
                   onClick={() => handleLanguageChange(lang.code)}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                     isSelected
-                      ? "bg-[#e6f4ea] text-[#008744] font-semibold"
-                      : "text-slate-700 hover:bg-[#e6f4ea] hover:text-[#008744]"
+                      ? "bg-surface-tint text-brand-secondary font-semibold"
+                      : "text-slate-700 hover:bg-surface-tint hover:text-brand-secondary"
                   }`}
                   role="menuitem"
                 >
                   <span>{lang.name}</span>
                   {isSelected && (
-                    <Check className="w-3.5 h-3.5 text-[#008744]" />
+                    <Check className="w-3.5 h-3.5 text-brand-secondary" />
                   )}
                 </button>
               );

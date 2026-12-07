@@ -2,9 +2,10 @@
 
 import React from "react";
 import Image from "next/image";
+import { MdEmail, MdInstallMobile } from "react-icons/md";
 import siteConfig from "@/config/siteConfig";
 
-export const VOUCHER_FONT_FAMILY = '"Bornomala", "Ubuntu Sans", sans-serif';
+export const VOUCHER_FONT_FAMILY = "var(--font-family-bn)";
 
 export function getVoucherPrintFonts() {
   const origin = typeof window !== "undefined" ? window.location.origin : "";
@@ -85,19 +86,19 @@ export function buildVoucherPageStyle({
         height: auto !important;
         min-height: 0 !important;
         overflow: visible !important;
-        background: #ffffff !important;
-        color: #000000 !important;
-        font-family: "Bornomala", "Ubuntu Sans", sans-serif !important;
+        background: var(--color-surface-card) !important;
+        color: var(--color-text-body) !important;
+        font-family: var(--font-family-bn) !important;
       }
 
       .voucher-print-root,
       .voucher-print-root * {
-        font-family: "Bornomala", "Ubuntu Sans", sans-serif !important;
+        font-family: var(--font-family-bn) !important;
       }
 
       .voucher-print-root .font-ubuntu,
       .voucher-print-root .font-mono {
-        font-family: "Ubuntu Sans", "Bornomala", sans-serif !important;
+        font-family: var(--font-family-en) !important;
       }
 
       .voucher-print-root {
@@ -146,37 +147,61 @@ export function resolveVoucherParty(tx, parsePayerName) {
 }
 
 export function VoucherHeader({
-  logoClassName = "w-14 h-14 print:w-12 print:h-12 object-contain",
-  bannerClassName = "w-auto object-contain mx-auto max-h-12 print:max-h-11",
-  addressClassName = "text-[9px] print:text-[8.5px] text-slate-600 font-semibold mt-0.5 leading-tight",
-  className = "flex items-center justify-between gap-2 border-b-2 border-[#C5A059] pb-2",
+  showRightLogo = false,
+  showContactRow = false,
+  bannerClassName = "w-auto object-fill mx-auto max-h-45",
+  className = "flex items-center justify-between gap-2 border-b-2 border-gold-accent pb-2",
 }) {
   return (
     <div className={className}>
-      <div className="rounded-md overflow-hidden shrink-0 flex items-center justify-center border border-emerald-100 p-1 bg-white">
+      <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center bg-slate-50 border border-gold-accent">
         <Image
-          src={siteConfig.branding.iconLogo}
-          alt={siteConfig.institution.nameEn}
-          width={96}
-          height={96}
-          loading="eager"
-          className={logoClassName}
+          src={siteConfig.assets.logo}
+          alt={`${siteConfig.name.short} Logo`}
+          width={40}
+          height={40}
+          className="object-contain"
         />
       </div>
 
       <div className="flex-1 text-center min-w-0 px-1">
         <div className="w-full flex justify-center">
           <Image
-            src={siteConfig.branding.banner}
-            alt={siteConfig.branding.bannerAlt}
-            width={500}
-            height={48}
-            loading="eager"
+            src={siteConfig.assets.banner}
+            alt={`${siteConfig.name.short} Banner`}
+            width={280}
+            height={40}
             className={bannerClassName}
+            priority
           />
         </div>
-        <p className={addressClassName}>{siteConfig.contact.addressBn}</p>
+        <p className="text-[9px] text-slate-600 font-semibold mt-0.5">
+          {siteConfig.address.bn}
+        </p>
+        {showContactRow && (
+          <div className="flex items-center justify-center gap-2 text-[8.5px] text-emerald-800 font-medium">
+            <span className="flex items-center gap-0.5">
+              <MdInstallMobile className="text-[10px] shrink-0" /> {siteConfig.contacts.phone}
+            </span>
+            <span className="text-slate-300">|</span>
+            <span className="flex items-center gap-0.5">
+              <MdEmail className="text-[10px] shrink-0" /> {siteConfig.contacts.email}
+            </span>
+          </div>
+        )}
       </div>
+
+      {showRightLogo && (
+        <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center bg-slate-50 border border-gold-accent">
+          <Image
+            src={siteConfig.assets.logo}
+            alt={`${siteConfig.name.short} Logo`}
+            width={40}
+            height={40}
+            className="object-contain"
+          />
+        </div>
+      )}
     </div>
   );
 }
