@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import siteConfig from "@/config/siteConfig";
+import { parseProfileSyncStorageEvent } from "@/lib/profileSync";
+import LinkPendingHint from "@/components/shared/LinkPendingHint";
 import {
   LayoutDashboard,
   GraduationCap,
@@ -71,38 +73,89 @@ export default function Sidebar({ initialUser = null }) {
   // Better Auth সেশন ও SSR-supplied initialUser (zero client-side fetch)
   const { data: session, isPending, refetch } = authClient.useSession();
   const liveUser = initialUser;
+  const initialProfileKey = `${initialUser?.image || ""}|${initialUser?.name || ""}`;
+  const [syncedProfile, setSyncedProfile] = useState(null);
 
   useEffect(() => {
+    const applySyncPayload = (payload) => {
+      if (!payload) return;
+      if (payload.type === "PROFILE_UPDATED") {
+        setSyncedProfile((prev) => ({
+          ...(prev && prev.baseKey === initialProfileKey ? prev : {}),
+          baseKey: initialProfileKey,
+          ...(payload.image !== undefined ? { image: payload.image } : {}),
+          ...(payload.name !== undefined ? { name: payload.name } : {}),
+        }));
+      }
+      if (
+        payload.type === "PERMISSIONS_UPDATED" ||
+        payload.type === "ROLE_UPDATED" ||
+        payload.type === "PROFILE_UPDATED"
+      ) {
+        router.refresh();
+        if (typeof refetch === "function") {
+          refetch({ query: { disableCookieCache: true } });
+        }
+      }
+    };
+
     let channel;
     try {
       channel = new BroadcastChannel("aim-auth-sync");
-      channel.onmessage = (event) => {
-        if (
-          event.data?.type === "PERMISSIONS_UPDATED" ||
-          event.data?.type === "ROLE_UPDATED"
-        ) {
-          router.refresh();
-          if (typeof refetch === "function") refetch();
-        }
-      };
+      channel.onmessage = (event) => applySyncPayload(event.data);
     } catch (_) {}
 
-    const handleCustomSync = () => {
-      router.refresh();
-      if (typeof refetch === "function") refetch();
+    const handleCustomSync = (event) => {
+      if (event?.detail?.type) {
+        applySyncPayload(event.detail);
+      } else {
+        router.refresh();
+        if (typeof refetch === "function") refetch();
+      }
+    };
+
+    const handleStorageSync = (event) => {
+      const parsed = parseProfileSyncStorageEvent(event);
+      if (parsed) {
+        applySyncPayload(parsed);
+      } else if (event?.key === "aim-auth-sync-timestamp") {
+        router.refresh();
+        if (typeof refetch === "function") refetch();
+      }
     };
 
     window.addEventListener("aim-auth-sync", handleCustomSync);
-    window.addEventListener("storage", handleCustomSync);
+    window.addEventListener("storage", handleStorageSync);
 
     return () => {
       if (channel) channel.close();
       window.removeEventListener("aim-auth-sync", handleCustomSync);
-      window.removeEventListener("storage", handleCustomSync);
+      window.removeEventListener("storage", handleStorageSync);
     };
-  }, [router, refetch]);
+  }, [router, refetch, initialProfileKey]);
 
-  const user = liveUser || session?.user;
+  const activeSyncedProfile =
+    syncedProfile && syncedProfile.baseKey === initialProfileKey
+      ? syncedProfile
+      : null;
+
+  const baseUser = liveUser || session?.user;
+  const user = baseUser
+    ? {
+        ...baseUser,
+        ...(activeSyncedProfile || {}),
+        image:
+          activeSyncedProfile?.image !== undefined
+            ? activeSyncedProfile.image
+            : baseUser.image !== undefined
+              ? baseUser.image
+              : session?.user?.image || "",
+        name:
+          activeSyncedProfile?.name !== undefined
+            ? activeSyncedProfile.name
+            : baseUser.name || session?.user?.name || "",
+      }
+    : null;
   const userRole = (
     liveUser?.role ||
     session?.user?.role ||
@@ -117,7 +170,7 @@ export default function Sidebar({ initialUser = null }) {
           ? liveUser.permissions
           : [];
   const userName = user?.name || "অতিথি ব্যবহারকারী";
-  const avatarLetter = user?.name ? user.name.charAt(0) : "ই";
+  const defaultAvatar = siteConfig.assets.defaultAvatar;
 
   const getDashboardHref = (role) => {
     switch (role) {
@@ -619,13 +672,16 @@ export default function Sidebar({ initialUser = null }) {
       <Link
         key={node.href || index}
         href={node.href || "#"}
-        className={`block py-1.5 px-3 text-[10px] sm:text-[11px] rounded-md transition-all duration-200 font-medium ${isChildActive
+        className={`flex items-center justify-between gap-2 py-1.5 px-3 text-[10px] sm:text-[11px] rounded-md transition-all duration-200 font-medium ${isChildActive
           ? "text-white font-bold bg-accent/50 border-l-2 border-white pl-2"
           : "text-border-soft hover:text-white hover:bg-accent-hover/20 hover:pl-4"
           }`}
         style={{ paddingLeft: `${12 + level * 6}px` }}
       >
-        {level === 0 ? "✨" : "✦"} {node.title}
+        <span className="truncate">
+          {level === 0 ? "✨" : "✦"} {node.title}
+        </span>
+        <LinkPendingHint />
       </Link>
     );
   };
@@ -676,13 +732,14 @@ export default function Sidebar({ initialUser = null }) {
         key={node.href || index}
         href={node.href || "#"}
         onClick={() => setActiveMobileDrawer(null)}
-        className={`flex items-center gap-3 p-2.5 rounded-lg border text-[11px] font-semibold transition-all ${isChildActive
+        className={`flex items-center justify-between gap-3 p-2.5 rounded-lg border text-[11px] font-semibold transition-all ${isChildActive
           ? "bg-accent text-white border-white font-bold"
           : "bg-primary-hover/40 text-surface-tint border-border-soft/30 hover:bg-accent-hover/30"
           }`}
         style={{ paddingLeft: `${12 + level * 8}px` }}
       >
         <span>✦ {node.title}</span>
+        <LinkPendingHint />
       </Link>
     );
   };
@@ -733,14 +790,17 @@ export default function Sidebar({ initialUser = null }) {
         key={node.href || index}
         href={node.href || "#"}
         onClick={() => setActiveMobileDrawer(null)}
-        className={`flex items-center gap-2 p-2 text-[11px] font-medium transition-colors ${isChildActive
+        className={`flex items-center justify-between gap-2 p-2 text-[11px] font-medium transition-colors ${isChildActive
           ? "text-white font-bold bg-accent/50"
           : "text-border-soft hover:text-white"
           }`}
         style={{ paddingLeft: `${16 + level * 8}px` }}
       >
-        <Sparkles className="w-2.5 h-2.5 text-border-soft flex-shrink-0" />
-        <span>{node.title}</span>
+        <span className="flex items-center gap-2 min-w-0">
+          <Sparkles className="w-2.5 h-2.5 text-border-soft flex-shrink-0" />
+          <span className="truncate">{node.title}</span>
+        </span>
+        <LinkPendingHint />
       </Link>
     );
   };
@@ -850,17 +910,20 @@ export default function Sidebar({ initialUser = null }) {
                   ) : (
                     <Link
                       href={item.href || "#"}
-                      className={`flex items-center gap-3 px-3 py-2.5 text-xs sm:text-sm rounded-xl transition-all duration-300 group/link ${isActive
+                      className={`flex items-center justify-between gap-2 px-3 py-2.5 text-xs sm:text-sm rounded-xl transition-all duration-300 group/link ${isActive
                         ? "bg-accent text-white font-black shadow-md border-r-4 border-white scale-[1.02]"
                         : "text-surface-tint/90 hover:bg-accent-hover/40 hover:text-white hover:translate-x-1"
                         }`}
                     >
-                      <span className="text-base transform group-hover/link:scale-110 transition-transform">
-                        {item.icon}
+                      <span className="flex items-center gap-3 min-w-0">
+                        <span className="text-base transform group-hover/link:scale-110 transition-transform">
+                          {item.icon}
+                        </span>
+                        <span className="font-semibold tracking-wide truncate">
+                          {item.title}
+                        </span>
                       </span>
-                      <span className="font-semibold tracking-wide">
-                        {item.title}
-                      </span>
+                      <LinkPendingHint />
                     </Link>
                   )}
 
@@ -884,24 +947,25 @@ export default function Sidebar({ initialUser = null }) {
         </div>
 
         {/* ইউজার প্রোফাইল কার্ড */}
-        {!isPending && session && (
+        {user && (
           <div className="p-3 border-t border-border-soft/30 bg-primary-hover/60">
             <Link
               href="/dashboard/profile-settings"
               className="flex items-center gap-3 px-2 py-2 rounded-xl bg-primary/80 border border-border-soft/30 hover:bg-accent-hover/50 hover:border-white/40 transition-all group"
               title="প্রোফাইল সেটিংস"
             >
-              <div className="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center font-black text-sm group-hover:scale-105 transition-transform shadow-xs">
-                {user?.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={user.image}
-                    alt="Profile"
-                    className="w-full h-full object-cover rounded-full"
-                  />
-                ) : (
-                  <span className="uppercase">{avatarLetter}</span>
-                )}
+              <div className="w-8 h-8 rounded-full bg-surface-tint overflow-hidden flex items-center justify-center group-hover:scale-105 transition-transform shadow-xs shrink-0 border border-border-soft/40">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={user.image || defaultAvatar}
+                  alt={userName}
+                  onError={(e) => {
+                    if (!e.currentTarget.src.endsWith(defaultAvatar)) {
+                      e.currentTarget.src = defaultAvatar;
+                    }
+                  }}
+                  className="w-full h-full object-cover rounded-full"
+                />
               </div>
               <div className="flex-1 min-w-0">
                 <h4 className="text-xs font-bold text-white truncate group-hover:text-border-soft transition-colors">
@@ -985,6 +1049,7 @@ export default function Sidebar({ initialUser = null }) {
                   }`}
               >
                 {Content}
+                <LinkPendingHint className="absolute top-1.5 right-3" />
               </Link>
             );
           })}
@@ -1064,11 +1129,25 @@ export default function Sidebar({ initialUser = null }) {
             {/* ৩.২ 'অন্যান্য' সম্পূর্ণ মেনু ড্রয়ার (Full Menu Drawer) */}
             {activeMobileDrawer === "full" && (
               <div>
-                {!isPending && session && (
-                  <div className="bg-primary-hover/80 border border-border-soft/30 p-3 rounded-2xl mb-4 flex items-center justify-between shadow-inner">
+                {user && (
+                  <Link
+                    href="/dashboard/profile-settings"
+                    onClick={() => setActiveMobileDrawer(null)}
+                    className="bg-primary-hover/80 border border-border-soft/30 p-3 rounded-2xl mb-4 flex items-center justify-between shadow-inner"
+                  >
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-accent text-white font-bold flex items-center justify-center text-sm shadow-xs">
-                        {avatarLetter.toUpperCase()}
+                      <div className="w-9 h-9 rounded-full bg-surface-tint overflow-hidden flex items-center justify-center shadow-xs shrink-0 border border-border-soft/40">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={user.image || defaultAvatar}
+                          alt={userName}
+                          onError={(e) => {
+                            if (!e.currentTarget.src.endsWith(defaultAvatar)) {
+                              e.currentTarget.src = defaultAvatar;
+                            }
+                          }}
+                          className="w-full h-full object-cover rounded-full"
+                        />
                       </div>
                       <div>
                         <p className="text-xs text-white font-semibold">
@@ -1079,7 +1158,7 @@ export default function Sidebar({ initialUser = null }) {
                         </p>
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 )}
 
                 <div className="text-center font-bold text-white text-sm mb-3 pb-2 border-b border-border-soft/30">
@@ -1131,13 +1210,16 @@ export default function Sidebar({ initialUser = null }) {
                           <Link
                             href={item.href || "#"}
                             onClick={() => setActiveMobileDrawer(null)}
-                            className={`flex items-center gap-3 p-3 text-xs font-semibold transition-colors ${isActive
+                            className={`flex items-center justify-between gap-3 p-3 text-xs font-semibold transition-colors ${isActive
                               ? "text-white bg-accent"
                               : "text-surface-tint hover:text-white"
                               }`}
                           >
-                            <span className="text-base">{item.icon}</span>
-                            {item.title}
+                            <span className="flex items-center gap-3">
+                              <span className="text-base">{item.icon}</span>
+                              {item.title}
+                            </span>
+                            <LinkPendingHint />
                           </Link>
                         )}
                       </div>

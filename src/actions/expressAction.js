@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import {
   expressGet,
   expressMutate,
@@ -78,11 +78,13 @@ function resolveRevalidationPaths(apiPath) {
     paths.add("/");
     paths.add("/about");
     paths.add("/teachers");
+    paths.add("/dashboard");
     paths.add("/dashboard/admin");
     paths.add("/dashboard/admin/teachers-management/attendance");
     paths.add("/dashboard/admin/teachers-management/teachers-id-card");
     paths.add("/dashboard/teacher");
     paths.add("/dashboard/teacher/teachers-attendance");
+    paths.add("/dashboard/profile-settings");
   }
   if (clean.includes("/staff")) {
     paths.add("/about");
@@ -109,11 +111,93 @@ function resolveRevalidationPaths(apiPath) {
     paths.add("/dashboard/parent/routines");
   }
   if (clean.includes("/admin/users") || clean.includes("/user/")) {
+    paths.add("/");
+    paths.add("/about");
+    paths.add("/teachers");
+    paths.add("/dashboard");
     paths.add("/dashboard/admin/administration");
+    paths.add("/dashboard/admin/teachers-management/teachers-id-card");
+    paths.add("/dashboard/admin/teachers-management/attendance");
     paths.add("/dashboard/profile-settings");
+    paths.add("/dashboard/teacher");
   }
 
   return Array.from(paths);
+}
+
+/**
+ * Maps an Express API endpoint path to Next.js Data Cache tags to invalidate on mutation.
+ * Uses Next.js 16 `updateTag` inside Server Actions for immediate read-your-own-writes consistency.
+ */
+function resolveRevalidationTags(apiPath, userEmail = "") {
+  const clean = String(apiPath || "").split("?")[0].toLowerCase();
+  const tags = new Set();
+
+  if (clean.includes("/notices")) {
+    tags.add("notices");
+    tags.add("ticker");
+    tags.add("admin-summary");
+  }
+  if (clean.includes("/gallery")) {
+    tags.add("gallery");
+  }
+  if (clean.includes("/admission")) {
+    tags.add("admission-settings");
+    tags.add("students");
+    tags.add("admin-summary");
+  }
+  if (clean.includes("/students")) {
+    tags.add("students");
+    tags.add("admin-summary");
+  }
+  if (clean.includes("/finance")) {
+    tags.add("finance-categories");
+    tags.add("finance-funds");
+    tags.add("finance-summary");
+    tags.add("admin-summary");
+  }
+  if (clean.includes("/marks") || clean.includes("/results")) {
+    tags.add("results");
+    tags.add("admin-summary");
+  }
+  if (clean.includes("/seat-plan") || clean.includes("/admit-card") || clean.includes("/exams")) {
+    tags.add("exams");
+    tags.add("routines");
+  }
+  if (clean.includes("/routine")) {
+    tags.add("routines");
+  }
+  if (clean.includes("/syllabus")) {
+    tags.add("syllabus");
+  }
+  if (clean.includes("/off-days")) {
+    tags.add("off-days");
+  }
+  if (clean.includes("/teacher") || clean.includes("/attendance")) {
+    tags.add("faculty");
+    tags.add("teachers");
+    tags.add("admin-summary");
+    if (clean.includes("/teacher/profile") || clean.includes("/admin/teachers")) {
+      tags.add("user-profile");
+    }
+  }
+  if (clean.includes("/staff")) {
+    tags.add("staff");
+    tags.add("admin-summary");
+  }
+  if (clean.includes("/parent-feedback")) {
+    tags.add("parent-feedback");
+  }
+  if (clean.includes("/admin/users") || clean.includes("/user/")) {
+    tags.add("user-profile");
+    tags.add("faculty");
+    tags.add("teachers");
+    if (userEmail) {
+      tags.add(`user-${String(userEmail).trim().toLowerCase()}`);
+    }
+  }
+
+  return Array.from(tags);
 }
 
 /**
@@ -218,6 +302,15 @@ export async function executeExpressAction({
           revalidatePath(p);
         } catch (_) {}
       }
+      const tagTargets = resolveRevalidationTags(
+        normalizedPath,
+        mergedUser?.email || parsedBody?.email || "",
+      );
+      for (const tag of tagTargets) {
+        try {
+          updateTag(tag);
+        } catch (_) {}
+      }
     }
   }
 
@@ -243,10 +336,16 @@ export async function uploadImageAction(formData, customUploadUrl = null) {
   try {
     const apiKey =
       process.env.IMGBB_API_KEY || process.env.NEXT_PUBLIC_IMGBB_API_KEY;
-    const targetUrl =
-      customUploadUrl && /^https:\/\/api\.imgbb\.com\//i.test(customUploadUrl)
-        ? customUploadUrl
-        : `https://api.imgbb.com/1/upload?key=${apiKey || ""}`;
+    let targetUrl = `https://api.imgbb.com/1/upload?key=${apiKey || ""}`;
+    if (customUploadUrl && /^https:\/\/api\.imgbb\.com\//i.test(customUploadUrl)) {
+      try {
+        const parsed = new URL(customUploadUrl);
+        const keyParam = parsed.searchParams.get("key");
+        if (keyParam && keyParam !== "undefined" && keyParam !== "null") {
+          targetUrl = customUploadUrl;
+        }
+      } catch (_) {}
+    }
 
     const res = await fetch(targetUrl, {
       method: "POST",

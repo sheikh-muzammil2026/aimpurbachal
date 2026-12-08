@@ -1,6 +1,8 @@
 "use client";
 import { serverRequest } from "@/lib/serverActionClient";
+import { primeClientCache } from "@/lib/clientDataCache";
 import siteConfig from "@/config/siteConfig";
+import { useDashboardUser } from "@/context/DashboardUserContext";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Printer,
@@ -179,18 +181,50 @@ const parsePayerName = (payerName = "") => {
   };
 };
 
-export default function FinanceDashboard() {
+export default function FinanceDashboard({ initialData = {}, initialUser = null }) {
   const { data: session } = authClient.useSession();
-  const [liveUserRole, setLiveUserRole] = useState("");
+  const { user: contextUser } = useDashboardUser();
+  const sharedUser = contextUser || initialUser || session?.user;
+
+  // Seed client SWR cache from SSR initialData before fetch effects execute
+  useEffect(() => {
+    if (initialData?.funds?.success) {
+      primeClientCache("/api/finance/funds", initialData.funds);
+    }
+    if (initialData?.categories?.success) {
+      primeClientCache("/api/finance/categories", initialData.categories);
+    }
+    if (initialData?.pendingTransactions?.success) {
+      primeClientCache(
+        "/api/finance/transactions?limit=1000&status=pending",
+        initialData.pendingTransactions,
+      );
+    }
+    if (initialData?.transactions?.success) {
+      primeClientCache(
+        "/api/finance/transactions?page=1&limit=10&type=all",
+        initialData.transactions,
+      );
+    }
+  }, [
+    initialData?.funds,
+    initialData?.categories,
+    initialData?.pendingTransactions,
+    initialData?.transactions,
+  ]);
+
+  const [liveUserRole, setLiveUserRole] = useState(
+    sharedUser?.role ? String(sharedUser.role).toLowerCase() : "",
+  );
   const [activeTab, setActiveTab] = useState("overview"); // overview, income, expense, report
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
-  const currentUserEmail = session?.user?.email || "";
+  const currentUserEmail = sharedUser?.email || "";
   const resolvedRole = (
     liveUserRole ||
-    session?.user?.role ||
+    sharedUser?.role ||
     ""
   ).toLowerCase();
   const isAdmin =
@@ -208,10 +242,12 @@ export default function FinanceDashboard() {
     [currentUserEmail],
   );
 
-  // Sync live user role from DB so RBAC stays accurate even if role changed after login
+  // Sync live user role from DB only if layout context did not supply one
   useEffect(() => {
+    if (sharedUser?.role) {
+      return;
+    }
     if (!currentUserEmail) {
-      setLiveUserRole("");
       return;
     }
     let active = true;
@@ -231,7 +267,7 @@ export default function FinanceDashboard() {
     return () => {
       active = false;
     };
-  }, [currentUserEmail]);
+  }, [currentUserEmail, sharedUser?.role]);
 
   // Date states
   const today = new Date();

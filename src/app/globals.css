@@ -568,6 +568,110 @@ html {
 }
 
 /* ==============================================================================
+   ROUTE TRANSITION PROGRESS BAR, LINK PENDING HINTS & SKELETON LOADERS
+   (100% Theme-Token Driven — Inherits automatically from :root / .dark palette)
+   ============================================================================== */
+.route-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: transparent;
+}
+
+.route-progress-bar {
+  height: 100%;
+  background-image: linear-gradient(
+    90deg,
+    var(--color-primary) 0%,
+    var(--color-accent) 60%,
+    var(--color-accent-soft) 100%
+  );
+  box-shadow:
+    0 0 10px color-mix(in srgb, var(--color-accent) 65%, transparent),
+    0 0 4px color-mix(in srgb, var(--color-accent-soft) 80%, transparent);
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  will-change: width, opacity;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background-color: color-mix(in srgb, var(--color-surface-tint) 85%, var(--color-surface-card));
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-surface-tint) 75%, var(--color-surface-card)) 25%,
+    color-mix(in srgb, var(--color-border-soft) 38%, var(--color-surface-card)) 50%,
+    color-mix(in srgb, var(--color-surface-tint) 75%, var(--color-surface-card)) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+.dark .skeleton-shimmer {
+  background-color: color-mix(in srgb, var(--color-surface-dark-elevated) 85%, var(--color-primary-dark));
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-surface-dark-elevated) 90%, var(--color-primary-dark)) 25%,
+    color-mix(in srgb, var(--color-primary) 30%, var(--color-surface-dark-elevated)) 50%,
+    color-mix(in srgb, var(--color-surface-dark-elevated) 90%, var(--color-primary-dark)) 75%
+  );
+}
+
+.skeleton-surface {
+  background-color: var(--color-surface-card);
+  border: 1px solid color-mix(in srgb, var(--color-border-soft) 45%, transparent);
+}
+
+.link-pending-dot {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background-color: var(--color-accent-soft);
+  flex-shrink: 0;
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+}
+
+.link-pending-dot.is-pending {
+  animation:
+    link-pending-fade 160ms ease 100ms forwards,
+    link-pending-pulse 0.9s ease-in-out 100ms infinite;
+}
+
+@keyframes link-pending-fade {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes link-pending-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.75);
+  }
+}
+
+/* ==============================================================================
    PRINT TYPOGRAPHY & SURFACE BASE (Eliminates inline <style> font hardcoding)
    ============================================================================== */
 .print-document {
@@ -577,6 +681,9 @@ html {
 }
 
 @media print {
+  .route-progress-track {
+    display: none !important;
+  }
   body {
     font-family: var(--font-family-bn);
     background-color: #ffffff !important;

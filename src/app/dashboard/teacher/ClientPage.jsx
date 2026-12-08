@@ -1,11 +1,16 @@
 "use client";
 
 import { serverRequest } from "@/lib/serverActionClient";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Camera, Loader2, Trash2, Upload } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-
-const API_BASE = process.env.NEXT_PUBLIC_SERVER_API || "http://localhost:5000";
+import siteConfig from "@/config/siteConfig";
+import {
+  broadcastProfileUpdate,
+  parseProfileSyncStorageEvent,
+} from "@/lib/profileSync";
 
 const DESIGNATION_OPTIONS = [
   "প্রিন্সিপাল",
@@ -15,23 +20,125 @@ const DESIGNATION_OPTIONS = [
   "হিফজ শিক্ষক",
 ];
 
-export default function TeacherProfileDashboard() {
-  const { data: session, isPending: sessionPending } = authClient.useSession();
-  const teacherEmail = session?.user?.email || "yousuf.hasani@madrasah.edu";
+const DEFAULT_AVATAR = siteConfig.assets.defaultAvatar;
 
-  const [loading, setLoading] = useState(true);
+function buildInitialProfileState(teacherData, fallbackUser, email) {
+  const rawBank = teacherData?.bankAccount;
+  let parsedBank = {
+    bankName: "",
+    accountNumber: "",
+    branchName: "",
+    routingNumber: "",
+    accountType: "সঞ্চয়ী (Savings)",
+  };
+  if (typeof rawBank === "object" && rawBank !== null) {
+    parsedBank = { ...parsedBank, ...rawBank };
+  } else if (typeof rawBank === "string") {
+    parsedBank.accountNumber = rawBank;
+  }
+
+  let parsedDesignation = teacherData?.designation || "";
+  if (parsedDesignation === "residential_teacher") {
+    parsedDesignation = "আবাসিক শিক্ষক";
+  } else if (parsedDesignation === "hifz_teacher") {
+    parsedDesignation = "হিফজ শিক্ষক";
+  } else if (parsedDesignation === "teacher") {
+    parsedDesignation = "অনাবাসিক শিক্ষক";
+  }
+
+  const rawAddrDetails = teacherData?.addressDetails;
+  let parsedAddrDetails = {
+    district: "",
+    thana: "",
+    postOffice: "",
+    village: "",
+  };
+  if (typeof rawAddrDetails === "object" && rawAddrDetails !== null) {
+    parsedAddrDetails = { ...parsedAddrDetails, ...rawAddrDetails };
+  }
+
+  return {
+    ...(teacherData || {}),
+    email: email || teacherData?.email || fallbackUser?.email || "",
+    teacherId: teacherData?.teacherId || teacherData?.idNo || "",
+    fullName: teacherData?.fullName || fallbackUser?.name || "",
+    nameEnglish: teacherData?.nameEnglish || "",
+    designation: parsedDesignation,
+    phone: teacherData?.phone || fallbackUser?.phone || "",
+    address: teacherData?.address || "",
+    addressDetails: parsedAddrDetails,
+    bankAccount: parsedBank,
+    profileImage: teacherData?.profileImage || fallbackUser?.image || "",
+    bio: teacherData?.bio || "",
+    socialLinks: teacherData?.socialLinks || {},
+    academic: teacherData?.academic?.length
+      ? teacherData.academic
+      : [{ degree: "", institution: "", passingYear: "", result: "" }],
+    experience: teacherData?.experience?.length
+      ? teacherData.experience
+      : [{ title: "", institution: "", duration: "", responsibilities: "" }],
+    hardSkills: teacherData?.hardSkills || "",
+    softSkills: teacherData?.softSkills || "",
+    edTechSkills: teacherData?.edTechSkills || "",
+    certifications: teacherData?.certifications?.length
+      ? teacherData.certifications
+      : [{ title: "", organization: "", year: "" }],
+    publications: teacherData?.publications?.length
+      ? teacherData.publications
+      : [{ title: "", journal: "", year: "", link: "" }],
+    awards: teacherData?.awards?.length
+      ? teacherData.awards
+      : [{ title: "", organization: "", year: "" }],
+    references: teacherData?.references?.length
+      ? teacherData.references
+      : [{ name: "", designation: "", institution: "", email: "", phone: "" }],
+  };
+}
+
+export default function TeacherProfileDashboard({
+  initialData = {},
+  initialUser = null,
+}) {
+  const router = useRouter();
+  const fileInputRef = useRef(null);
+  const { data: session, isPending: sessionPending, refetch } =
+    authClient.useSession();
+
+  const resolvedUser = initialData?.liveUser || initialUser || session?.user;
+  const teacherEmail =
+    session?.user?.email ||
+    initialData?.liveUser?.email ||
+    initialUser?.email ||
+    "";
+
+  const hasInitialProfile = Boolean(
+    initialData?.teacherProfile || initialData?.liveUser || initialUser,
+  );
+
+  const [loading, setLoading] = useState(!hasInitialProfile);
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState(null);
   const [successMsg, setSuccessMsg] = useState("");
-  const [currentUserPermissions, setCurrentUserPermissions] = useState([]);
+  const [currentUserPermissions, setCurrentUserPermissions] = useState(
+    Array.isArray(resolvedUser?.permissions) ? resolvedUser.permissions : [],
+  );
+
+  // সিভির ১০টি পয়েন্ট অনুযায়ী পূর্ণাঙ্গ স্টেট (SSR initialData দিয়ে তাৎক্ষণিক হাইড্রেট)
+  const [profile, setProfile] = useState(() =>
+    buildInitialProfileState(
+      initialData?.teacherProfile,
+      resolvedUser,
+      teacherEmail,
+    ),
+  );
 
   const syncPermissions = useCallback(async () => {
-    const email = session?.user?.email;
+    const email = session?.user?.email || teacherEmail;
     if (!email) return;
     try {
       const res = await serverRequest(
-        `${API_BASE}/api/user/me?email=${encodeURIComponent(email)}`,
+        `/api/user/me?email=${encodeURIComponent(email)}`,
         {
           headers: { "x-user-email": email },
         },
@@ -42,40 +149,63 @@ export default function TeacherProfileDashboard() {
           setCurrentUserPermissions(
             Array.isArray(data.user.permissions) ? data.user.permissions : [],
           );
+          if (data.user.image !== undefined) {
+            setProfile((prev) =>
+              prev.profileImage === data.user.image
+                ? prev
+                : { ...prev, profileImage: data.user.image || "" },
+            );
+          }
         }
       }
     } catch (_) {}
-  }, [session?.user?.email]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    syncPermissions();
-  }, [syncPermissions]);
+  }, [session?.user?.email, teacherEmail]);
 
   useEffect(() => {
     let channel;
+    const handleSyncPayload = (payload) => {
+      if (!payload) return;
+      if (payload.type === "PERMISSIONS_UPDATED") {
+        syncPermissions();
+      } else if (payload.type === "PROFILE_UPDATED") {
+        const currentLower = String(teacherEmail || "").trim().toLowerCase();
+        if (!payload.email || !currentLower || payload.email === currentLower) {
+          if (payload.image !== undefined) {
+            setProfile((prev) => ({ ...prev, profileImage: payload.image }));
+          }
+        }
+      }
+    };
+
     try {
       channel = new BroadcastChannel("aim-auth-sync");
-      channel.onmessage = (event) => {
-        if (event.data?.type === "PERMISSIONS_UPDATED") {
-          syncPermissions();
-        }
-      };
+      channel.onmessage = (event) => handleSyncPayload(event.data);
     } catch (_) {}
 
-    const handleCustomSync = () => {
-      syncPermissions();
+    const handleCustomSync = (event) => {
+      if (event?.detail?.type) {
+        handleSyncPayload(event.detail);
+      } else {
+        syncPermissions();
+      }
+    };
+
+    const handleStorageSync = (event) => {
+      const parsed = parseProfileSyncStorageEvent(event);
+      if (parsed) {
+        handleSyncPayload(parsed);
+      }
     };
 
     window.addEventListener("aim-auth-sync", handleCustomSync);
-    window.addEventListener("storage", handleCustomSync);
+    window.addEventListener("storage", handleStorageSync);
 
     return () => {
       if (channel) channel.close();
       window.removeEventListener("aim-auth-sync", handleCustomSync);
-      window.removeEventListener("storage", handleCustomSync);
+      window.removeEventListener("storage", handleStorageSync);
     };
-  }, [syncPermissions]);
+  }, [syncPermissions, teacherEmail]);
 
   const hasFinancePermission =
     currentUserPermissions.includes("manage_finance") ||
@@ -88,167 +218,56 @@ export default function TeacherProfileDashboard() {
         session.user.permissions.includes("accounts") ||
         session.user.permissions.includes("finance")));
 
-  // সিভির ১০টি পয়েন্ট অনুযায়ী পূর্ণাঙ্গ স্টেট
-  const [profile, setProfile] = useState({
-    email: teacherEmail,
-    // ১. হেডার ও ব্যক্তিগত তথ্য
-    teacherId: "",
-    fullName: "",
-    nameEnglish: "",
-    designation: "",
-    phone: "",
-    address: "",
-    addressDetails: {
-      district: "",
-      thana: "",
-      postOffice: "",
-      village: "",
-    },
-    bankAccount: {
-      bankName: "",
-      accountNumber: "",
-      branchName: "",
-      routingNumber: "",
-      accountType: "সঞ্চয়ী (Savings)",
-    },
-    profileImage: "",
+  useEffect(() => {
+    if (sessionPending || !teacherEmail || hasInitialProfile) return;
 
-    bio: "",
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await serverRequest(
+          `/api/teacher/profile/${encodeURIComponent(teacherEmail)}`,
+        );
+        if (cancelled) return;
 
-    academic: [{ degree: "", institution: "", passingYear: "", result: "" }],
-
-    experience: [
-      { title: "", institution: "", duration: "", responsibilities: "" },
-    ],
-
-    hardSkills: "",
-    softSkills: "",
-
-    edTechSkills: "",
-
-    certifications: [{ title: "", organization: "", year: "" }],
-
-    publications: [{ title: "", journal: "", year: "", link: "" }],
-
-    awards: [{ title: "", organization: "", year: "" }],
-
-    references: [
-      { name: "", designation: "", institution: "", email: "", phone: "" },
-    ],
-  });
-
-  const fetchTeacherProfile = useCallback(async (email) => {
-    if (!email) return;
-    try {
-      setLoading(true);
-      setError(null);
-      const res = await serverRequest(
-        `${API_BASE}/api/teacher/profile/${encodeURIComponent(email)}`,
-      );
-
-      if (!res.ok) {
-        if (res.status === 404) {
-          // নতুন শিক্ষক, ডাটাবেজে এখনো প্রোফাইল নেই
+        if (!res.ok) {
+          if (res.status !== 404) {
+            throw new Error(`সার্ভার কোড: ${res.status}`);
+          }
+          setProfile((prev) => ({ ...prev, email: teacherEmail }));
           return;
         }
-        throw new Error(`সার্ভার কোড: ${res.status}`);
-      }
 
-      const result = await res.json();
+        const result = await res.json();
+        if (cancelled) return;
 
-      if (result.success && result.data) {
-        const rawBank = result.data.bankAccount;
-        let parsedBank = {
-          bankName: "",
-          accountNumber: "",
-          branchName: "",
-          routingNumber: "",
-          accountType: "সঞ্চয়ী (Savings)",
-        };
-        if (typeof rawBank === "object" && rawBank !== null) {
-          parsedBank = { ...parsedBank, ...rawBank };
-        } else if (typeof rawBank === "string") {
-          parsedBank.accountNumber = rawBank;
+        if (result.success && result.data) {
+          setProfile((prev) => ({
+            ...prev,
+            ...buildInitialProfileState(result.data, null, teacherEmail),
+          }));
         }
-
-        // Map legacy English designation slug if present
-        let parsedDesignation = result.data.designation || "";
-        if (parsedDesignation === "residential_teacher") {
-          parsedDesignation = "আবাসিক শিক্ষক";
-        } else if (parsedDesignation === "hifz_teacher") {
-          parsedDesignation = "হিফজ শিক্ষক";
-        } else if (parsedDesignation === "teacher") {
-          parsedDesignation = "অনাবাসিক শিক্ষক";
+      } catch (err) {
+        if (cancelled) return;
+        console.warn("Notice loading teacher profile:", err);
+        if (
+          err instanceof TypeError ||
+          (err.message && err.message.includes("fetch"))
+        ) {
+          setError(
+            "ব্যাকএন্ড সার্ভারের সাথে সংযোগ করা যায়নি। অনুগ্রহ করে সার্ভার চালু রয়েছে কিনা যাচাই করুন।",
+          );
+        } else {
+          setError("প্রোফাইল লোড করতে ব্যর্থ হয়েছে।");
         }
-
-        const rawAddrDetails = result.data.addressDetails;
-        let parsedAddrDetails = {
-          district: "",
-          thana: "",
-          postOffice: "",
-          village: "",
-        };
-        if (typeof rawAddrDetails === "object" && rawAddrDetails !== null) {
-          parsedAddrDetails = { ...parsedAddrDetails, ...rawAddrDetails };
-        }
-
-        setProfile((prev) => ({
-          ...prev,
-          ...result.data,
-          teacherId:
-            result.data.teacherId || result.data.idNo || prev.teacherId || "",
-          designation: parsedDesignation,
-          nameEnglish: result.data.nameEnglish || prev.nameEnglish || "",
-          bankAccount: parsedBank,
-          addressDetails: parsedAddrDetails,
-          address: result.data.address || prev.address || "",
-          email: email,
-          socialLinks: {
-            ...(prev.socialLinks || {}),
-            ...(result.data.socialLinks || {}),
-          },
-          // অ্যারে ভ্যালুগুলো না থাকলে ডিফল্ট বজায় রাখা
-          academic: result.data.academic?.length
-            ? result.data.academic
-            : prev.academic,
-          experience: result.data.experience?.length
-            ? result.data.experience
-            : prev.experience,
-          certifications: result.data.certifications?.length
-            ? result.data.certifications
-            : prev.certifications,
-          publications: result.data.publications?.length
-            ? result.data.publications
-            : prev.publications,
-          awards: result.data.awards?.length ? result.data.awards : prev.awards,
-          references: result.data.references?.length
-            ? result.data.references
-            : prev.references,
-        }));
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-    } catch (err) {
-      console.warn("Notice loading teacher profile:", err);
-      if (
-        err instanceof TypeError ||
-        (err.message && err.message.includes("fetch"))
-      ) {
-        setError(
-          "ব্যাকএন্ড সার্ভারের (port 5000) সাথে সংযোগ করা যায়নি। অনুগ্রহ করে ব্যাকএন্ড সার্ভার চালু রয়েছে কিনা যাচাই করুন।",
-        );
-      } else {
-        setError("প্রোফাইল লোড করতে ব্যর্থ হয়েছে।");
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    })();
 
-  useEffect(() => {
-    if (!sessionPending) {
-      setProfile((prev) => ({ ...prev, email: teacherEmail }));
-      fetchTeacherProfile(teacherEmail);
-    }
-  }, [sessionPending, teacherEmail, fetchTeacherProfile]);
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionPending, teacherEmail, hasInitialProfile]);
 
   // ইনপুট পরিবর্তন হ্যান্ডলার
   const handleChange = (field, value) => {
@@ -308,46 +327,128 @@ export default function TeacherProfileDashboard() {
     setProfile((prev) => ({ ...prev, [arrayName]: list }));
   };
 
-  // ইমেজ আপলোড
+  // প্রোফাইল ছবি সিঙ্ক হেল্পার (user.image + teachers.profileImage একসাথে আপডেট)
+  const syncPhotoAcrossSystem = async (newImageUrl) => {
+    const cleanUrl = String(newImageUrl || "").trim();
+    const targetEmail = profile.email || teacherEmail;
+    const targetUserId =
+      session?.user?.id ||
+      initialData?.liveUser?.id ||
+      initialData?.liveUser?._id ||
+      initialUser?.id ||
+      initialUser?._id;
+
+    if (!targetEmail && !targetUserId) {
+      return { success: false, message: "ব্যবহারকারীর ইমেইল পাওয়া যায়নি।" };
+    }
+
+    const res = await serverRequest("/api/user/profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userId: targetUserId,
+        email: targetEmail,
+        image: cleanUrl,
+      }),
+    });
+
+    const data = await res.json();
+    if (res.ok && data.success) {
+      setProfile((prev) => ({ ...prev, profileImage: cleanUrl }));
+      if (typeof refetch === "function") {
+        await refetch({ query: { disableCookieCache: true } }).catch(() => {});
+      }
+      broadcastProfileUpdate({ email: targetEmail, image: cleanUrl });
+      router.refresh();
+    }
+    return data;
+  };
+
+  // ইমেজ আপলোড ও তাৎক্ষণিক সিঙ্ক
   const handleImageUpload = async (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setError("শুধুমাত্র ইমেজ ফাইল (JPG, PNG ইত্যাদি) আপলোড করা যাবে।");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    if (file.size > 3 * 1024 * 1024) {
+      setError("ছবির সাইজ ৩MB-র কম হতে হবে।");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
 
     try {
       setUploadingImage(true);
+      setError(null);
+      setSuccessMsg("");
+
       const formData = new FormData();
       formData.append("image", file);
 
-      const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
-      const response = await serverRequest(
-        `https://api.imgbb.com/1/upload?key=${apiKey}`,
-        {
-          method: "POST",
-          body: formData,
-        },
-      );
+      const response = await serverRequest("/api/upload-image", {
+        method: "POST",
+        body: formData,
+      });
 
       const data = await response.json();
-      console.log("ImgBB Full Response:", data); // ব্রাউজার কনসোলে রেসপন্স দেখতে
 
-      if (data.success) {
+      if (data.success && data.data?.display_url) {
+        const uploadedUrl = data.data.display_url;
         setProfile((prev) => ({
           ...prev,
-          profileImage: data.data.display_url,
+          profileImage: uploadedUrl,
         }));
-        setSuccessMsg("ছবি সফলভাবে আপলোড করা হয়েছে!");
+
+        const syncRes = await syncPhotoAcrossSystem(uploadedUrl);
+        if (syncRes?.success) {
+          setSuccessMsg(
+            "ছবি সফলভাবে আপডেট এবং প্রোফাইল সেটিংসের সাথে সিঙ্ক করা হয়েছে!",
+          );
+          setTimeout(() => setSuccessMsg(""), 4000);
+        } else {
+          setSuccessMsg(
+            "ছবি আপলোড হয়েছে! স্থায়ীভাবে সংরক্ষণ করতে 'সেভ করুন' বাটনে ক্লিক করুন।",
+          );
+        }
       } else {
-        // ImgBB থেকে আসা আসল ইরর কনসোলে প্রিন্ট হবে
-        console.error("ImgBB Error Details:", data.error);
-        setError(data.error?.message || "ছবি আপলোড ব্যর্থ হয়েছে।");
+        setError(data.error?.message || data.message || "ছবি আপলোড ব্যর্থ হয়েছে।");
       }
     } catch (err) {
       console.error("Image upload error:", err);
       setError("ছবি আপলোড করতে সমস্যা হয়েছে।");
     } finally {
       setUploadingImage(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
+
+  // ছবি মুছে ডিফল্ট অবতারে ফিরে যাওয়া
+  const handleRemoveImage = async () => {
+    if (!profile.profileImage) return;
+    try {
+      setUploadingImage(true);
+      setError(null);
+      setSuccessMsg("");
+
+      const syncRes = await syncPhotoAcrossSystem("");
+      if (syncRes?.success) {
+        setSuccessMsg("প্রোফাইল ছবি সরানো হয়েছে এবং সকল পেজে আপডেট করা হয়েছে।");
+        setTimeout(() => setSuccessMsg(""), 4000);
+      } else {
+        setError(syncRes?.message || "ছবি সরাতে সমস্যা হয়েছে।");
+      }
+    } catch (err) {
+      console.error("Remove image error:", err);
+      setError("ছবি সরাতে সার্ভারে সমস্যা হয়েছে।");
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
   // প্রোফাইল সেভ
   const handleSaveProfile = async (e) => {
     e.preventDefault();
@@ -356,15 +457,26 @@ export default function TeacherProfileDashboard() {
       setError(null);
       setSuccessMsg("");
 
-      const response = await serverRequest(`${API_BASE}/api/teacher/profile`, {
+      const response = await serverRequest("/api/teacher/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(profile),
+        body: JSON.stringify({
+          ...profile,
+          email: profile.email || teacherEmail,
+        }),
       });
 
       const result = await response.json();
 
       if (result.success) {
+        if (typeof refetch === "function") {
+          await refetch().catch(() => {});
+        }
+        broadcastProfileUpdate({
+          email: profile.email || teacherEmail,
+          image: profile.profileImage || "",
+        });
+        router.refresh();
         setSuccessMsg("প্রোফাইল সফলভাবে আপডেট করা হয়েছে! 🎉");
         setTimeout(() => setSuccessMsg(""), 4000);
       } else {
@@ -529,31 +641,97 @@ export default function TeacherProfileDashboard() {
               </p>
             </div>
 
-            {/* প্রোফাইল ছবি আপলোড */}
-            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 p-4 bg-slate-50 rounded-xl border border-slate-200">
-              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-primary shadow-md bg-slate-200 flex justify-center items-center shrink-0">
-                {profile.profileImage ? (
+            {/* প্রোফাইল ও সিভি ছবি আপলোড / পরিবর্তন (সর্বদা এডিটেবল ও সিঙ্কড) */}
+            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 p-4 sm:p-5 bg-surface-subtle rounded-xl border border-border-soft/60">
+              <div className="relative shrink-0">
+                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-primary shadow-md bg-surface-tint flex justify-center items-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={profile.profileImage}
-                    alt={profile.fullName}
+                    src={profile.profileImage || DEFAULT_AVATAR}
+                    alt={profile.fullName || "Teacher Profile"}
+                    onError={(e) => {
+                      if (!e.currentTarget.src.endsWith(DEFAULT_AVATAR)) {
+                        e.currentTarget.src = DEFAULT_AVATAR;
+                      }
+                    }}
                     className="w-full h-full object-cover"
                   />
-                ) : (
-                  <div className="space-y-2 text-center sm:text-left w-full sm:w-auto">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageUpload}
-                      disabled={uploadingImage}
-                      className="text-xs w-full max-w-xs mx-auto sm:mx-0 cursor-pointer"
-                    />
-                    {uploadingImage && (
-                      <p className="text-xs text-amber-600 font-semibold animate-pulse">
-                        ছবি আপলোড হচ্ছে...
-                      </p>
+                </div>
+                <label
+                  htmlFor="teacher-cv-photo-upload"
+                  className={`absolute bottom-0.5 right-0.5 p-2 rounded-full bg-accent hover:bg-accent-hover text-text-on-primary shadow-lg transition-all transform hover:scale-105 ${
+                    uploadingImage
+                      ? "opacity-70 pointer-events-none"
+                      : "cursor-pointer"
+                  }`}
+                  title="ছবি পরিবর্তন করুন"
+                >
+                  {uploadingImage ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Camera className="w-4 h-4" />
+                  )}
+                </label>
+                <input
+                  ref={fileInputRef}
+                  id="teacher-cv-photo-upload"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  disabled={uploadingImage}
+                  className="hidden"
+                />
+              </div>
+
+              <div className="flex-1 text-center sm:text-left space-y-2.5">
+                <div>
+                  <h3 className="text-sm font-bold text-primary">
+                    প্রোফাইল ও সিভি ছবি
+                  </h3>
+                  <p className="text-xs text-text-muted mt-0.5">
+                    এখান থেকে ছবি পরিবর্তন করলে তা প্রোফাইল সেটিংস, সাইডবার এবং
+                    শিক্ষক তালিকায় স্বয়ংক্রিয়ভাবে আপডেট হয়ে যাবে। (সর্বোচ্চ ৩MB)
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                  <label
+                    htmlFor="teacher-cv-photo-upload"
+                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-text-on-primary text-xs font-bold shadow-xs transition-all ${
+                      uploadingImage
+                        ? "opacity-60 pointer-events-none"
+                        : "cursor-pointer"
+                    }`}
+                  >
+                    {uploadingImage ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>আপলোড হচ্ছে...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>
+                          {profile.profileImage
+                            ? "ছবি পরিবর্তন করুন"
+                            : "ছবি আপলোড করুন"}
+                        </span>
+                      </>
                     )}
-                  </div>
-                )}
+                  </label>
+
+                  {profile.profileImage && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveImage}
+                      disabled={uploadingImage}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-card hover:bg-surface-tint text-danger border border-border-soft text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>ছবি মুছুন</span>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -647,7 +825,7 @@ export default function TeacherProfileDashboard() {
                   </label>
                   <input
                     type="email"
-                    value={profile.email}
+                    value={profile.email || teacherEmail}
                     disabled
                     className="w-full p-2.5 border rounded-xl text-sm bg-slate-100 text-slate-500 cursor-not-allowed font-mono"
                   />
@@ -1522,13 +1700,17 @@ export default function TeacherProfileDashboard() {
               </p>
             </div>
           </div>
-          {profile.profileImage && (
-            <img
-              src={profile.profileImage}
-              alt={profile.fullName}
-              className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border border-slate-400 object-cover shrink-0"
-            />
-          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={profile.profileImage || DEFAULT_AVATAR}
+            alt={profile.fullName || "Teacher Profile"}
+            onError={(e) => {
+              if (!e.currentTarget.src.endsWith(DEFAULT_AVATAR)) {
+                e.currentTarget.src = DEFAULT_AVATAR;
+              }
+            }}
+            className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border border-slate-400 object-cover shrink-0"
+          />
         </div>
 
         {/* ২. সামারি */}

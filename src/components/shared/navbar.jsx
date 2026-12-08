@@ -21,6 +21,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import siteConfig from "@/config/siteConfig";
 import NavbarTicker from "./NavbarTicker";
 import LanguageSwitcher from "./LanguageSwitcher";
+import LinkPendingHint from "./LinkPendingHint";
 
 const FIRST_SECTION_HASHES = new Set([
   "profile",
@@ -430,12 +431,13 @@ export default function Navbar({ initialTickerNotices = [] }) {
                       <Link
                         href={getDashboardPath()}
                         title={t("menu.dashboard")}
-                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white border border-border-soft/40 text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer"
+                        className="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white border border-border-soft/40 text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer"
                       >
                         <User className="w-4 h-4 text-surface-tint" />
                         <span className="hidden xl:inline">
                           {t("menu.dashboard")}
                         </span>
+                        <LinkPendingHint className="absolute top-1 right-1 bg-white" />
                       </Link>
                       <button
                         type="button"
@@ -463,10 +465,11 @@ export default function Navbar({ initialTickerNotices = [] }) {
                     <Link
                       href="/login"
                       title={t("menu.login")}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer"
+                      className="relative inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer"
                     >
                       <LogIn className="w-4 h-4" />
                       <span className="hidden xl:inline">{t("menu.login")}</span>
+                      <LinkPendingHint className="absolute top-1 right-1 bg-white" />
                     </Link>
                   )}
                 </div>

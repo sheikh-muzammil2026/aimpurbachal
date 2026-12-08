@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { useLanguage } from "@/context/LanguageContext";
 import siteConfig from "@/config/siteConfig";
+import LinkPendingHint from "@/components/shared/LinkPendingHint";
 import {
   Home,
   FileText,
@@ -271,6 +272,7 @@ export default function BottomNavbar() {
                 <span className="text-[10.5px] mt-1 break-keep text-center tracking-tight font-medium">
                   {item.name}
                 </span>
+                <LinkPendingHint className="absolute top-1.5 right-3" />
               </Link>
             );
           })}

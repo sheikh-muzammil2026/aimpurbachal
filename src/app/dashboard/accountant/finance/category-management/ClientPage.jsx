@@ -1,6 +1,7 @@
 "use client";
 import { serverRequest } from "@/lib/serverActionClient";
-import React, { useState, useEffect } from 'react';
+import { primeClientCache } from "@/lib/clientDataCache";
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Plus, Trash2, Loader2, Coins, Edit } from 'lucide-react';
 
@@ -43,8 +44,14 @@ const INCOME_HEADS = [
   "অন্যান্য"
 ];
 
-export default function CategoryManagement() {
-  const [categories, setCategories] = useState([]);
+export default function CategoryManagement({ initialData = {} }) {
+  const initialCategories = Array.isArray(initialData?.categories?.data)
+    ? initialData.categories.data
+    : [];
+  const hasInitialCategories = Boolean(initialData?.categories?.success);
+  const didPrimeRef = useRef(false);
+
+  const [categories, setCategories] = useState(initialCategories);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -75,10 +82,15 @@ export default function CategoryManagement() {
   };
 
   useEffect(() => {
+    if (hasInitialCategories && !didPrimeRef.current) {
+      didPrimeRef.current = true;
+      primeClientCache("/api/finance/categories", initialData.categories);
+      return;
+    }
     Promise.resolve().then(() => {
       fetchCategories();
     });
-  }, []);
+  }, [hasInitialCategories, initialData.categories]);
 
   const triggerNotification = (type, msg) => {
     if (type === 'success') {

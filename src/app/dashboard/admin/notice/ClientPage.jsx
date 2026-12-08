@@ -1,7 +1,8 @@
 "use client";
 
 import { serverRequest } from "@/lib/serverActionClient";
-import React, { useState, useEffect } from "react";
+import { primeClientCache } from "@/lib/clientDataCache";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Bell,
   Plus,
@@ -55,9 +56,15 @@ const CATEGORIES = [
   },
 ];
 
-export default function AdminNoticeManagement() {
-  const [notices, setNotices] = useState([]);
-  const [loading, setLoading] = useState(true);
+export default function AdminNoticeManagement({ initialData = {} }) {
+  const hasInitialNotices = Boolean(initialData?.notices?.success);
+  const initialNoticeList = Array.isArray(initialData?.notices?.notices)
+    ? initialData.notices.notices
+    : [];
+  const didPrimeRef = useRef(false);
+
+  const [notices, setNotices] = useState(initialNoticeList);
+  const [loading, setLoading] = useState(!hasInitialNotices);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -100,8 +107,13 @@ export default function AdminNoticeManagement() {
   };
 
   useEffect(() => {
+    if (hasInitialNotices && !didPrimeRef.current) {
+      didPrimeRef.current = true;
+      primeClientCache("/api/notices?limit=100", initialData.notices);
+      return;
+    }
     fetchNotices();
-  }, []);
+  }, [hasInitialNotices, initialData.notices]);
 
   // Form reset / open create modal
   const handleOpenCreateModal = () => {
