@@ -8,20 +8,13 @@ import siteConfig from "@/config/siteConfig";
 import {
   GraduationCap,
   FileCheck2,
-  BookOpenCheck,
-  ShieldCheck,
-  Users,
-  Award,
   ArrowUpRight,
 } from "lucide-react";
-import NavbarTicker from "@/components/shared/NavbarTicker";
 
 export default function HeroSection() {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   const isArabic = language === "ar";
 
-  // <-- 2. ADDED SLIDER IMAGES & AUTO-PLAY LOGIC HERE
-  // Make sure the file extensions (.jpg / .png / .webp) match your /public folder files
   const heroSlides = [
     {
       src: "/assembly1.jpg",
@@ -59,7 +52,6 @@ export default function HeroSection() {
       subAr: "بناء الشخصية والقيادة الأخلاقية",
       subEn: "Committed to Character & Moral Leadership",
     },
-    // Add more images from your /public folder here following the exact same format
   ];
 
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -67,34 +59,11 @@ export default function HeroSection() {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
-    }, 4000); // Changes image every 4 seconds (4000ms)
+    }, 4000);
     return () => clearInterval(interval);
   }, [heroSlides.length]);
 
   const activeSlide = heroSlides[currentSlide];
-
-  const stats = [
-    {
-      icon: BookOpenCheck,
-      value: language === "bn" ? "হিফজ ও জেনারেল" : language === "ar" ? "تحفيظ وأكاديمي" : "Hifz & General",
-      label: language === "bn" ? "সমন্বিত কারিকুলাম" : language === "ar" ? "منهج متكامل" : "Integrated Curriculum",
-    },
-    {
-      icon: Users,
-      value: language === "bn" ? "অভিজ্ঞ উলামা" : language === "ar" ? "نخبة العلماء" : "Expert Scholars",
-      label: language === "bn" ? "যোগ্য শিক্ষকমণ্ডলী" : language === "ar" ? "هيئة تدريس متميزة" : "Dedicated Faculty",
-    },
-    {
-      icon: ShieldCheck,
-      value: language === "bn" ? "নিরাপদ ক্যাম্পাস" : language === "ar" ? "بيئة آمنة" : "Safe Campus",
-      label: language === "bn" ? "সুশৃঙ্খল পরিবেশ" : language === "ar" ? "انضباط ورعاية" : "Disciplined Environment",
-    },
-    {
-      icon: Award,
-      value: language === "bn" ? "১০০% ডিজিটাল" : language === "ar" ? "نظام رقمي" : "Smart ERP",
-      label: language === "bn" ? "আধুনিক ব্যবস্থাপনা" : language === "ar" ? "إدارة حديثة" : "Modern Management",
-    },
-  ];
 
   return (
     <section
@@ -111,7 +80,6 @@ export default function HeroSection() {
           priority
           className="object-cover object-center opacity-10 blur-[1px] scale-105"
         />
-        {/* Soft Blue Radial Glows */}
         <div className="absolute inset-0 bg-gradient-to-b from-surface-tint/90 via-surface-tint/85 to-surface-tint" />
         <div
           className={`absolute -top-24 ${isArabic ? "left-1/4" : "right-1/4"
@@ -121,8 +89,6 @@ export default function HeroSection() {
           className={`absolute bottom-0 ${isArabic ? "right-0" : "left-0"
             } w-[420px] h-[420px] rounded-full bg-border-soft/25 blur-[120px] pointer-events-none`}
         />
-
-        {/* Fine Architectural Grid Overlay */}
         <div
           className="absolute inset-0 opacity-[0.4]"
           style={{
@@ -133,13 +99,11 @@ export default function HeroSection() {
         />
       </div>
 
-
       {/* Main Content Container */}
       <div className="relative z-10 min-h-[720px] site-container pt-36 sm:pt-40 lg:pt-44 pb-12 sm:pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* LEFT COLUMN: Editorial Typography & CTAs (7 Cols) */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Top Status & Slogan Pill */}
             <div className="inline-flex flex-wrap items-center gap-2.5 px-4 py-1.5 rounded-full bg-white border border-border-soft shadow-xs">
               <span className="flex h-2.5 w-2.5 relative">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-80" />
@@ -150,76 +114,59 @@ export default function HeroSection() {
               </span>
             </div>
 
-            {/* Institutional Headline: Bold #0D47A1 with #2196F3 highlight */}
             <h1 className="heading-primary text-3xl sm:text-4xl md:text-5xl lg:text-[56px] tracking-tight leading-[1.18]">
               {language === "bn" ? (
                 <>
                   {siteConfig.name.bn}{" "}
-
+                  {/* <span className="text-accent">({siteConfig.name.short})</span> */}
                 </>
               ) : language === "ar" ? (
                 <>
                   {siteConfig.name.ar}{" "}
-                  <span className="text-accent">
-                    ({siteConfig.name.short})
-                  </span>
+                  {/* <span className="text-accent">({siteConfig.name.short})</span> */}
                 </>
               ) : (
                 <>
                   {siteConfig.name.en}{" "}
-                  <span className="text-accent">
-                    ({siteConfig.name.short})
-                  </span>
+                  {/* <span className="text-accent">({siteConfig.name.short})</span> */}
                 </>
               )}
             </h1>
 
-            {/* Subtitle / Mission Statement: #1E293B for WCAG AAA Accessibility */}
             <p className="text-sm sm:text-base md:text-[17px] text-text-body leading-relaxed max-w-2xl font-normal">
               {siteConfig.description[language] || siteConfig.description.bn}
             </p>
 
-            {/* Primary & Secondary Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3.5 sm:gap-4 pt-2">
+            {/* Primary & Secondary Action Buttons (Preserved Verbatim) */}
+            <div className="flex flex-wrap items-center gap-3.5 pt-1">
               <Link
                 href={siteConfig.admissionConfig.formRoute || "/admission/form"}
                 className="btn-primary group text-sm sm:text-base"
               >
                 <GraduationCap className="w-5 h-5 text-white" />
-                <span>
-                  {language === "bn"
-                    ? "অনলাইন ভর্তি"
-                    : language === "ar"
-                      ? "القبول والتسجيل"
-                      : "Online Admission"}
-                </span>
+                <span>অনলাইন ভর্তি আবেদন</span>
                 <ArrowUpRight className="w-4 h-4 opacity-90 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
 
-              <Link
-                href="/results"
-                className="btn-secondary text-sm sm:text-base"
-              >
+              <Link href="/results" className="btn-secondary text-sm sm:text-base">
                 <FileCheck2 className="w-5 h-5 text-accent" />
-                <span>
-                  {language === "bn"
-                    ? "ফলাফল দেখুন"
-                    : language === "ar"
-                      ? "النتائج"
-                      : "Results"}
-                </span>
+                <span>ফলাফল দেখুন</span>
+              </Link>
+
+              <Link
+                href="/about"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-bold text-primary dark:text-accent-soft hover:bg-surface-card/70 transition-colors"
+              >
+                <span>আমাদের সম্পর্কে</span>
+                <ArrowUpRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
 
           {/* RIGHT COLUMN: Framed Campus Showcase Card (5 Cols) */}
           <div className="lg:col-span-5 relative">
-            {/* Decorative Back Accent Frame */}
-            <div
-              className="hidden sm:block absolute -inset-3 rounded-2xl bg-gradient-to-tr from-primary/20 via-accent/15 to-border-soft/40 blur-sm"
-            />
+            <div className="hidden sm:block absolute -inset-3 rounded-2xl bg-gradient-to-tr from-primary/20 via-accent/15 to-border-soft/40 blur-sm" />
 
-            {/* Main Framed Photo Card (Auto-Sliding) */}
             <div className="relative rounded-xl overflow-hidden border border-border-soft bg-white shadow-2xl">
               <div className="relative aspect-[4/3] w-full overflow-hidden">
                 {heroSlides.map((slide, index) => (
@@ -243,15 +190,14 @@ export default function HeroSection() {
 
                 <div className="absolute inset-0 bg-gradient-to-t from-primary/85 via-transparent to-transparent pointer-events-none" />
 
-                {/* Top Corner Live Admission Pill */}
                 <div
                   className={`absolute top-4 ${isArabic ? "left-4" : "right-4"
                     } z-10 px-3 py-1 rounded-full bg-accent text-white text-xs font-bold shadow-md border border-white/20`}
                 >
-                  {siteConfig.admissionConfig.badgeText[language] || siteConfig.admissionConfig.badgeText.bn}
+                  {siteConfig.admissionConfig.badgeText[language] ||
+                    siteConfig.admissionConfig.badgeText.bn}
                 </div>
 
-                {/* Slide Dots Indicator */}
                 <div
                   className={`absolute top-4 ${isArabic ? "right-4" : "left-4"
                     } z-10 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-primary/70 backdrop-blur-xs border border-border-soft/30`}
@@ -270,7 +216,6 @@ export default function HeroSection() {
                   ))}
                 </div>
 
-                {/* Bottom Caption Inside Image */}
                 <div className="absolute bottom-4 inset-x-4 z-10 p-3.5 rounded-lg bg-primary/95 backdrop-blur-md border border-border-soft/30 flex items-center justify-between gap-3 text-white">
                   <div>
                     <p className="text-xs text-border-soft font-bold">
@@ -296,7 +241,6 @@ export default function HeroSection() {
             </div>
           </div>
         </div>
-
       </div>
 
       {/* Bottom Accent Line */}

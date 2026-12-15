@@ -22,6 +22,10 @@ const nextConfig = {
     ];
   },
   experimental: {
+    staleTimes: {
+      dynamic: 30, // Keep visited dynamic pages/results cached in Client Router Cache for 30s
+      static: 300, // Keep static/ISR pages & loading boundaries cached for 5 minutes
+    },
     cpus: 1, // এটি সরাসরি Next.js কে ১টি কোর ব্যবহারে বাধ্য করবে
     workerThreads: false, // মাল্টি-থ্রেডিং বন্ধ রাখবে যাতে EAGAIN এরর না আসে
     serverActions: {

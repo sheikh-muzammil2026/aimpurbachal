@@ -3,13 +3,13 @@
 import React from "react";
 import { ToastContainer } from "react-toastify";
 import { LanguageProvider } from "@/context/LanguageContext";
-import TopRouteProgressBar from "@/components/shared/TopRouteProgressBar";
+import NavigationProgressBar from "@/components/shared/NavigationProgressBar";
 
 const Providers = ({ children }) => {
   return (
     <LanguageProvider>
+      <NavigationProgressBar />
       <div>
-        <TopRouteProgressBar />
         {children}
         <ToastContainer />
       </div>

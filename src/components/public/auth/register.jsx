@@ -235,7 +235,7 @@ export default function RegisterPage({ onClose }) {
               >
                 আমি মাদ্রাসার সমস্ত ডিজিটাল ব্যবহারের{" "}
                 <Link
-                  href="/about#policies"
+                  href="/admission#terms"
                   className="text-accent font-bold hover:underline"
                 >
                   নীতিমালা ও শর্তাবলী

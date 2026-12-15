@@ -18,6 +18,7 @@ const API_BASE_URL =
 const aggregateTransactions = (txList) => {
   let totalIncome = 0;
   let totalExpense = 0;
+  let advanceAdjustedExpense = 0;
   const incomeMap = {};
   const expenseMap = {};
 
@@ -31,7 +32,11 @@ const aggregateTransactions = (txList) => {
       });
     } else if (tx.type === "expense") {
       const amount = tx.totalExpense || 0;
-      totalExpense += amount;
+      if (tx.advanceId) {
+        advanceAdjustedExpense += amount;
+      } else {
+        totalExpense += amount;
+      }
       tx.items?.forEach((item) => {
         expenseMap[item.head] =
           (expenseMap[item.head] || 0) + (parseFloat(item.amount) || 0);
@@ -52,6 +57,8 @@ const aggregateTransactions = (txList) => {
   return {
     totalIncome,
     totalExpense,
+    advanceAdjustedExpense,
+    categoryExpenseTotal: totalExpense + advanceAdjustedExpense,
     netBalance,
     incomeBreakdown,
     expenseBreakdown,

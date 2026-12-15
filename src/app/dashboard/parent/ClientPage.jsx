@@ -1,7 +1,7 @@
 "use client";
 
 import { serverRequest } from "@/lib/serverActionClient";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   Calendar,
@@ -26,59 +26,80 @@ import { toast } from "react-toastify";
 const API_BASE =
   process.env.NEXT_PUBLIC_SERVER_API || "http://localhost:5000";
 
-export default function ParentDashboard() {
-  const [data, setData] = useState(null);
-  const [children, setChildren] = useState([]);
-  const [selectedStudentId, setSelectedStudentId] = useState("");
-  const [loading, setLoading] = useState(true);
+export default function ParentDashboard({
+  initialData = {},
+  initialSearchParams = {},
+}) {
+  const initialChildrenList = Array.isArray(initialData?.children?.children)
+    ? initialData.children.children
+    : [];
+  const initialSelectedId =
+    initialSearchParams?.studentId ||
+    initialChildrenList[0]?.studentId ||
+    "";
+  const initialOverview = initialData?.overview?.success
+    ? initialData.overview
+    : null;
 
-  // Fetch children list
-  const fetchChildren = async () => {
-    try {
-      const res = await serverRequest(`${API_BASE}/api/parent/children`, {
-        cache: "no-store",
-      });
-      const json = await res.json();
-      if (json.success && json.children && json.children.length > 0) {
-        setChildren(json.children);
-        if (!selectedStudentId) {
-          setSelectedStudentId(json.children[0].studentId);
+  const [data, setData] = useState(initialOverview);
+  const [children, setChildren] = useState(initialChildrenList);
+  const [selectedStudentId, setSelectedStudentId] = useState(initialSelectedId);
+  const [loading, setLoading] = useState(() => !initialOverview);
+
+  const skipInitialOverviewRef = useRef(Boolean(initialOverview));
+
+  // Fetch children list only if SSR did not provide it
+  useEffect(() => {
+    if (initialChildrenList.length > 0) return;
+    let active = true;
+    serverRequest(`${API_BASE}/api/parent/children`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((json) => {
+        if (active && json.success && json.children && json.children.length > 0) {
+          setChildren(json.children);
+          setSelectedStudentId((prev) => prev || json.children[0].studentId);
         }
-      }
-    } catch (err) {
-      console.warn("Children fetch error:", err);
-    }
-  };
+      })
+      .catch((err) => {
+        console.warn("Children fetch error:", err);
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialChildrenList.length]);
 
-  // Fetch parent overview
-  const fetchOverview = async (studentId) => {
-    try {
-      setLoading(true);
-      const url = studentId
-        ? `${API_BASE}/api/parent/overview?studentId=${studentId}`
-        : `${API_BASE}/api/parent/overview`;
-
-      const res = await serverRequest(url, { cache: "no-store" });
-      const json = await res.json();
-      if (json.success) {
-        setData(json);
-      } else {
-        toast.error(json.message || "ডাটা লোড করা যায়নি");
-      }
-    } catch (err) {
-      console.error("Parent overview error:", err);
-      toast.error("সার্ভার থেকে অভিভাবক ড্যাশবোর্ড ডাটা লোড করতে সমস্যা হয়েছে");
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // Fetch parent overview only when switching child or when SSR missed
   useEffect(() => {
-    fetchChildren();
-  }, []);
+    if (skipInitialOverviewRef.current) {
+      skipInitialOverviewRef.current = false;
+      return;
+    }
+    let active = true;
+    const url = selectedStudentId
+      ? `${API_BASE}/api/parent/overview?studentId=${selectedStudentId}`
+      : `${API_BASE}/api/parent/overview`;
 
-  useEffect(() => {
-    fetchOverview(selectedStudentId);
+    serverRequest(url, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return;
+        if (json.success) {
+          setData(json);
+        } else {
+          toast.error(json.message || "ডাটা লোড করা যায়নি");
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        console.error("Parent overview error:", err);
+        toast.error("সার্ভার থেকে অভিভাবক ড্যাশবোর্ড ডাটা লোড করতে সমস্যা হয়েছে");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [selectedStudentId]);
 
   const student = data?.student;

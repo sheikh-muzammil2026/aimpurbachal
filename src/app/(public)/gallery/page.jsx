@@ -1,17 +1,13 @@
 import GalleryTab from "@/components/public/gallery/GalleryTab";
 import { getSiteMetadata } from "@/config/siteConfig";
-import { expressGet } from "@/lib/expressApi";
+import { getPublicGallery } from "@/lib/serverData";
 
 export const metadata = getSiteMetadata({
   title: "গ্যালারি | Gallery",
 });
 
 export default async function GalleryPage() {
-  const galleryRes = await expressGet("/api/gallery", {
-    revalidate: 120,
-    tags: ["gallery"],
-    fallback: { success: false, photos: [], videos: [] },
-  });
+  const galleryRes = await getPublicGallery();
 
   const initialGallery = {
     photos: Array.isArray(galleryRes?.photos) ? galleryRes.photos : [],

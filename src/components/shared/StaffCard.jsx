@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Phone, Mail, Eye } from "lucide-react";
 
 export default function StaffCard({
@@ -23,13 +24,14 @@ export default function StaffCard({
         {/* অবতার / ছবি */}
         <div className="w-14 h-14 rounded-full bg-surface-tint border-2 border-primary/40 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-xs relative">
           {photo && !imgError ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <Image
               src={photo}
               alt={staff.fullName || staff.name || "Staff"}
+              width={56}
+              height={56}
+              sizes="56px"
               onError={() => setImgError(true)}
               className="w-full h-full object-cover"
-              loading="lazy"
             />
           ) : (
             <div className="w-full h-full bg-primary flex flex-col items-center justify-center text-white select-none">

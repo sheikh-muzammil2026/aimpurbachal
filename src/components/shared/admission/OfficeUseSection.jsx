@@ -209,21 +209,6 @@ export default function OfficeUseSection({ formData, handleChange }) {
                     </div>
                 </div>
 
-                {/* লাইন ৪: রসিদ নং এবং ছাত্র আইডি নং */}
-                <div className="w-full space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-end gap-1">
-                        <span className="font-bold text-gray-700 whitespace-nowrap text-xs sm:text-sm">ভর্তির সমুদয় ফি পরিশোধের রশিদ নং:</span>
-                        <input
-                            type="text"
-                            name="receiptNo"
-                            value={getValue("receiptNo")}
-                            onChange={handleNestedChange}
-                            className="w-full flex-1 sm:flex-1 border-b border-gray-400 focus:outline-none bg-transparent pb-0.5 font-mono"
-                        />
-                    </div>
-
-                </div>
-
                 {/* অফিসিয়াল স্বাক্ষরসমূহ */}
                 <div className="grid grid-cols-3 gap-2 mt-16 text-[10px] sm:text-xs font-bold text-gray-600 text-center">
                     <div className="border-t border-gray-400 pt-1 whitespace-nowrap">কো-অর্ডিনেটর</div>

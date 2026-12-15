@@ -1,7 +1,5 @@
 import "./globals.css";
 import Providers from "@/components/Providers/providers";
-import AIChatbot from "@/components/shared/AIChatbot";
-import WhatsAppButton from "@/components/shared/WhatsAppButton";
 import siteConfig from "@/config/siteConfig";
 
 export const metadata = {
@@ -65,11 +63,7 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className="min-h-full flex flex-col bg-slate-50 dark:bg-surface-dark text-text-body">
-        <Providers>
-          <main>{children}</main>
-          <AIChatbot />
-          <WhatsAppButton />
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

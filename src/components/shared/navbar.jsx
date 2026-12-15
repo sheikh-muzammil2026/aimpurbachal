@@ -202,15 +202,11 @@ export default function Navbar({ initialTickerNotices = [] }) {
       basePath: "/about",
       dropdown: [
         { name: t("menu.profile"), href: "/about#profile" },
-        { name: t("menu.founder"), href: "/about#founder" },
         { name: t("menu.vision"), href: "/about#vision" },
-        { name: t("menu.committee"), href: "/about#committee" },
         { name: t("menu.features"), href: "/about#features" },
-        { name: t("menu.roadmap"), href: "/about#roadmap" },
-        { name: t("menu.policies"), href: "/about#policies" },
+        { name: t("menu.committee"), href: "/about#committee" },
         { name: t("menu.faculty"), href: "/about#faculty" },
         { name: t("menu.staff"), href: "/about#staff" },
-        { name: t("menu.roster"), href: "/about#roster" },
       ],
     },
     {
@@ -219,11 +215,10 @@ export default function Navbar({ initialTickerNotices = [] }) {
       href: "/academics",
       basePath: "/academics",
       dropdown: [
-        { name: t("menu.teachers"), href: "/academics#teachers" },
-        { name: t("menu.levels"), href: "/academics#levels" },
+        { name: t("menu.levels"), href: "/academics#departments" },
+        { name: t("menu.co_curricular"), href: "/academics#methodology" },
         { name: t("menu.syllabus"), href: "/academics#syllabus" },
-        { name: t("menu.co_curricular"), href: "/academics#co-curricular" },
-        { name: t("menu.class_routine"), href: "/academics#class-routine" },
+        { name: t("menu.teachers"), href: "/academics#teachers" },
         { name: t("menu.exam_routine"), href: "/academics/routine/class-wise" },
       ],
     },
@@ -243,10 +238,8 @@ export default function Navbar({ initialTickerNotices = [] }) {
       basePath: "/admission",
       isAdmission: true,
       dropdown: [
-        { name: t("menu.timeline"), href: "/admission#timeline" },
-        { name: t("menu.test"), href: "/admission#test" },
-        { name: t("menu.process"), href: "/admission#process" },
         { name: t("menu.fees"), href: "/admission#fees" },
+        { name: t("menu.process"), href: "/admission#process" },
         { name: t("menu.terms"), href: "/admission#terms" },
         { name: t("menu.online_form"), href: "/admission/form" },
       ],
@@ -258,10 +251,7 @@ export default function Navbar({ initialTickerNotices = [] }) {
       basePath: "/hostel",
       dropdown: [
         { name: t("menu.hostel_about"), href: "/hostel#about" },
-        { name: t("menu.hostel_directors"), href: "/hostel#directors" },
         { name: t("menu.hostel_rules"), href: "/hostel#rules" },
-        { name: t("menu.hostel_chart"), href: "/hostel#chart" },
-        { name: t("menu.hostel_routine"), href: "/hostel#routine" },
       ],
     },
     {
@@ -271,6 +261,7 @@ export default function Navbar({ initialTickerNotices = [] }) {
       basePath: "/contact",
       dropdown: [
         { name: t("menu.contact_info"), href: "/contact" },
+        { name: t("menu.donation"), href: "/contact#donation" },
         { name: t("menu.feedback"), href: "/contact#feedback" },
       ],
     },
@@ -311,10 +302,12 @@ export default function Navbar({ initialTickerNotices = [] }) {
               <div className="flex items-center gap-1 select-none py-1">
                 <Link
                   href={item.href}
+                  prefetch={true}
                   onClick={(e) => handleSubmenuClick(e, item.href)}
-                  className={`text-[14px] xl:text-[15px] transition-colors cursor-pointer pb-1 border-b-2 whitespace-nowrap ${linkColorClass}`}
+                  className={`inline-flex items-center gap-1.5 text-[14px] xl:text-[15px] transition-colors cursor-pointer pb-1 border-b-2 whitespace-nowrap ${linkColorClass}`}
                 >
-                  {item.name}
+                  <span>{item.name}</span>
+                  <LinkPendingHint />
                 </Link>
                 <button
                   type="button"
@@ -343,10 +336,14 @@ export default function Navbar({ initialTickerNotices = [] }) {
                     <Link
                       key={i}
                       href={sub.href}
+                      prefetch={isOpen ? true : false}
                       onClick={(e) => handleSubmenuClick(e, sub.href)}
                       className="group/sub flex items-center justify-between px-3 py-2 rounded-lg text-[13px] font-medium text-surface-tint hover:bg-accent hover:text-white transition-colors"
                     >
-                      <span>{sub.name}</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span>{sub.name}</span>
+                        <LinkPendingHint />
+                      </span>
                       <ChevronRight className="w-3.5 h-3.5 text-border-soft group-hover/sub:text-white rtl:rotate-180 transition-colors" />
                     </Link>
                   ))}
@@ -356,10 +353,12 @@ export default function Navbar({ initialTickerNotices = [] }) {
           ) : (
             <Link
               href={item.href}
+              prefetch={true}
               onClick={(e) => handleSubmenuClick(e, item.href)}
-              className={`text-[14px] xl:text-[15px] transition-colors block pb-1 border-b-2 whitespace-nowrap py-1 ${linkColorClass}`}
+              className={`inline-flex items-center gap-1.5 text-[14px] xl:text-[15px] transition-colors pb-1 border-b-2 whitespace-nowrap py-1 ${linkColorClass}`}
             >
-              {item.name}
+              <span>{item.name}</span>
+              <LinkPendingHint />
             </Link>
           )}
         </div>
@@ -430,14 +429,16 @@ export default function Navbar({ initialTickerNotices = [] }) {
                     <div className="flex">
                       <Link
                         href={getDashboardPath()}
+                        prefetch={false}
+                        onMouseEnter={() => router.prefetch(getDashboardPath())}
                         title={t("menu.dashboard")}
-                        className="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white border border-border-soft/40 text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer"
+                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white border border-border-soft/40 text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer"
                       >
                         <User className="w-4 h-4 text-surface-tint" />
                         <span className="hidden xl:inline">
                           {t("menu.dashboard")}
                         </span>
-                        <LinkPendingHint className="absolute top-1 right-1 bg-white" />
+                        <LinkPendingHint />
                       </Link>
                       <button
                         type="button"
@@ -465,11 +466,10 @@ export default function Navbar({ initialTickerNotices = [] }) {
                     <Link
                       href="/login"
                       title={t("menu.login")}
-                      className="relative inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer"
                     >
                       <LogIn className="w-4 h-4" />
                       <span className="hidden xl:inline">{t("menu.login")}</span>
-                      <LinkPendingHint className="absolute top-1 right-1 bg-white" />
                     </Link>
                   )}
                 </div>

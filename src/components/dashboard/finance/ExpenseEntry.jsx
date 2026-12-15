@@ -2,8 +2,8 @@
 
 import { serverRequest } from "@/lib/serverActionClient";
 import siteConfig from "@/config/siteConfig";
-import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { Plus, Trash2, Loader2, RefreshCw, AlertTriangle } from 'lucide-react';
+import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
+import { Plus, Trash2, Loader2, RefreshCw, AlertTriangle, Wallet, Banknote } from 'lucide-react';
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_SERVER_API ||
@@ -15,6 +15,7 @@ export default function ExpenseEntry({
   setExpenseForm,
   EXPENSE_HEADS,
   FUND_ACCOUNTS = [],
+  activeAdvances = [],
   loading,
   onSubmit,
   onReimbursementStatusUpdate,
@@ -97,7 +98,80 @@ export default function ExpenseEntry({
   };
 
   const currentExpenseTotal = expenseForm.items.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
-  const currentExpenseBalance = (parseFloat(expenseForm.advanceAmount) || 0) - currentExpenseTotal;
+  const isAdvanceMode = expenseForm.paymentMode === "advance";
+  const selectedAdvance = useMemo(
+    () =>
+      activeAdvances.find(
+        (a) => String(a._id) === String(expenseForm.advanceId || ""),
+      ) || null,
+    [activeAdvances, expenseForm.advanceId],
+  );
+
+  const advanceCalc = useMemo(() => {
+    if (!isAdvanceMode || !selectedAdvance) return null;
+    const totalAdvance = Number(selectedAdvance.advanceAmount) || 0;
+    let prevAdjusted = Number(selectedAdvance.adjustedAmount) || 0;
+    if (isEditing && expenseForm.voucherNo && Array.isArray(selectedAdvance.linkedVouchers)) {
+      const existingVoucher = selectedAdvance.linkedVouchers.find(
+        (v) => v.voucherNo === expenseForm.voucherNo,
+      );
+      if (existingVoucher) {
+        prevAdjusted = Math.max(0, prevAdjusted - (Number(existingVoucher.totalExpense) || 0));
+      }
+    }
+    const newRemaining = totalAdvance - prevAdjusted - currentExpenseTotal;
+    return {
+      totalAdvance,
+      prevAdjusted,
+      currentVoucher: currentExpenseTotal,
+      newRemaining,
+    };
+  }, [isAdvanceMode, selectedAdvance, isEditing, expenseForm.voucherNo, currentExpenseTotal]);
+
+  const currentExpenseBalance = isAdvanceMode
+    ? 0
+    : (parseFloat(expenseForm.advanceAmount) || 0) - currentExpenseTotal;
+
+  const formatAmt = (val) =>
+    formatBanglaNumber(Number(val || 0).toLocaleString("en-US"));
+
+  const handlePaymentModeChange = (mode) => {
+    if (mode === "direct") {
+      setExpenseForm((prev) => ({
+        ...prev,
+        paymentMode: "direct",
+        advanceId: "",
+        advanceNo: "",
+      }));
+    } else {
+      setExpenseForm((prev) => ({
+        ...prev,
+        paymentMode: "advance",
+        advanceAmount: "",
+      }));
+    }
+  };
+
+  const handleSelectAdvance = (advId) => {
+    const adv = activeAdvances.find((a) => String(a._id) === String(advId));
+    if (!adv) {
+      setExpenseForm((prev) => ({
+        ...prev,
+        advanceId: "",
+        advanceNo: "",
+      }));
+      return;
+    }
+    setExpenseForm((prev) => ({
+      ...prev,
+      paymentMode: "advance",
+      advanceId: String(adv._id),
+      advanceNo: adv.advanceNo,
+      accountNumber: adv.accountNumber || prev.accountNumber,
+      receiverName: prev.receiverName?.trim() ? prev.receiverName : adv.recipientName || "",
+      advanceAmount: "",
+    }));
+  };
 
   return (
     <div className="max-w-4xl mx-auto bg-white border-2 border-emerald-900/10 rounded-2xl shadow-xs overflow-hidden print:hidden">
@@ -111,6 +185,152 @@ export default function ExpenseEntry({
       </div>
 
       <form onSubmit={onSubmit} className="p-4 sm:p-6 md:p-8 space-y-6">
+        {/* Payment Mode Selector: Direct Payment vs Adjust from Advance */}
+        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-black text-slate-700 uppercase tracking-wide">
+              ব্যয় পরিশোধের ধরন নির্বাচন করুন
+            </span>
+            <span className="text-[11px] text-slate-500">
+              {isAdvanceMode
+                ? "অগ্রিম থেকে সমন্বয় করলে নগদ ব্যালেন্সে ডাবল-কাউন্টিং হবে না"
+                : "সরাসরি ফান্ড/ক্যাশ থেকে ব্যয় হিসেবে হিসাবভুক্ত হবে"}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => handlePaymentModeChange("direct")}
+              className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border-2 transition-all cursor-pointer ${
+                !isAdvanceMode
+                  ? "bg-emerald-900 text-white border-emerald-900 shadow-xs"
+                  : "bg-white text-slate-700 border-slate-200 hover:border-emerald-300"
+              }`}
+            >
+              <Banknote className="w-4 h-4 shrink-0" />
+              <span>সরাসরি নগদ / ব্যাংক ব্যয়</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handlePaymentModeChange("advance")}
+              className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border-2 transition-all cursor-pointer ${
+                isAdvanceMode
+                  ? "bg-indigo-700 text-white border-indigo-700 shadow-xs"
+                  : "bg-white text-slate-700 border-slate-200 hover:border-indigo-300"
+              }`}
+            >
+              <Wallet className="w-4 h-4 shrink-0" />
+              <span>অগ্রিম থেকে সমন্বয়</span>
+              <span
+                className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                  isAdvanceMode
+                    ? "bg-white/20 text-white"
+                    : "bg-indigo-50 text-indigo-700"
+                }`}
+              >
+                {formatBanglaNumber(activeAdvances.length)}
+              </span>
+            </button>
+          </div>
+
+          {/* Active Advances Dropdown & Live Balance Summary */}
+          {isAdvanceMode && (
+            <div className="pt-2 border-t border-slate-200 space-y-3">
+              {activeAdvances.length === 0 ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+                  <span>কোনো চলমান অগ্রিম হিসাব পাওয়া যায়নি। আগে একটি অগ্রিম ইস্যু করুন।</span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("advance")}
+                    className="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold text-[11px] cursor-pointer"
+                  >
+                    + নতুন অগ্রিম ইস্যু করুন
+                  </button>
+                </div>
+              ) : (
+                <div>
+                  <label className="text-[11px] font-bold text-indigo-900 block mb-1">
+                    চলমান অগ্রিম ভাউচার নির্বাচন করুন <span className="text-rose-500">*</span>
+                  </label>
+                  <select
+                    value={expenseForm.advanceId || ""}
+                    onChange={(e) => handleSelectAdvance(e.target.value)}
+                    required={isAdvanceMode}
+                    className="w-full px-3 py-2.5 rounded-xl border-2 border-indigo-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-600"
+                  >
+                    <option value="">-- একটি চলমান অগ্রিম নির্বাচন করুন --</option>
+                    {activeAdvances.map((adv) => (
+                      <option key={adv._id} value={adv._id}>
+                        {adv.advanceNo} — {adv.recipientName} (মোট অগ্রিম: ৳
+                        {formatAmt(adv.advanceAmount)} | অবশিষ্ট: ৳
+                        {formatAmt(adv.remainingBalance)})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {advanceCalc && (
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-xs">
+                    <div>
+                      <span className="text-[10px] text-slate-500 block font-semibold">
+                        মোট অগ্রিম
+                      </span>
+                      <span className="font-black text-slate-900">
+                        ৳ {formatAmt(advanceCalc.totalAdvance)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-500 block font-semibold">
+                        পূর্বে সমন্বয়কৃত
+                      </span>
+                      <span className="font-black text-indigo-800">
+                        ৳ {formatAmt(advanceCalc.prevAdjusted)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-500 block font-semibold">
+                        বর্তমান ভাউচার
+                      </span>
+                      <span className="font-black text-rose-700">
+                        ৳ {formatAmt(advanceCalc.currentVoucher)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-500 block font-semibold">
+                        নতুন অবশিষ্ট ব্যালেন্স
+                      </span>
+                      <span
+                        className={`font-black ${
+                          advanceCalc.newRemaining < 0
+                            ? "text-rose-700"
+                            : "text-emerald-700"
+                        }`}
+                      >
+                        ৳ {formatAmt(advanceCalc.newRemaining)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {advanceCalc.newRemaining < 0 && (
+                    <div className="flex items-start gap-2 bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-[11px] text-rose-800 font-semibold">
+                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
+                      <span>
+                        সতর্কতা: বর্তমান ভাউচারটি অবশিষ্ট অগ্রিম ব্যালেন্সের চেয়ে{" "}
+                        <strong>৳ {formatAmt(Math.abs(advanceCalc.newRemaining))}</strong>{" "}
+                        বেশি! ভাউচারটি সংরক্ষণ করা যাবে এবং অগ্রিম চূড়ান্ত সমন্বয়ের সময় অতিরিক্ত অংশ প্রাপককে পরিশোধ দেখানো হবে।
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
         {/* Voucher Metadata */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           <div>
@@ -177,16 +397,18 @@ export default function ExpenseEntry({
             />
           </div>
 
-          <div>
-            <label className="text-[10px] font-bold text-slate-600 block mb-1">গৃহীত অগ্রীম টাকা (ঐচ্ছিক)</label>
-            <input
-              type="number"
-              placeholder="যেমন: ৫০০০"
-              value={expenseForm.advanceAmount}
-              onChange={(e) => setExpenseForm({ ...expenseForm, advanceAmount: e.target.value })}
-              className="px-3 py-2 border border-slate-200 rounded-xl text-xs w-full focus:outline-none focus:border-emerald-700"
-            />
-          </div>
+          {!isAdvanceMode && (
+            <div>
+              <label className="text-[10px] font-bold text-slate-600 block mb-1">গৃহীত অগ্রীম টাকা (ঐচ্ছিক)</label>
+              <input
+                type="number"
+                placeholder="যেমন: ৫০০০"
+                value={expenseForm.advanceAmount}
+                onChange={(e) => setExpenseForm({ ...expenseForm, advanceAmount: e.target.value })}
+                className="px-3 py-2 border border-slate-200 rounded-xl text-xs w-full focus:outline-none focus:border-emerald-700"
+              />
+            </div>
+          )}
 
           <div>
             <label className="text-[10px] font-bold text-slate-600 block mb-1">চেক নং (ঐচ্ছিক)</label>
@@ -298,8 +520,8 @@ export default function ExpenseEntry({
           ))}
         </div>
 
-        {/* Deficit / Reimbursement Section */}
-        {currentExpenseBalance < 0 && (
+        {/* Deficit / Reimbursement Section (Direct Mode Only) */}
+        {!isAdvanceMode && currentExpenseBalance < 0 && (
           <div
             className={`border-t border-dashed pt-4 space-y-3 p-4 rounded-xl transition-colors ${
               expenseForm.reimbursement?.status === 'paid'
@@ -400,7 +622,14 @@ export default function ExpenseEntry({
               <span className="text-slate-500">মোট খরচ:</span>
               <span className="text-rose-950 font-black">৳ {formatBanglaNumber(currentExpenseTotal.toLocaleString('bn-BD'))}</span>
             </div>
-            {expenseForm.advanceAmount && (
+            {isAdvanceMode && advanceCalc ? (
+              <div className="flex justify-between gap-2 text-indigo-800">
+                <span>অগ্রিম ({selectedAdvance?.advanceNo}) পর অবশিষ্ট:</span>
+                <span className={`font-black ${advanceCalc.newRemaining < 0 ? 'text-rose-700' : 'text-emerald-700'}`}>
+                  ৳ {formatAmt(advanceCalc.newRemaining)}
+                </span>
+              </div>
+            ) : expenseForm.advanceAmount ? (
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500">উদ্বৃত্ত/ঋণ:</span>
                 <span className={`font-black ${currentExpenseBalance >= 0 ? 'text-emerald-800' : (expenseForm.reimbursement?.status === 'paid' ? 'text-emerald-600' : 'text-rose-850')}`}>
@@ -409,7 +638,7 @@ export default function ExpenseEntry({
                   {currentExpenseBalance < 0 && expenseForm.reimbursement?.status === 'paid' && ' (paid)'}
                 </span>
               </div>
-            )}
+            ) : null}
           </div>
         </div>
 

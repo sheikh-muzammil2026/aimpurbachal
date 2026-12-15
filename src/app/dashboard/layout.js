@@ -1,8 +1,10 @@
 import DashboardShellClient from "@/components/dashboard/DashboardShellClient";
-import { getServerLiveUser } from "@/lib/expressApi";
+import { getLiveUserProfile } from "@/lib/serverData";
+
+export const dynamic = "force-dynamic";
 
 export default async function DashboardLayout({ children }) {
-  const liveUser = await getServerLiveUser();
+  const liveUser = await getLiveUserProfile();
 
   return (
     <DashboardShellClient initialUser={liveUser}>

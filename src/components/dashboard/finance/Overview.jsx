@@ -395,7 +395,14 @@ export default function Overview({
                       </td>
                       <td className="p-3 sm:p-4 whitespace-nowrap">{formatBanglaNumber(tx.date)}</td>
                       <td className="p-3 sm:p-4 font-mono font-bold text-emerald-950 whitespace-nowrap">
-                        {tx.type === 'income' ? tx.receiptNo : tx.voucherNo}
+                        <div>
+                          {tx.type === 'income' ? tx.receiptNo : tx.voucherNo}
+                        </div>
+                        {tx.type === 'expense' && tx.advanceNo && (
+                          <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold">
+                            অগ্রিম সমন্বয় ({tx.advanceNo})
+                          </span>
+                        )}
                       </td>
                       <td className="p-3 sm:p-4 font-semibold text-slate-800 whitespace-nowrap">
                         {tx.type === 'income' ? tx.payerName : tx.receiverName}

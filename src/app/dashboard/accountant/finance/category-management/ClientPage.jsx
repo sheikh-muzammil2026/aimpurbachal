@@ -1,7 +1,6 @@
 "use client";
 import { serverRequest } from "@/lib/serverActionClient";
-import { primeClientCache } from "@/lib/clientDataCache";
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Plus, Trash2, Loader2, Coins, Edit } from 'lucide-react';
 
@@ -31,7 +30,7 @@ const INCOME_HEADS = [
   "ডে-কেয়ার",
   "কোর্স/কোচিং",
   "পরীক্ষা ফি",
-  "মাশুল",
+  "বিলম্ব ফি",
   "স্লিপিং বেড/ড্রেস",
   "খাতা/ডায়েরী/কিতাব/বেইজ/আইডি কার্ড",
   "শিক্ষা সফর",
@@ -44,14 +43,8 @@ const INCOME_HEADS = [
   "অন্যান্য"
 ];
 
-export default function CategoryManagement({ initialData = {} }) {
-  const initialCategories = Array.isArray(initialData?.categories?.data)
-    ? initialData.categories.data
-    : [];
-  const hasInitialCategories = Boolean(initialData?.categories?.success);
-  const didPrimeRef = useRef(false);
-
-  const [categories, setCategories] = useState(initialCategories);
+export default function CategoryManagement() {
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -82,15 +75,10 @@ export default function CategoryManagement({ initialData = {} }) {
   };
 
   useEffect(() => {
-    if (hasInitialCategories && !didPrimeRef.current) {
-      didPrimeRef.current = true;
-      primeClientCache("/api/finance/categories", initialData.categories);
-      return;
-    }
     Promise.resolve().then(() => {
       fetchCategories();
     });
-  }, [hasInitialCategories, initialData.categories]);
+  }, []);
 
   const triggerNotification = (type, msg) => {
     if (type === 'success') {
@@ -195,7 +183,7 @@ export default function CategoryManagement({ initialData = {} }) {
       <div className="flex items-center justify-between border-b border-slate-200 pb-4">
         <div className="flex items-center gap-3">
           <Link
-            href="/dashboard/finance"
+            href="/dashboard/accountant/finance"
             className="p-2 hover:bg-slate-100 rounded-xl text-slate-650 transition-colors border border-slate-200"
           >
             <ArrowLeft className="w-4 h-4" />

@@ -4,20 +4,12 @@ import WhyChooseUs from "@/components/public/home/whyChooseUs";
 import GallerySection from "@/components/public/home/GallerySection";
 import HomeCtaBanner from "@/components/public/home/ctaBanner";
 import Faculty from "@/components/public/home/Faculty";
-import { expressGet } from "@/lib/expressApi";
+import { getPublicFaculty, getPublicGallery } from "@/lib/serverData";
 
 export default async function HomePage() {
   const [facultyRes, galleryRes] = await Promise.all([
-    expressGet("/api/faculty", {
-      revalidate: 300,
-      tags: ["faculty", "teachers"],
-      fallback: { success: false, data: [] },
-    }),
-    expressGet("/api/gallery", {
-      revalidate: 300,
-      tags: ["gallery"],
-      fallback: { success: false, photos: [], videos: [] },
-    }),
+    getPublicFaculty(),
+    getPublicGallery(),
   ]);
 
   const initialFaculty = Array.isArray(facultyRes?.data)

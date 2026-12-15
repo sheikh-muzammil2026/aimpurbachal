@@ -5,9 +5,7 @@ import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
-import { DashboardUserProvider } from "@/context/DashboardUserContext";
 import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
-import LinkPendingHint from "@/components/shared/LinkPendingHint";
 
 export default function DashboardShellClient({ initialUser, children }) {
   const pathname = usePathname();
@@ -23,8 +21,7 @@ export default function DashboardShellClient({ initialUser, children }) {
       channel.onmessage = (event) => {
         if (
           event.data?.type === "PERMISSIONS_UPDATED" ||
-          event.data?.type === "ROLE_UPDATED" ||
-          event.data?.type === "PROFILE_UPDATED"
+          event.data?.type === "ROLE_UPDATED"
         ) {
           router.refresh();
         }
@@ -32,13 +29,18 @@ export default function DashboardShellClient({ initialUser, children }) {
     } catch (_) {}
 
     const handleCustomSync = () => router.refresh();
+    const handleStorageSync = (event) => {
+      if (event.key === "aim-auth-sync") {
+        router.refresh();
+      }
+    };
     window.addEventListener("aim-auth-sync", handleCustomSync);
-    window.addEventListener("storage", handleCustomSync);
+    window.addEventListener("storage", handleStorageSync);
 
     return () => {
       if (channel) channel.close();
       window.removeEventListener("aim-auth-sync", handleCustomSync);
-      window.removeEventListener("storage", handleCustomSync);
+      window.removeEventListener("storage", handleStorageSync);
     };
   }, [router]);
 
@@ -95,9 +97,8 @@ export default function DashboardShellClient({ initialUser, children }) {
   }, [pathname, initialUser?.role, router]);
 
   return (
-    <DashboardUserProvider initialUser={initialUser}>
-      <div className="flex h-[100dvh] bg-surface-tint/40 text-text-body antialiased font-sans w-full selection:bg-primary selection:text-text-on-primary overflow-hidden">
-        <Sidebar initialUser={initialUser} />
+    <div className="flex h-[100dvh] bg-surface-tint/40 text-text-body antialiased font-sans w-full selection:bg-primary selection:text-text-on-primary overflow-hidden">
+      <Sidebar initialUser={initialUser} />
 
       <div className="flex-1 flex flex-col min-w-0 h-[100dvh] overflow-hidden">
         <header className="relative bg-primary border-b border-border-soft/30 h-14 sm:h-16 px-3 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-md flex-shrink-0 print:hidden text-text-on-primary">
@@ -106,7 +107,7 @@ export default function DashboardShellClient({ initialUser, children }) {
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               href="/"
-              className="relative flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-text-on-primary bg-white/10 hover:bg-accent border border-border-soft/40 rounded-xl transition-all shadow-xs shrink-0"
+              className="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-text-on-primary bg-white/10 hover:bg-accent border border-border-soft/40 rounded-xl transition-all shadow-xs shrink-0"
               title={
                 language === "ar"
                   ? "العودة إلى الصفحة الرئيسية"
@@ -116,7 +117,6 @@ export default function DashboardShellClient({ initialUser, children }) {
               }
             >
               <span>🏠</span>
-              <LinkPendingHint className="absolute -top-0.5 -right-0.5" />
             </Link>
 
             <div className="flex flex-col min-w-0">
@@ -147,20 +147,18 @@ export default function DashboardShellClient({ initialUser, children }) {
 
             <Link
               href="/dashboard/profile-settings"
-              className="relative p-1.5 sm:p-2 rounded-xl border border-border-soft/30 bg-white/10 hover:bg-accent text-text-on-primary transition-all focus:outline-hidden"
+              className="p-1.5 sm:p-2 rounded-xl border border-border-soft/30 bg-white/10 hover:bg-accent text-text-on-primary transition-all focus:outline-hidden"
               title="প্রোফাইল সেটিংস"
             >
               <span className="text-sm">⚙️</span>
-              <LinkPendingHint className="absolute -top-0.5 -right-0.5" />
             </Link>
           </div>
         </header>
 
-          <main className="flex-1 overflow-y-auto overflow-x-hidden pb-24 sm:pb-20 lg:pb-10 px-3 sm:px-6 lg:px-8 py-4 sm:py-6 bg-surface-tint/40 scroll-smooth transition-colors duration-300">
-            {children}
-          </main>
-        </div>
+        <main className="flex-1 overflow-y-auto overflow-x-hidden pb-24 sm:pb-20 lg:pb-10 px-3 sm:px-6 lg:px-8 py-4 sm:py-6 bg-surface-tint/40 scroll-smooth transition-colors duration-300">
+          {children}
+        </main>
       </div>
-    </DashboardUserProvider>
+    </div>
   );
 }

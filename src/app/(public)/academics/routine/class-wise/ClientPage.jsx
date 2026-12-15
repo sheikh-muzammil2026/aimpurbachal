@@ -2,43 +2,76 @@
 
 import { serverRequest } from "@/lib/serverActionClient";
 import siteConfig from "@/config/siteConfig";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
-export default function ClassWiseRoutinePage() {
-  const [exams, setExams] = useState([]);
-  const [selectedExam, setSelectedExam] = useState("");
-  const [routine, setRoutine] = useState(null);
+export default function ClassWiseRoutinePage({
+  initialData = {},
+  initialSearchParams = {},
+}) {
+  const initialExamsList = Array.isArray(initialData?.exams?.data)
+    ? initialData.exams.data
+    : [];
+  const defaultSelectedExam =
+    initialSearchParams?.examTitle || initialExamsList[0] || "";
+  const initialRoutineData = initialData?.routine?.success
+    ? initialData.routine.data
+    : null;
+
+  const [exams, setExams] = useState(initialExamsList);
+  const [selectedExam, setSelectedExam] = useState(defaultSelectedExam);
+  const [routine, setRoutine] = useState(initialRoutineData);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(
+    initialExamsList.length === 0 && initialData?.exams
+      ? "কোনো পরীক্ষার তথ্য পাওয়া যায়নি।"
+      : null,
+  );
   const [selectedClass, setSelectedClass] = useState("all");
 
-  // ১. সকল পরীক্ষার তালিকা লোড করা
+  // Track which exam was already hydrated from SSR to skip redundant mount fetch
+  const hydratedExamRef = useRef(
+    initialRoutineData && defaultSelectedExam ? defaultSelectedExam : "",
+  );
+
+  // ১. সকল পরীক্ষার তালিকা লোড করা (শুধুমাত্র SSR থেকে না এলে)
   useEffect(() => {
+    if (initialExamsList.length > 0) return;
+    let active = true;
     async function fetchExams() {
       try {
         const res = await serverRequest(
           `${process.env.NEXT_PUBLIC_SERVER_API}/api/admit-cards/exams`,
         );
         const result = await res.json();
+        if (!active) return;
         if (result.success && result.data?.length > 0) {
           setExams(result.data);
-          setSelectedExam(result.data[0]); // ডিফল্ট প্রথম পরীক্ষা সিলেক্ট থাকবে
+          setSelectedExam(result.data[0]);
         } else {
           setError("কোনো পরীক্ষার তথ্য পাওয়া যায়নি।");
         }
       } catch (err) {
+        if (!active) return;
         console.error("Error fetching exams:", err);
         setError("পরীক্ষার তালিকা লোড করতে সমস্যা হয়েছে।");
       }
     }
     fetchExams();
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [initialExamsList.length]);
 
-  // ২. নির্বাচিত পরীক্ষার রুটিন ডেটা লোড করা
+  // ২. নির্বাচিত পরীক্ষার রুটিন ডেটা লোড করা (ড্রপডাউন পরিবর্তন করলে বা SSR মিস হলে)
   useEffect(() => {
     if (!selectedExam) return;
+    if (hydratedExamRef.current === selectedExam) {
+      hydratedExamRef.current = "";
+      return;
+    }
 
+    let active = true;
     async function fetchRoutine() {
       try {
         setLoading(true);
@@ -49,6 +82,7 @@ export default function ClassWiseRoutinePage() {
           )}&division=all`,
         );
         const result = await res.json();
+        if (!active) return;
         if (result.success) {
           setRoutine(result.data);
         } else {
@@ -56,13 +90,17 @@ export default function ClassWiseRoutinePage() {
           setError(result.message || "এই পরীক্ষার কোনো রুটিন পাওয়া যায়নি।");
         }
       } catch (err) {
+        if (!active) return;
         console.error("Error fetching routine:", err);
         setError("রুটিন লোড করতে সমস্যা হয়েছে।");
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
     fetchRoutine();
+    return () => {
+      active = false;
+    };
   }, [selectedExam]);
 
   // প্রিন্ট হ্যান্ডলার

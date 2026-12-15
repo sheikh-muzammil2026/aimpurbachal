@@ -9,10 +9,10 @@ export default async function EditStudentPage({ params }) {
 
   const initialRecord = id
     ? await expressGet(`/api/students/edit/${encodeURIComponent(id)}`, {
-      user,
-      cache: "no-store",
-      fallback: null,
-    })
+        user,
+        cache: "no-store",
+        fallback: null,
+      })
     : null;
 
   return (

@@ -2,19 +2,18 @@ import ClientPage from "./ClientPage";
 import { expressGet, getServerAuthUser } from "@/lib/expressApi";
 
 export const dynamic = "force-dynamic";
-export default async function Page({ searchParams }) {
-  const resolvedSearchParams = (await searchParams) || {};
+export default async function Page() {
   const user = await getServerAuthUser();
-  const [admissions, settings] = await Promise.all([
-    expressGet("/api/admissions", { user, cache: "no-store", fallback: null }),
-    expressGet("/api/admission-settings", { user, cache: "no-store", fallback: null }),
-  ]);
+  const admissions = await expressGet("/api/admissions", {
+    user,
+    cache: "no-store",
+    fallback: null,
+  });
 
   return (
     <ClientPage
-      initialData={{ admissions, settings }}
+      initialData={{ admissions }}
       initialUser={user}
-      initialSearchParams={resolvedSearchParams}
     />
   );
 }

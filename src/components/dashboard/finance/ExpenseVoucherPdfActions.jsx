@@ -1,57 +1,40 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React from "react";
 import { Printer, Download } from "lucide-react";
-import { useReactToPrint } from "react-to-print";
-import {
-  buildVoucherPageStyle,
-  getVoucherPrintFonts,
-  preloadVoucherFonts,
-} from "@/components/dashboard/finance/VoucherSharedParts";
+import { useReliablePrint } from "@/components/dashboard/finance/VoucherSharedParts";
 
 export default function ExpenseVoucherPdfActions({ tx, contentRef }) {
   const documentTitle = `Expense-Voucher-${tx?.voucherNo || tx?._id || "Voucher"}`;
 
-  const printFonts = useMemo(() => getVoucherPrintFonts(), []);
-  const pageStyle = useMemo(
-    () =>
-      buildVoucherPageStyle({
-        size: "A5 portrait",
-        margin: "0mm",
-        extraCss: `
-          html,
-          body {
-            width: 100% !important;
-            height: 100% !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            background: var(--color-surface-card) !important;
-          }
-
-          .expense-voucher-a5-sheet {
-            width: 148mm !important;
-            max-width: 148mm !important;
-            height: 209mm !important;
-            min-height: 209mm !important;
-            margin: 0 auto !important;
-            padding: 6mm !important;
-            box-sizing: border-box !important;
-            page-break-inside: avoid !important;
-            break-inside: avoid !important;
-            overflow: hidden !important;
-          }
-        `,
-      }),
-    [],
-  );
-
-  const handlePrintExpenseVoucher = useReactToPrint({
+  const handlePrintExpenseVoucher = useReliablePrint({
     contentRef,
     documentTitle,
-    bodyClass: "font-bornomala",
-    fonts: printFonts,
-    pageStyle,
-    onBeforePrint: preloadVoucherFonts,
+    size: "A5 portrait",
+    margin: "0mm",
+    extraCss: `
+      html,
+      body {
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: var(--color-surface-card) !important;
+      }
+
+      .expense-voucher-a5-sheet {
+        width: 148mm !important;
+        max-width: 148mm !important;
+        height: 209mm !important;
+        min-height: 209mm !important;
+        margin: 0 auto !important;
+        padding: 6mm !important;
+        box-sizing: border-box !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        overflow: hidden !important;
+      }
+    `,
   });
 
   return (

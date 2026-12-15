@@ -1,14 +1,8 @@
 "use client";
 
 import { serverRequest } from "@/lib/serverActionClient";
-import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
 import { authClient } from "@/lib/auth-client";
-import siteConfig from "@/config/siteConfig";
-import {
-  broadcastProfileUpdate,
-  parseProfileSyncStorageEvent,
-} from "@/lib/profileSync";
 import {
   User,
   Mail,
@@ -21,25 +15,25 @@ import {
   EyeOff,
   ShieldCheck,
   Sparkles,
-  Trash2,
 } from "lucide-react";
-
-const DEFAULT_AVATAR = siteConfig.assets.defaultAvatar;
 
 export default function ProfileSettingsPage({
   initialData = {},
   initialUser = null,
 }) {
-  const router = useRouter();
-  const fileInputRef = useRef(null);
-  const { data: session, isPending, refetch } = authClient.useSession();
-  const resolvedUser = initialData?.liveUser || session?.user || initialUser;
-  const user = resolvedUser;
+  const { data: session, isPending: sessionPending, refetch } =
+    authClient.useSession();
+  const ssrUser = initialData?.liveUser || initialUser || null;
+  const user = session?.user || ssrUser;
+  const isPending = sessionPending && !ssrUser;
 
-  // Name & Image state (hydrated immediately from SSR initialData)
-  const [name, setName] = useState(resolvedUser?.name || "");
-  const [image, setImage] = useState(resolvedUser?.image || "");
-  const [hydratedEmail, setHydratedEmail] = useState(resolvedUser?.email || "");
+  const API_BASE_URL =
+    process.env.NEXT_PUBLIC_SERVER_API || "http://localhost:5000";
+
+  // Name & Image state
+  const [name, setName] = useState(user?.name || "");
+  const [image, setImage] = useState(user?.image || "");
+  const [prevUser, setPrevUser] = useState(user);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileMsg, setProfileMsg] = useState({ type: "", text: "" });
@@ -59,45 +53,13 @@ export default function ProfileSettingsPage({
   const [changingPassword, setChangingPassword] = useState(false);
   const [passwordMsg, setPasswordMsg] = useState({ type: "", text: "" });
 
-  if (resolvedUser?.email && resolvedUser.email !== hydratedEmail) {
-    setHydratedEmail(resolvedUser.email);
-    setName(resolvedUser.name || "");
-    setImage(resolvedUser.image || "");
+  if (user !== prevUser) {
+    setPrevUser(user);
+    if (user?.name) setName(user.name);
+    if (user?.image) setImage(user.image);
   }
 
-  // Listen for profile photo updates coming from /dashboard/teacher or other tabs
-  useEffect(() => {
-    const activeEmailLower = String(user?.email || "").trim().toLowerCase();
-    const applySyncPayload = (payload) => {
-      if (!payload || payload.type !== "PROFILE_UPDATED") return;
-      if (payload.email && activeEmailLower && payload.email !== activeEmailLower) {
-        return;
-      }
-      if (payload.image !== undefined) setImage(payload.image);
-      if (payload.name !== undefined) setName(payload.name);
-    };
-
-    let channel;
-    try {
-      channel = new BroadcastChannel("aim-auth-sync");
-      channel.onmessage = (event) => applySyncPayload(event.data);
-    } catch (_) {}
-
-    const handleCustom = (event) => applySyncPayload(event?.detail);
-    const handleStorage = (event) =>
-      applySyncPayload(parseProfileSyncStorageEvent(event));
-
-    window.addEventListener("aim-auth-sync", handleCustom);
-    window.addEventListener("storage", handleStorage);
-
-    return () => {
-      if (channel) channel.close();
-      window.removeEventListener("aim-auth-sync", handleCustom);
-      window.removeEventListener("storage", handleStorage);
-    };
-  }, [user?.email]);
-
-  // Handle Image Upload via Server Action (zero hardcoded API keys)
+  // Handle ImgBB Image Upload
   const handleImageUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -107,7 +69,6 @@ export default function ProfileSettingsPage({
         type: "error",
         text: "শুধুমাত্র ইমেজ ফাইল (JPG, PNG ইত্যাদি) আপলোড করা যাবে।",
       });
-      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
@@ -116,7 +77,6 @@ export default function ProfileSettingsPage({
         type: "error",
         text: "ছবির সাইজ ৩MB-র কম হতে হবে।",
       });
-      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
@@ -127,13 +87,19 @@ export default function ProfileSettingsPage({
       const formData = new FormData();
       formData.append("image", file);
 
-      const response = await serverRequest("/api/upload-image", {
-        method: "POST",
-        body: formData,
-      });
+      const apiKey =
+        process.env.NEXT_PUBLIC_IMGBB_API_KEY ||
+        "655d8bb450403cae15210dca401de9af";
+      const response = await serverRequest(
+        `https://api.imgbb.com/1/upload?key=${apiKey}`,
+        {
+          method: "POST",
+          body: formData,
+        },
+      );
 
       const data = await response.json();
-      if (data.success && data.data?.display_url) {
+      if (data.success) {
         setImage(data.data.display_url);
         setProfileMsg({
           type: "success",
@@ -142,7 +108,7 @@ export default function ProfileSettingsPage({
       } else {
         setProfileMsg({
           type: "error",
-          text: data.error?.message || data.message || "ছবি আপলোড ব্যর্থ হয়েছে।",
+          text: data.error?.message || "ছবি আপলোড ব্যর্থ হয়েছে।",
         });
       }
     } catch (err) {
@@ -153,11 +119,10 @@ export default function ProfileSettingsPage({
       });
     } finally {
       setUploadingImage(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
-  // Save Profile (Name & Image — synced across user + teacher CV collections)
+  // Save Profile (Name & Image)
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     if (!name.trim()) {
@@ -169,17 +134,14 @@ export default function ProfileSettingsPage({
       setSavingProfile(true);
       setProfileMsg({ type: "", text: "" });
 
-      const cleanName = name.trim();
-      const cleanImage = image.trim();
-
-      const res = await serverRequest("/api/user/profile", {
+      const res = await serverRequest(`${API_BASE_URL}/api/user/profile`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userId: user?.id || user?._id,
           email: user?.email,
-          name: cleanName,
-          image: cleanImage,
+          name: name.trim(),
+          image: image.trim(),
         }),
       });
 
@@ -187,17 +149,11 @@ export default function ProfileSettingsPage({
       if (data.success) {
         setProfileMsg({
           type: "success",
-          text: "প্রোফাইল সফলভাবে আপডেট ও সিঙ্ক করা হয়েছে!",
+          text: "প্রোফাইল সফলভাবে আপডেট করা হয়েছে!",
         });
         if (typeof refetch === "function") {
-          await refetch({ query: { disableCookieCache: true } }).catch(() => {});
+          refetch();
         }
-        broadcastProfileUpdate({
-          email: user?.email,
-          image: cleanImage,
-          name: cleanName,
-        });
-        router.refresh();
       } else {
         setProfileMsg({
           type: "error",
@@ -238,7 +194,7 @@ export default function ProfileSettingsPage({
       setSendingEmailOtp(true);
       setEmailMsg({ type: "", text: "" });
 
-      const res = await serverRequest("/api/user/request-email-update", {
+      const res = await serverRequest(`${API_BASE_URL}/api/user/request-email-update`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -304,7 +260,7 @@ export default function ProfileSettingsPage({
       setChangingPassword(true);
       setPasswordMsg({ type: "", text: "" });
 
-      const res = await serverRequest("/api/user/change-password", {
+      const res = await serverRequest(`${API_BASE_URL}/api/user/change-password`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -341,11 +297,11 @@ export default function ProfileSettingsPage({
     }
   };
 
-  if (isPending && !user) {
+  if (isPending) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <Loader2 className="w-8 h-8 text-accent animate-spin" />
-        <span className="ml-3 text-sm font-semibold text-text-muted">
+        <span className="ml-3 text-sm font-semibold text-slate-600 dark:text-slate-400">
           প্রোফাইল তথ্য লোড হচ্ছে...
         </span>
       </div>
@@ -385,17 +341,16 @@ export default function ProfileSettingsPage({
           <div className="bg-white rounded-2xl p-6 border border-border-soft/40 shadow-xs text-center">
             <div className="relative inline-block mx-auto mb-4">
               <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full ring-4 ring-border-soft/40 overflow-hidden bg-surface-tint flex items-center justify-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={image || DEFAULT_AVATAR}
-                  alt={name || "Profile"}
-                  onError={(e) => {
-                    if (!e.currentTarget.src.endsWith(DEFAULT_AVATAR)) {
-                      e.currentTarget.src = DEFAULT_AVATAR;
-                    }
-                  }}
-                  className="w-full h-full object-cover"
-                />
+                {image ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={image}
+                    alt={name || "Profile"}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <User className="w-16 h-16 text-primary" />
+                )}
               </div>
               <label
                 htmlFor="avatar-upload"
@@ -409,7 +364,6 @@ export default function ProfileSettingsPage({
                 )}
               </label>
               <input
-                ref={fileInputRef}
                 id="avatar-upload"
                 type="file"
                 accept="image/*"
@@ -418,26 +372,6 @@ export default function ProfileSettingsPage({
                 onChange={handleImageUpload}
               />
             </div>
-
-            {image && (
-              <div className="mb-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setImage("");
-                    setProfileMsg({
-                      type: "success",
-                      text: "ছবি সরানো হয়েছে। স্থায়ী করতে 'প্রোফাইল সংরক্ষণ করুন' বাটনে চাপুন।",
-                    });
-                  }}
-                  disabled={uploadingImage || savingProfile}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-subtle hover:bg-surface-tint text-danger border border-border-soft/60 text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>ছবি মুছুন</span>
-                </button>
-              </div>
-            )}
 
             <h2 className="text-lg font-bold text-slate-800">
               {name || "নাম প্রদান করুন"}

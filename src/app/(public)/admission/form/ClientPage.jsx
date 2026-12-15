@@ -103,7 +103,7 @@ export default function AdmissionFormPage() {
       orphanCertificate: "",
     },
 
-    // officeSection
+    // officeSection (strictly academic/office admission metadata — decoupled from finance)
     officeUse: {
       markTilawat: "",
       markArabic: "",
@@ -113,12 +113,9 @@ export default function AdmissionFormPage() {
       totalMarks: 0,
       recommendedClass: "",
       rollNumber: "",
-      monthlyFee: "",
-      feeCategory: "",
       examinerId1: "",
       examinerId2: "",
       examinerId3: "",
-      receiptNo: "",
     }
   });
 

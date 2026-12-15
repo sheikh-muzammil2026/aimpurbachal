@@ -1,15 +1,36 @@
 import ClientPage from "./ClientPage";
 import { getSiteMetadata } from "@/config/siteConfig";
-import { expressGet } from "@/lib/expressApi";
+import { getPublicExamRoutine, getPublicExams } from "@/lib/serverData";
 
-export const metadata = getSiteMetadata({ title: "পরীক্ষার রুটিন | Exam Routine" });
+export const metadata = getSiteMetadata({
+  title: "পরীক্ষার রুটিন | Exam Routine",
+});
+
 export default async function Page({ searchParams }) {
   const resolvedSearchParams = (await searchParams) || {};
-  const [exams] = await Promise.all([
-    expressGet("/api/admit-cards/exams", { revalidate: 120, tags: ["exams","routines"], fallback: null }),
-  ]);
-  const defaultExamTitle = resolvedSearchParams.examTitle || exams?.data?.[0]?.examTitle || exams?.exams?.[0] || "";
-  const routine = defaultExamTitle ? await expressGet("/api/admin/routine", { params: { examTitle: defaultExamTitle, division: resolvedSearchParams.division }, revalidate: 120, tags: ["routines"], fallback: null }) : null;
+  const requestedExamTitle = resolvedSearchParams.examTitle || "";
+  const requestedDivision = resolvedSearchParams.division || "all";
+
+  let exams = null;
+  let routine = null;
+
+  if (requestedExamTitle) {
+    // Both queries are independent when examTitle is in URL -> run in parallel
+    [exams, routine] = await Promise.all([
+      getPublicExams(),
+      getPublicExamRoutine(requestedExamTitle, requestedDivision),
+    ]);
+  } else {
+    exams = await getPublicExams();
+    const firstExam = exams?.data?.[0];
+    const defaultExamTitle =
+      typeof firstExam === "string"
+        ? firstExam
+        : firstExam?.examTitle || exams?.exams?.[0] || "";
+    routine = defaultExamTitle
+      ? await getPublicExamRoutine(defaultExamTitle, requestedDivision)
+      : null;
+  }
 
   return (
     <ClientPage

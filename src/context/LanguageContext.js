@@ -1,12 +1,22 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
-import en from "../locales/en.json";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import bn from "../locales/bn.json";
-import ar from "../locales/ar.json";
 import { interpolateSiteTokens } from "@/config/siteConfig";
 
-const translations = { en, bn, ar };
+const localeStore = { bn };
+const localeLoaders = {
+  en: () => import("../locales/en.json").then((m) => m.default || m),
+  ar: () => import("../locales/ar.json").then((m) => m.default || m),
+};
+const resolvedValueCache = new Map();
 
 const LanguageContext = createContext();
 
@@ -27,69 +37,107 @@ function resolveTranslationValue(val) {
   return val;
 }
 
-export const LanguageProvider = ({ children }) => {
-  const [language, setLanguageState] = useState("bn"); // default to Bangla
+function lookupRawTranslation(dict, keys) {
+  let val = dict;
+  for (const k of keys) {
+    if (val && typeof val === "object" && k in val) {
+      val = val[k];
+    } else {
+      return undefined;
+    }
+  }
+  return val;
+}
 
-  // Load language preference on mount (default Bengali)
+async function loadLocaleDict(lang) {
+  if (localeStore[lang] || !localeLoaders[lang]) return localeStore[lang];
+  try {
+    const mod = await localeLoaders[lang]();
+    localeStore[lang] = mod;
+    return mod;
+  } catch (err) {
+    console.error(`Failed to load locale "${lang}":`, err);
+    return null;
+  }
+}
+
+export const LanguageProvider = ({ children }) => {
+  const [language, setLanguageState] = useState("bn");
+  const [loadedLocalesVersion, setLoadedLocalesVersion] = useState(0);
+
+  // Load saved language preference on mount (default Bengali)
   useEffect(() => {
     const storedLang = localStorage.getItem("lang");
-    if (storedLang && ["en", "bn", "ar"].includes(storedLang)) {
-      setLanguageState(storedLang);
-    } else {
-      setLanguageState("bn");
+    if (storedLang && storedLang !== "bn" && ["en", "ar"].includes(storedLang)) {
+      let active = true;
+      loadLocaleDict(storedLang).then(() => {
+        if (active) {
+          setLoadedLocalesVersion((v) => v + 1);
+          setLanguageState(storedLang);
+        }
+      });
+      return () => {
+        active = false;
+      };
     }
   }, []);
 
-  const setLanguage = (lang) => {
+  const setLanguage = useCallback((lang) => {
     if (["en", "bn", "ar"].includes(lang)) {
-      setLanguageState(lang);
       localStorage.setItem("lang", lang);
+      if (localeStore[lang]) {
+        setLanguageState(lang);
+      } else {
+        loadLocaleDict(lang).then(() => {
+          setLoadedLocalesVersion((v) => v + 1);
+          setLanguageState(lang);
+        });
+      }
     }
-  };
+  }, []);
 
   const dir = language === "ar" ? "rtl" : "ltr";
 
-  // Set document dir and lang attributes — typography is controlled exclusively by globals.css
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("dir", dir);
     root.setAttribute("lang", language);
   }, [language, dir]);
 
-  // t function supporting nested dot-notation (e.g. "menu.home") + siteConfig interpolation
-  const t = (key) => {
-    if (!key) return "";
-    const keys = key.split(".");
-    let val = translations[language];
+  const t = useCallback(
+    (key, params = null) => {
+      if (!key) return "";
+      const activeDict = localeStore[language] || localeStore.bn;
+      const cacheKey = `${language}:${loadedLocalesVersion}:${key}`;
 
-    for (const k of keys) {
-      if (val && typeof val === "object" && k in val) {
-        val = val[k];
-      } else {
-        let fallbackVal = translations["bn"] || translations["en"];
-        for (const fallbackKey of keys) {
-          if (
-            fallbackVal &&
-            typeof fallbackVal === "object" &&
-            fallbackKey in fallbackVal
-          ) {
-            fallbackVal = fallbackVal[fallbackKey];
-          } else {
-            fallbackVal =
-              translations["en"] && typeof translations["en"] === "object"
-                ? translations["en"][fallbackKey]
-                : null;
-            break;
-          }
+      let resolved = resolvedValueCache.get(cacheKey);
+      if (resolved === undefined) {
+        const keys = key.split(".");
+        let raw = lookupRawTranslation(activeDict, keys);
+        if (raw === undefined && activeDict !== localeStore.bn) {
+          raw = lookupRawTranslation(localeStore.bn, keys);
         }
-        return resolveTranslationValue(fallbackVal) || key;
+        resolved = raw !== undefined ? resolveTranslationValue(raw) : key;
+        resolvedValueCache.set(cacheKey, resolved);
       }
-    }
-    return resolveTranslationValue(val) || key;
-  };
+
+      if (!params || typeof resolved !== "string") return resolved;
+      return resolved.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, p) =>
+        params[p] !== undefined && params[p] !== null
+          ? String(params[p])
+          : `{${p}}`,
+      );
+    },
+    [language, loadedLocalesVersion],
+  );
+
+  const contextValue = useMemo(
+    () => ({ language, setLanguage, dir, t }),
+    [language, setLanguage, dir, t],
+  );
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, dir, t }}>
+    <LanguageContext.Provider value={contextValue}>
       {children}
     </LanguageContext.Provider>
   );

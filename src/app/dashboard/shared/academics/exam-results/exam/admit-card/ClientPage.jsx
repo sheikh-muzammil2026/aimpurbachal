@@ -9,9 +9,15 @@ import PrintSignatures from "@/components/shared/print/PrintSignatures";
 import PrintSocialFooter from "@/components/shared/print/PrintSocialFooter";
 import {
   getStudentClassDetails,
-
   RECENT_SESSION_YEARS,
+  toLocalizedDigits,
 } from "@/lib/studentUtils";
+import {
+  localizeClassName,
+  localizeDeptName,
+  localizeExamName,
+} from "@/lib/resultCalculations";
+import { useLanguage } from "@/context/LanguageContext";
 import Image from "next/image";
 import siteConfig from "@/config/siteConfig";
 import { QRCodeSVG } from "qrcode.react";
@@ -57,6 +63,8 @@ const ADMIT_CARD_PAGE_STYLE = `
 `;
 
 export default function AdmitCardGenerator() {
+  const { t, language, dir } = useLanguage();
+  const ld = (v) => toLocalizedDigits(v, language);
   const printAreaRef = useRef(null);
   const [isPrinting, setIsPrinting] = useState(false);
   const [students, setStudents] = useState([]);
@@ -150,11 +158,11 @@ export default function AdmitCardGenerator() {
         setTotalPages(result.totalPages || 1);
         setTotalStudents(result.total || result.totalCount || 0);
       } else {
-        setError(result.message || "শিক্ষার্থীদের তথ্য লোড করা যায়নি।");
+        setError(result.message || t("examResults.results.studentsLoadError"));
       }
     } catch (err) {
       console.error("Error fetching students:", err);
-      setError("সার্ভারের সাথে সংযোগ স্থাপন করা সম্ভব হয়নি।");
+      setError(t("examResults.common.serverConnectionError"));
     } finally {
       setLoading(false);
     }
@@ -168,6 +176,7 @@ export default function AdmitCardGenerator() {
     selectedClass,
     selectedType,
     selectedFeeCategory,
+    t,
   ]);
 
   useEffect(() => {
@@ -200,19 +209,19 @@ export default function AdmitCardGenerator() {
           setAdmitCards(sorted);
         } else {
           setAdmitCardsError(
-            result.message || "এডমিট কার্ডের তথ্য লোড করা যায়নি।",
+            result.message || t("examResults.admitCard.loadCardError"),
           );
         }
       } catch (err) {
         console.error("Error fetching admit cards:", err);
-        setAdmitCardsError("সার্ভারের সাথে সংযোগ স্থাপন করা সম্ভব হয়নি।");
+        setAdmitCardsError(t("examResults.common.serverConnectionError"));
       } finally {
         setLoadingAdmitCards(false);
       }
     };
 
     fetchAdmitCards();
-  }, [selectedIds, examName]);
+  }, [selectedIds, examName, t]);
 
   // ডায়নামিক ফিল্টারিং লজিক (ব্যাকএন্ড দ্বারা নিয়ন্ত্রিত)
   const filteredStudents = students;
@@ -270,51 +279,53 @@ export default function AdmitCardGenerator() {
   const studentsToPrint = students.filter((s) => selectedIds.includes(s._id));
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-surface-dark text-gray-800 dark:text-gray-200 p-3 sm:p-4 md:p-6">
+    <div dir={dir} className="exam-result-page min-h-screen bg-slate-100 dark:bg-surface-dark text-slate-800 dark:text-text-body p-3 sm:p-4 md:p-6 transition-colors">
       {/* প্রিন্ট সিএসএস ফিক্স */}
 
       {/* ----------------- ১. এডমিন কন্ট্রোল প্যানেল (প্রিন্টে হাইড থাকবে) ----------------- */}
-      <div className="print:hidden max-w-7xl mx-auto bg-white dark:bg-surface-dark-elevated p-4 sm:p-6 rounded-lg border border-slate-200 dark:border-slate-800 shadow-md mb-6 sm:mb-8">
-        <h1 className="text-xl sm:text-2xl font-bold text-primary-dark dark:text-emerald-400 mb-4 sm:mb-6 border-b dark:border-slate-850 pb-2">
-          এডমিট কার্ড জেনারেটর ড্যাশবোর্ড
+      <div className="print:hidden exam-result-card max-w-7xl mx-auto bg-white dark:bg-surface-card p-4 sm:p-6 rounded-xl border border-slate-200 dark:border-border-soft shadow-md mb-6 sm:mb-8">
+        <h1 className="text-xl sm:text-2xl font-bold text-primary-dark dark:text-accent-soft mb-4 sm:mb-6 border-b border-slate-200 dark:border-border-soft pb-2">
+          {t("examResults.admitCard.dashboardTitle")}
         </h1>
 
         {error && (
-          <div className="mb-4 p-3 bg-red-100 dark:bg-red-950/20 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900 rounded-md text-sm">
+          <div className="mb-4 p-3 bg-red-100 dark:bg-red-950/30 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900 rounded-md text-sm">
             {error}
           </div>
         )}
 
         {/* পরীক্ষা কনফিগারেশন সেকশন (ড্রপডাউন সহ) */}
-        <div className="bg-sky-50 dark:bg-emerald-950/20 p-3 rounded-md mb-4 border border-sky-200 dark:border-emerald-900/30 grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="exam-result-panel bg-surface-tint/60 dark:bg-surface-subtle p-3 rounded-lg mb-4 border border-border-soft grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-gray-750 text-gray-700 dark:text-gray-300 mb-1">
-              পরীক্ষার নাম সিলেক্ট করুন
+            <label className="block text-xs font-semibold text-slate-700 dark:text-text-body mb-1">
+              {t("examResults.admitCard.selectExamName")}
             </label>
             <select
               value={examName}
               onChange={(e) => setExamName(e.target.value)}
-              className="w-full border border-gray-300 dark:border-slate-750 rounded-md p-2 text-sm bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-250 focus:ring-2 focus:ring-blue-500 font-medium"
+              className="exam-result-input w-full border border-slate-300 dark:border-border-soft rounded-md p-2 text-sm bg-white dark:bg-surface-card text-slate-800 dark:text-text-body focus:ring-2 focus:ring-accent font-medium"
             >
               <option value="প্রথম সাময়িক পরীক্ষা">
-                প্রথম সাময়িক পরীক্ষা
+                {t("examResults.common.firstTerm")}
               </option>
               <option value="দ্বিতীয় সাময়িক পরীক্ষা">
-                দ্বিতীয় সাময়িক পরীক্ষা
+                {t("examResults.common.secondTerm")}
               </option>
-              <option value="বার্ষিক পরীক্ষা">বার্ষিক পরীক্ষা</option>
+              <option value="বার্ষিক পরীক্ষা">
+                {t("examResults.common.annualExam")}
+              </option>
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-750 text-gray-700 dark:text-gray-300 mb-1">
-              পরীক্ষার সময়
+            <label className="block text-xs font-semibold text-slate-700 dark:text-text-body mb-1">
+              {t("examResults.admitCard.examTime")}
             </label>
             <input
               type="text"
               value={examTime}
               onChange={(e) => setExamTime(e.target.value)}
-              className="w-full border border-gray-300 dark:border-slate-750 rounded-md p-2 text-sm bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200"
-              placeholder="যেমন: সকাল ৯:০০ টা হইতে দুপুর ১২:০০ টা পর্যন্ত"
+              className="exam-result-input w-full border border-slate-300 dark:border-border-soft rounded-md p-2 text-sm bg-white dark:bg-surface-card text-slate-800 dark:text-text-body"
+              placeholder={t("examResults.admitCard.examTimePlaceholder")}
             />
           </div>
         </div>
@@ -322,8 +333,8 @@ export default function AdmitCardGenerator() {
         {/* ফিল্টারিং অপশনসমূহ */}
         <StudentFilterBar
           variant="labeled"
-          sessionLabel="শিক্ষাবর্ষ / সেশন"
-          divisionLabel="বিভাগ (Division)"
+          sessionLabel={t("examResults.common.sessionSlash")}
+          divisionLabel={t("examResults.common.division")}
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}
           selectedSession={selectedSession}
@@ -338,35 +349,39 @@ export default function AdmitCardGenerator() {
           onResetPage={() => setCurrentPage(1)}
         />
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t dark:border-slate-800 pt-4 mb-4">
-          <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-semibold text-center sm:text-left">
-            মোট স্টুডেন্ট: {totalStudents} জন | সিলেক্ট করা হয়েছে:{" "}
-            {selectedIds.length} জন
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-slate-200 dark:border-border-soft pt-4 mb-4">
+          <span className="text-xs sm:text-sm text-slate-600 dark:text-text-muted font-semibold text-center sm:text-start">
+            {t("examResults.admitCard.totalStudents")} {ld(totalStudents)}{" "}
+            {t("examResults.common.personUnit")} |{" "}
+            {t("examResults.admitCard.selectedCount")} {ld(selectedIds.length)}{" "}
+            {t("examResults.common.personUnit")}
           </span>
           <button
             onClick={handlePrint}
             disabled={selectedIds.length === 0 || isPrinting}
-            className={`w-full sm:w-auto px-4 sm:px-6 py-2.5 rounded-md font-bold text-sm sm:text-base text-white transition flex items-center justify-center gap-2 ${selectedIds.length === 0 || isPrinting
-                ? "bg-gray-400 dark:bg-gray-800 dark:text-gray-500 cursor-not-allowed"
-                : "bg-teal-600 hover:bg-teal-700 shadow-lg"
+            className={`w-full sm:w-auto px-4 sm:px-6 py-2.5 rounded-md font-bold text-sm sm:text-base text-white transition flex items-center justify-center gap-2 cursor-pointer ${selectedIds.length === 0 || isPrinting
+                ? "bg-slate-400 dark:bg-slate-800 dark:text-slate-500 cursor-not-allowed"
+                : "bg-primary hover:bg-primary-hover dark:bg-accent dark:hover:bg-accent-hover shadow-lg"
               }`}
           >
             {isPrinting ? (
               <>
                 <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin inline-block"></span>
-                <span>প্রিন্ট প্রস্তুত হচ্ছে...</span>
+                <span>{t("examResults.common.preparingPrint")}</span>
               </>
             ) : (
-              <>🖨️ সিলেক্টেড এডমিট কার্ড প্রিন্ট করুন ({selectedIds.length})</>
+              <>
+                🖨️ {t("examResults.admitCard.printSelected")} ({ld(selectedIds.length)})
+              </>
             )}
           </button>
         </div>
 
         {/* ----------------- স্টুডেন্ট লিস্ট টেবিল ----------------- */}
-        <div className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-white dark:bg-surface-dark-elevated">
+        <div className="border border-slate-200 dark:border-border-soft rounded-lg overflow-hidden bg-white dark:bg-surface-card">
           <div className="overflow-x-auto max-h-72">
-            <table className="w-full text-left text-sm text-gray-600 dark:text-gray-300">
-              <thead className="bg-gray-100 dark:bg-slate-900 sticky top-0 border-b border-gray-200 dark:border-slate-850">
+            <table className="w-full text-start text-sm text-slate-600 dark:text-text-body">
+              <thead className="bg-slate-100 dark:bg-surface-subtle sticky top-0 border-b border-slate-200 dark:border-border-soft">
                 <tr>
                   <th className="p-3">
                     <input
@@ -380,20 +395,20 @@ export default function AdmitCardGenerator() {
                       }
                     />
                   </th>
-                  <th className="p-3 text-slate-700 dark:text-slate-200">
-                    ছবি
+                  <th className="p-3 text-slate-700 dark:text-text-body">
+                    {t("examResults.common.photo")}
                   </th>
-                  <th className="p-3 text-slate-700 dark:text-slate-200">
-                    আইডি / রোল
+                  <th className="p-3 text-slate-700 dark:text-text-body">
+                    {t("examResults.common.id")} / {t("examResults.common.roll")}
                   </th>
-                  <th className="p-3 text-slate-700 dark:text-slate-200">
-                    নাম
+                  <th className="p-3 text-slate-700 dark:text-text-body">
+                    {t("examResults.common.studentName")}
                   </th>
-                  <th className="p-3 text-slate-700 dark:text-slate-200">
-                    বিভাগ ও শ্রেণি
+                  <th className="p-3 text-slate-700 dark:text-text-body">
+                    {t("examResults.common.divisionAndClass")}
                   </th>
-                  <th className="p-3 text-slate-700 dark:text-slate-200">
-                    মোবাইল
+                  <th className="p-3 text-slate-700 dark:text-text-body">
+                    {t("examResults.common.mobile")}
                   </th>
                 </tr>
               </thead>
@@ -402,18 +417,18 @@ export default function AdmitCardGenerator() {
                   <tr>
                     <td
                       colSpan="6"
-                      className="text-center p-4 text-slate-500 dark:text-slate-400"
+                      className="text-center p-4 text-slate-500 dark:text-text-muted"
                     >
-                      ডাটা লোড হচ্ছে...
+                      {t("examResults.common.loadingData")}
                     </td>
                   </tr>
                 ) : filteredStudents.length === 0 ? (
                   <tr>
                     <td
                       colSpan="6"
-                      className="text-center p-4 text-slate-500 dark:text-slate-400"
+                      className="text-center p-4 text-slate-500 dark:text-text-muted"
                     >
-                      কোনো শিক্ষার্থী পাওয়া যায়নি!
+                      {t("examResults.admitCard.noStudentsFound")}
                     </td>
                   </tr>
                 ) : (
@@ -422,7 +437,7 @@ export default function AdmitCardGenerator() {
                     return (
                       <tr
                         key={student._id}
-                        className="border-b border-gray-200 dark:border-slate-800 hover:bg-gray-50 dark:hover:bg-slate-900/60"
+                        className="border-b border-slate-200 dark:border-border-soft/60 hover:bg-slate-50 dark:hover:bg-surface-subtle"
                       >
                         <td className="p-3">
                           <input
@@ -435,7 +450,7 @@ export default function AdmitCardGenerator() {
                           {student?.studentImage &&
                             typeof student.studentImage === "string" &&
                             student.studentImage.trim() !== "" ? (
-                            <div className="w-8 h-8 rounded-full overflow-hidden relative border dark:border-slate-700">
+                            <div className="w-8 h-8 rounded-full overflow-hidden relative border dark:border-border-soft">
                               <Image
                                 src={student.studentImage}
                                 alt={student.studentNameEnglish || "Student"}
@@ -445,7 +460,7 @@ export default function AdmitCardGenerator() {
                               />
                             </div>
                           ) : (
-                            <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-bold text-slate-500">
+                            <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-surface-subtle border border-slate-200 dark:border-border-soft flex items-center justify-center text-xs font-bold text-slate-500 dark:text-text-muted">
                               {(
                                 student?.studentNameBangla ||
                                 student?.studentNameEnglish ||
@@ -456,20 +471,23 @@ export default function AdmitCardGenerator() {
                             </div>
                           )}
                         </td>
-                        <td className="p-3 font-medium text-gray-700 dark:text-gray-300">
-                          {student.studentId || student.roll || "N/A"}
+                        <td className="p-3 font-medium text-slate-700 dark:text-text-body">
+                          {student.studentId || student.roll
+                            ? ld(student.studentId || student.roll)
+                            : t("examResults.common.na")}
                         </td>
-                        <td className="p-3 font-medium text-gray-800 dark:text-gray-200">
+                        <td className="p-3 font-medium text-slate-800 dark:text-text-body">
                           {student.studentNameBangla ||
                             student.studentNameEnglish}
                         </td>
                         <td className="p-3">
-                          {details.divisionName} - {details.className}
+                          {localizeDeptName(details.divisionName, language)} -{" "}
+                          {localizeClassName(details.className, language)}
                         </td>
                         <td className="p-3">
-                          {student.fatherMobile ||
-                            student.guardianMobile ||
-                            "N/A"}
+                          {student.fatherMobile || student.guardianMobile
+                            ? ld(student.fatherMobile || student.guardianMobile)
+                            : t("examResults.common.na")}
                         </td>
                       </tr>
                     );
@@ -487,35 +505,34 @@ export default function AdmitCardGenerator() {
           totalPages={totalPages}
           totalItems={totalStudents}
           onPageChange={setCurrentPage}
-          nextButtonClassName="px-4 py-2 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          nextButtonClassName="px-4 py-2 text-xs font-bold text-white bg-primary hover:bg-primary-hover dark:bg-accent dark:hover:bg-accent-hover rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         />
       </div>
 
       {/* ----------------- ২. এডমিট কার্ড ভিউ (প্রিন্টের সময় শো করবে) ----------------- */}
       {selectedIds.length === 0 ? (
-        <div className="print:hidden text-center py-8 sm:py-12 bg-white dark:bg-surface-dark-elevated rounded-lg border-2 border-dashed border-gray-300 dark:border-slate-800 p-4 max-w-7xl mx-auto">
-          <p className="text-sm sm:text-base text-gray-500 dark:text-gray-450 font-medium">
-            প্রিন্ট প্রিভিউ দেখতে টেবিল থেকে শিক্ষার্থী নির্বাচন (Checkbox
-            Select) করুন।
+        <div className="print:hidden exam-result-card text-center py-8 sm:py-12 bg-white dark:bg-surface-card rounded-lg border-2 border-dashed border-slate-300 dark:border-border-soft p-4 max-w-7xl mx-auto">
+          <p className="text-sm sm:text-base text-slate-500 dark:text-text-muted font-medium">
+            {t("examResults.admitCard.selectHint")}
           </p>
         </div>
       ) : loadingAdmitCards ? (
-        <div className="print:hidden text-center py-8 sm:py-12 bg-white dark:bg-surface-dark-elevated rounded-lg border dark:border-slate-800 p-4 max-w-7xl mx-auto flex flex-col items-center justify-center gap-3">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-teal-600"></div>
-          <p className="text-sm sm:text-base text-gray-500 dark:text-gray-400 font-medium">
-            এডমিট কার্ডের তথ্য লোড করা হচ্ছে...
+        <div className="print:hidden exam-result-card text-center py-8 sm:py-12 bg-white dark:bg-surface-card rounded-lg border border-slate-200 dark:border-border-soft p-4 max-w-7xl mx-auto flex flex-col items-center justify-center gap-3">
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary dark:border-accent"></div>
+          <p className="text-sm sm:text-base text-slate-500 dark:text-text-muted font-medium">
+            {t("examResults.admitCard.loadingCards")}
           </p>
         </div>
       ) : admitCardsError ? (
-        <div className="print:hidden text-center py-8 sm:py-12 bg-red-50 dark:bg-red-950/20 text-red-650 dark:text-red-400 border border-red-200 dark:border-red-900 rounded-lg p-4 max-w-7xl mx-auto">
+        <div className="print:hidden text-center py-8 sm:py-12 bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900 rounded-lg p-4 max-w-7xl mx-auto">
           <p className="text-sm sm:text-base font-semibold">
-            ত্রুটি: {admitCardsError}
+            {t("examResults.common.errorOccurred")} {admitCardsError}
           </p>
         </div>
       ) : admitCards.length === 0 ? (
-        <div className="print:hidden text-center py-8 sm:py-12 bg-white dark:bg-surface-dark-elevated rounded-lg border-2 border-dashed border-gray-300 dark:border-slate-800 p-4 max-w-7xl mx-auto">
-          <p className="text-sm sm:text-base text-gray-500 dark:text-gray-400 font-medium">
-            কোনো এডমিট কার্ডের তথ্য পাওয়া যায়নি।
+        <div className="print:hidden exam-result-card text-center py-8 sm:py-12 bg-white dark:bg-surface-card rounded-lg border-2 border-dashed border-slate-300 dark:border-border-soft p-4 max-w-7xl mx-auto">
+          <p className="text-sm sm:text-base text-slate-500 dark:text-text-muted font-medium">
+            {t("examResults.admitCard.noCardData")}
           </p>
         </div>
       ) : (
@@ -535,7 +552,8 @@ export default function AdmitCardGenerator() {
             return (
               <div
                 key={card._id || card.studentId}
-                className="page-break relative bg-white box-border flex flex-col justify-between"
+                dir={dir}
+                className="page-break print-paper-sheet relative bg-white box-border flex flex-col justify-between text-slate-900"
               >
                 <div className="w-full h-full border-[4px] border-double border-gold-accent p-3 flex flex-col justify-between box-border">
                   {/* ওয়াটারমার্ক (Watermark) */}
@@ -566,20 +584,28 @@ export default function AdmitCardGenerator() {
 
                       {/* ২. মাঝখানে টাইটেল ও তথ্য */}
                       <div className="text-center my-0.5 flex-1 px-2">
-                        <div className="inline-block bg-emerald-800 text-white px-4 py-0.5 rounded-full border-2 border-emerald-600 shadow-sm mb-1">
+                        <div className="inline-block bg-primary-dark text-white px-4 py-0.5 rounded-full border-2 border-gold-accent shadow-sm mb-1">
                           <h2 className="text-xs font-bold tracking-wider leading-tight uppercase">
-                            এডমিট কার্ড
+                            {t("examResults.admitCard.cardTitle")}
                           </h2>
                         </div>
                         <p className="text-[11px] font-semibold text-gray-700 leading-tight">
-                          {card.examName || "পরীক্ষা"} -{" "}
-                          {(card.sessionYear || "২০২৬")
-                            .split(/[-–/]/)[0]
-                            .trim()}{" "}
-                          শিক্ষাবর্ষ
+                          {card.examName
+                            ? localizeExamName(card.examName, language)
+                            : t("examResults.common.exam")}{" "}
+                          -{" "}
+                          {ld(
+                            (card.sessionYear || "২০২৬")
+                              .split(/[-–/]/)[0]
+                              .trim(),
+                          )}{" "}
+                          {t("examResults.common.sessionYear")}
                         </p>
                         <p className="text-[11px] font-bold text-gray-900 mt-0.5">
-                          শ্রেণি: {card.className || "N/A"}
+                          {t("examResults.common.class")}:{" "}
+                          {card.className
+                            ? localizeClassName(card.className, language)
+                            : t("examResults.common.na")}
                         </p>
                       </div>
 
@@ -597,7 +623,7 @@ export default function AdmitCardGenerator() {
                         ) : (
                           <div className="w-full h-full bg-gray-100 rounded flex items-center justify-center text-center p-0.5">
                             <span className="text-[9px] font-semibold text-gold-accent">
-                              N/A
+                              {t("examResults.common.na")}
                             </span>
                           </div>
                         )}
@@ -610,48 +636,48 @@ export default function AdmitCardGenerator() {
                       <div className="space-y-1">
                         <div className="flex items-center">
                           <span className="w-22 text-gray-800 flex-shrink-0">
-                            পরীক্ষার্থীর নাম:
+                            {t("examResults.common.examineeName")}:
                           </span>
                           <div className="flex-1 border-b border-dotted border-gray-400 pb-0.5 overflow-hidden">
                             <AutoScaledText
                               text={
                                 card.studentNameBangla ||
                                 card.studentNameEnglish ||
-                                "N/A"
+                                t("examResults.common.na")
                               }
-                              fill="var(--color-text-body)"
+                              fill="#1E293B"
                             />
                           </div>
                         </div>
                         <div className="flex items-center">
                           <span className="w-22 text-gray-800 flex-shrink-0">
-                            পিতার নাম:
+                            {t("examResults.common.fatherName")}:
                           </span>
                           <div className="flex-1 border-b border-dotted border-gray-400 pb-0.5 overflow-hidden">
                             <AutoScaledText
                               text={
                                 card.fatherNameBangla ||
                                 card.fatherNameEnglish ||
-                                "N/A"
+                                t("examResults.common.na")
                               }
-                              fill="var(--color-text-body)"
+                              fill="#1E293B"
                             />
                           </div>
                         </div>
                         <div className="flex items-baseline">
                           <span className="w-22 text-gray-800 flex-shrink-0">
-                            উপজেলা/থানা:
+                            {t("examResults.common.upazilaThana")}:
                           </span>
                           <span className="font-bold text-gray-900 flex-1 border-b border-dotted border-gray-400 pb-0.5 truncate">
-                            {card.upazila || "N/A"}
+                            {card.upazila || t("examResults.common.na")}
                           </span>
                         </div>
                         <div className="flex items-baseline">
                           <span className="w-22 text-gray-800 flex-shrink-0">
-                            জেলা:
+                            {t("examResults.common.district")}:
                           </span>
                           <span className="font-bold text-gray-900 flex-1 border-b border-dotted border-gray-400 pb-0.5 truncate">
-                            {card.district || "N/A"}
+                            {card.district || t("examResults.common.na")}
                           </span>
                         </div>
                       </div>
@@ -660,34 +686,34 @@ export default function AdmitCardGenerator() {
                       <div className="space-y-1">
                         <div className="flex items-baseline">
                           <span className="w-14 text-gray-800 flex-shrink-0">
-                            আইডি:
+                            {t("examResults.common.id")}:
                           </span>
                           <span className="font-bold text-gray-900 flex-1 border-b border-dotted border-gray-400 pb-0.5 truncate">
-                            {card.studentId || "N/A"}
+                            {card.studentId ? ld(card.studentId) : t("examResults.common.na")}
                           </span>
                         </div>
                         <div className="flex items-baseline">
                           <span className="w-14 text-gray-800 flex-shrink-0">
-                            রোল নং:
+                            {t("examResults.common.rollNo")}:
                           </span>
                           <span className="font-bold text-gray-900 flex-1 border-b border-dotted border-gray-400 pb-0.5 truncate">
-                            {card.roll || "N/A"}
+                            {card.roll ? ld(card.roll) : t("examResults.common.na")}
                           </span>
                         </div>
                         <div className="flex items-baseline">
                           <span className="w-14 text-gray-800 flex-shrink-0">
-                            হল নং:
+                            {t("examResults.admitCard.hallNo")}:
                           </span>
                           <span className="font-bold text-gray-900 flex-1 border-b border-dotted border-gray-400 pb-0.5 truncate">
-                            {card.hallNo || "N/A"}
+                            {card.hallNo ? ld(card.hallNo) : t("examResults.common.na")}
                           </span>
                         </div>
                         <div className="flex items-baseline">
                           <span className="w-14 text-gray-800 flex-shrink-0">
-                            সিট নং:
+                            {t("examResults.admitCard.seatNo")}:
                           </span>
                           <span className="font-bold text-gray-900 flex-1 border-b border-dotted border-gray-400 pb-0.5 truncate">
-                            {card.seatNo || "N/A"}
+                            {card.seatNo ? ld(card.seatNo) : t("examResults.common.na")}
                           </span>
                         </div>
                       </div>
@@ -696,7 +722,7 @@ export default function AdmitCardGenerator() {
                     {/* ৫. পরীক্ষার রুটিন (Dynamic 1 or 2 Columns Table) */}
                     <div className="my-1 flex-shrink-0">
                       <h3 className="text-center text-[11px] font-bold text-gray-900 mb-0.5">
-                        পরীক্ষার রুটিন
+                        {t("examResults.admitCard.examRoutine")}
                       </h3>
 
                       <div
@@ -709,14 +735,14 @@ export default function AdmitCardGenerator() {
                           >
                             <thead>
                               <tr className="bg-gold-accent/10 text-gray-900">
-                                <th className="border border-gold-accent px-1 py-0.5 text-left font-bold w-1/3">
-                                  তারিখ
+                                <th className="border border-gold-accent px-1 py-0.5 text-start font-bold w-1/3">
+                                  {t("examResults.common.date")}
                                 </th>
-                                <th className="border border-gold-accent px-1 py-0.5 text-left font-bold w-1/3">
-                                  বার
+                                <th className="border border-gold-accent px-1 py-0.5 text-start font-bold w-1/3">
+                                  {t("examResults.common.day")}
                                 </th>
-                                <th className="border border-gold-accent px-1 py-0.5 text-left font-bold w-1/3">
-                                  বিষয়
+                                <th className="border border-gold-accent px-1 py-0.5 text-start font-bold w-1/3">
+                                  {t("examResults.common.subject")}
                                 </th>
                               </tr>
                             </thead>
@@ -727,7 +753,7 @@ export default function AdmitCardGenerator() {
                                     colSpan="3"
                                     className="border border-gold-accent/75 px-1 py-0.5 text-center text-gray-500 font-medium"
                                   >
-                                    রুটিন পাওয়া যায়নি
+                                    {t("examResults.admitCard.noRoutineFound")}
                                   </td>
                                 </tr>
                               ) : (
@@ -737,13 +763,13 @@ export default function AdmitCardGenerator() {
                                     className="hover:bg-voucher-tint/50"
                                   >
                                     <td className="border border-gold-accent px-1 py-0.5 text-gray-800">
-                                      {row.date || "N/A"}
+                                      {row.date ? ld(row.date) : t("examResults.common.na")}
                                     </td>
                                     <td className="border border-gold-accent px-1 py-0.5 text-gray-800">
-                                      {row.day || "N/A"}
+                                      {row.day || t("examResults.common.na")}
                                     </td>
                                     <td className="border border-gold-accent px-1 py-0.5 text-gray-800 font-medium truncate max-w-[80px]">
-                                      {row.subject || "N/A"}
+                                      {row.subject || t("examResults.common.na")}
                                     </td>
                                   </tr>
                                 ))
@@ -754,9 +780,9 @@ export default function AdmitCardGenerator() {
                       </div>
 
                       <p className="text-center text-[10px] mt-0.5 font-medium">
-                        বি: দ্র:{" "}
+                        {t("examResults.admitCard.notePrefix")}{" "}
                         <span className="text-red-500">
-                          {card.examTime || "N/A"}
+                          {card.examTime || examTime || t("examResults.common.na")}
                         </span>
                       </p>
                     </div>
@@ -764,13 +790,13 @@ export default function AdmitCardGenerator() {
                     {/* ৬. দৃষ্টি আকর্ষণ ও বিশেষ নির্দেশাবলী */}
                     <div className="my-1 text-[9.5px] text-gray-800 space-y-0.5 flex-shrink-0">
                       <p className="font-bold text-[10.5px] text-gray-900">
-                        দৃষ্টি আকর্ষণ:
+                        {t("examResults.admitCard.attention")}
                       </p>
-                      <ul className="list-disc list-inside space-y-0.5 font-medium pl-1">
+                      <ul className="list-disc list-inside space-y-0.5 font-medium ps-1">
                         {!card.instructions ||
                           card.instructions.length === 0 ? (
                           <li className="text-gray-500">
-                            কোনো নির্দেশাবলী পাওয়া যায়নি
+                            {t("examResults.admitCard.noInstructions")}
                           </li>
                         ) : (
                           card.instructions.map((inst, index) => (
@@ -783,13 +809,16 @@ export default function AdmitCardGenerator() {
                     </div>
 
                     {/* ৪. স্বাক্ষর সেকশন */}
-                    <PrintSignatures />
+                    <PrintSignatures
+                      controllerLabel={t("examResults.common.controllerSign")}
+                      principalLabel={t("examResults.common.principalSign")}
+                    />
                   </div>
 
                   {/* ৭. ফুটারে কন্টাক্ট ইনফো ও সোর্স ক্রেডিট */}
                   <PrintSocialFooter
+                    language={language}
                     className="relative z-10 mt-auto pt-1 border-t border-gray-300 flex-shrink-0"
-                    englishDigits
                   />
                 </div>
               </div>

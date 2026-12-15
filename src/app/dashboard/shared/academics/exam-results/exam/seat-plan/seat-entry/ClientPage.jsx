@@ -4,16 +4,17 @@
 import { serverRequest } from "@/lib/serverActionClient";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { toast } from "react-toastify";
 import StudentFilterBar from "@/components/dashboard/students/StudentFilterBar";
 import {
     getStudentClassDetails,
     compareStudentsByClassAndRoll,
     SESSION_YEARS,
-    toBengaliDigits,
+    toLocalizedDigits,
 } from "@/lib/studentUtils";
 import siteConfig from "@/config/siteConfig";
+import { useLanguage } from "@/context/LanguageContext";
+import { localizeClassName, localizeExamName } from "@/lib/resultCalculations";
 
 export const FALLBACK_AVATAR_DATA_URI =
     "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%2394a3b8'><circle cx='50' cy='36' r='20'/><path d='M20 86c0-16.5 13.5-30 30-30s30 13.5 30 30z'/></svg>";
@@ -50,10 +51,10 @@ const API_BASE_URL = (
 ).replace(/\/$/, "");
 
 const STANDARD_HALLS = [
-    { id: "1", label: "হল নং ১ — নিচ তলা (নার্সারি)" },
-    { id: "2", label: "হল নং ২ — ২য় তলা (ক্লাস থ্রি)" },
-    { id: "3", label: "হল নং ৩ — ২য় তলা (ক্লাস টু)" },
-    { id: "4", label: "হল নং ৪ — ৩য় তলা (হিফজ বিভাগ)" },
+    { id: "1", key: "examResults.seatPlan.hall1Short" },
+    { id: "2", key: "examResults.seatPlan.hall2Short" },
+    { id: "3", key: "examResults.seatPlan.hall3Short" },
+    { id: "4", key: "examResults.seatPlan.hall4Short" },
 ];
 
 const HALL_CAPACITIES = {
@@ -70,6 +71,7 @@ const bnToEnDigits = (str) => {
 };
 
 export default function AllStudentsPage() {
+    const { t, language, dir } = useLanguage();
     const [students, setStudents] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -149,11 +151,15 @@ export default function AllStudentsPage() {
                 });
                 setSeatData(initialSeatMap);
             } else {
-                setError(result?.message || "শিক্ষার্থীদের তথ্য লোড করা যায়নি।");
+                setError(
+                    result?.message
+                        ? { type: "raw", value: result.message }
+                        : { type: "key", value: "examResults.results.studentsLoadError" }
+                );
             }
         } catch (err) {
             console.error("Error fetching students:", err);
-            setError("সার্ভারের সাথে সংযোগ স্থাপন করা সম্ভব হয়নি।");
+            setError({ type: "key", value: "examResults.common.serverConnectionError" });
         } finally {
             setLoading(false);
         }
@@ -241,7 +247,9 @@ export default function AllStudentsPage() {
             if (occupant) {
                 const cleanSeatDigits = bnToEnDigits(curSeat).replace(/\D/g, "");
                 const cleanHallDigits = bnToEnDigits(curHall).replace(/\D/g, "");
-                toast.error(`Seat No ${cleanSeatDigits || curSeat} in Hall ${cleanHallDigits || curHall} is already booked for ${occupant.name} (Roll: ${occupant.roll}, Class: ${occupant.className}).`);
+                toast.error(
+                    `⚠️ ${t("examResults.seatPlan.seat")} ${toLocalizedDigits(cleanSeatDigits || curSeat, language)} (${t("examResults.seatPlan.hall")} ${toLocalizedDigits(cleanHallDigits || curHall, language)}) — ${t("examResults.seatPlan.booked")}: ${occupant.name} (${t("examResults.common.roll")}: ${toLocalizedDigits(occupant.roll, language)}, ${t("examResults.common.class")}: ${localizeClassName(occupant.className, language)})`
+                );
                 return;
             }
 
@@ -269,7 +277,7 @@ export default function AllStudentsPage() {
                     success = true;
                     resultMessage = resJson.message;
                 } else {
-                    resultMessage = resJson.message || "সিট প্ল্যান সেভ করতে সমস্যা হয়েছে।";
+                    resultMessage = resJson.message || t("examResults.seatPlan.saveSeatError");
                     // সার্ভার থেকে 409 কনফ্লিক্ট বা ভ্যালিডেশন এরর আসলে ফর্ম ক্লিয়ার না করে নোটিফাই করা
                     if (response.status === 409 || response.status === 400) {
                         toast.error(resultMessage);
@@ -305,7 +313,7 @@ export default function AllStudentsPage() {
             }
 
             if (success) {
-                toast.success("সিট প্ল্যান সফলভাবে আপডেট করা হয়েছে!");
+                toast.success(t("examResults.seatPlan.saveSeatSuccess"));
                 // লোকাল স্টুডেন্ট স্টেট সিঙ্ক
                 setStudents((prev) =>
                     prev.map((s) => {
@@ -330,11 +338,11 @@ export default function AllStudentsPage() {
                     })
                 );
             } else {
-                toast.error(resultMessage || "সিট প্ল্যান সেভ করতে সমস্যা হয়েছে।");
+                toast.error(resultMessage || t("examResults.seatPlan.saveSeatError"));
             }
         } catch (err) {
             console.error("Error saving seat plan:", err);
-            toast.error("সার্ভার এরর! সিট প্ল্যান সেভ করা যায়নি।");
+            toast.error(t("examResults.seatPlan.saveSeatServerError"));
         } finally {
             setSavingId(null);
         }
@@ -388,7 +396,9 @@ export default function AllStudentsPage() {
                     if (occ) {
                         const cleanS = bnToEnDigits(String(current.seatNo || "")).replace(/\D/g, "");
                         const cleanH = bnToEnDigits(String(current.hallNo || "")).replace(/\D/g, "");
-                        toast.error(`Seat No ${cleanS || current.seatNo} in Hall ${cleanH || current.hallNo} is already booked for ${occ.name} (Roll: ${occ.roll}, Class: ${occ.className}).`);
+                        toast.error(
+                            `⚠️ ${t("examResults.seatPlan.seat")} ${toLocalizedDigits(cleanS || current.seatNo, language)} (${t("examResults.seatPlan.hall")} ${toLocalizedDigits(cleanH || current.hallNo, language)}) — ${t("examResults.seatPlan.booked")}: ${occ.name} (${t("examResults.common.roll")}: ${toLocalizedDigits(occ.roll, language)}, ${t("examResults.common.class")}: ${localizeClassName(occ.className, language)})`
+                        );
                         setIsSavingAll(false);
                         return;
                     }
@@ -404,7 +414,7 @@ export default function AllStudentsPage() {
             }
 
             if (updates.length === 0) {
-                toast.info("কোনো নতুন সিট প্ল্যান তথ্য পাওয়া যায়নি।");
+                toast.info(t("examResults.seatPlan.noNewSeatData"));
                 setIsSavingAll(false);
                 return;
             }
@@ -424,7 +434,7 @@ export default function AllStudentsPage() {
                     success = true;
                     resultMessage = j.message;
                 } else {
-                    resultMessage = j.message || "বাল্ক সেভ করতে সমস্যা হয়েছে।";
+                    resultMessage = j.message || t("examResults.seatPlan.bulkSaveError");
                     if (extBulk.status === 409 || extBulk.status === 400) {
                         toast.error(resultMessage);
                         setIsSavingAll(false);
@@ -461,20 +471,29 @@ export default function AllStudentsPage() {
             }
 
             if (success) {
-                toast.success(`${toBengaliDigits(updates.length)} জন শিক্ষার্থীর সিট প্ল্যান সফলভাবে সেভ করা হয়েছে!`);
+                toast.success(
+                    t("examResults.seatPlan.bulkSaveSuccess", {
+                        count: toLocalizedDigits(updates.length, language),
+                    })
+                );
                 fetchStudents();
             } else {
-                toast.error(resultMessage || "সিট প্ল্যান সেভ করতে সমস্যা হয়েছে।");
+                toast.error(resultMessage || t("examResults.seatPlan.saveSeatError"));
             }
         } catch (err) {
             console.error("Bulk save error:", err);
-            toast.error("বাল্ক সেভ করতে সমস্যা হয়েছে।");
+            toast.error(t("examResults.seatPlan.bulkSaveError"));
         } finally {
             setIsSavingAll(false);
         }
     };
 
     const sessionYears = SESSION_YEARS;
+    const resolvedError = error
+        ? error.type === "key"
+            ? t(error.value)
+            : error.value
+        : null;
 
     // প্রিন্ট ফাংশন
     const handlePrint = () => {
@@ -482,33 +501,42 @@ export default function AllStudentsPage() {
     };
 
     return (
-        <div className="p-3 sm:p-5 lg:p-8 bg-slate-50 min-h-screen space-y-5">
+        <div
+            dir={dir}
+            className="p-3 sm:p-5 lg:p-8 bg-slate-50 exam-result-page dark:bg-surface-dark min-h-screen space-y-5 text-slate-800 dark:text-text-body"
+        >
 
             {/* ১. পেজ হেডার এবং ভিউ টগল (সিট প্ল্যান / সিট প্ল্যান প্রিভিউ) */}
-            <div className="bg-white p-3.5 sm:p-5 lg:p-6 rounded-2xl border border-emerald-900/10 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4 print:hidden">
+            <div className="bg-white exam-result-card dark:bg-surface-card p-3.5 sm:p-5 lg:p-6 rounded-2xl border border-emerald-900/10 dark:border-border-soft shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4 print:hidden">
                 <div className="min-w-0">
-                    <h1 className="text-lg sm:text-2xl lg:text-3xl font-black text-primary-dark tracking-tight leading-snug">
-                        {viewMode === "seatPlanPreview" ? "পরীক্ষা/হল সিট প্ল্যান প্রিভিউ" : "পরীক্ষা/হল সিট প্ল্যান ম্যানেজমেন্ট"}
-                    </h1>
-                    <p className="text-xs sm:text-sm text-emerald-700/80 mt-0.5 font-medium">
+                    <h1 className="text-lg sm:text-2xl lg:text-3xl font-black text-primary-dark dark:text-accent-soft tracking-tight leading-snug">
                         {viewMode === "seatPlanPreview"
-                            ? "প্রিন্ট এবং চূড়ান্ত পরীক্ষার সিট প্ল্যান প্রিভিউ"
-                            : "শিক্ষার্থীদের রোল নম্বর অনুযায়ী হল, বেঞ্চ এবং সিট বরাদ্দকরণ"}
+                            ? t("examResults.seatPlan.entryPreviewTitle")
+                            : t("examResults.seatPlan.entryManageTitle")}
+                    </h1>
+                    <p className="text-xs sm:text-sm text-emerald-700/80 dark:text-text-muted mt-0.5 font-medium">
+                        {viewMode === "seatPlanPreview"
+                            ? t("examResults.seatPlan.entryPreviewSub")
+                            : t("examResults.seatPlan.entryManageSub")}
                     </p>
                 </div>
 
                 {/* মোড সুইচিং এবং প্রিন্ট বাটন */}
                 <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center xl:justify-end gap-2 w-full xl:w-auto min-w-0">
                     {/* পরীক্ষা নির্বাচন ড্রপডাউন */}
-                    <div className="col-span-2 sm:w-auto flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 min-w-0">
-                        <span className="text-xs font-bold text-slate-600 shrink-0">পরীক্ষা:</span>
+                    <div className="col-span-2 sm:w-auto flex items-center gap-2 bg-slate-100 exam-result-panel dark:bg-surface-subtle px-3 py-1.5 rounded-xl border border-slate-200 dark:border-border-soft min-w-0">
+                        <span className="text-xs font-bold text-slate-600 dark:text-text-muted shrink-0">
+                            {t("examResults.common.exam")}:
+                        </span>
                         <select
                             value={examName}
                             onChange={(e) => setExamName(e.target.value)}
-                            className="flex-1 sm:flex-initial min-w-0 text-xs font-bold bg-white border border-slate-300 rounded-lg px-2 py-1 text-slate-800 focus:outline-emerald-600 cursor-pointer"
+                            className="flex-1 sm:flex-initial min-w-0 text-xs font-bold bg-white exam-result-input border border-slate-300 dark:border-border-soft rounded-lg px-2 py-1 text-slate-800 dark:text-text-body focus:outline-emerald-600 cursor-pointer"
                         >
                             {examList.map((exam) => (
-                                <option key={exam} value={exam}>{exam}</option>
+                                <option key={exam} value={exam}>
+                                    {localizeExamName(exam, language)}
+                                </option>
                             ))}
                         </select>
                     </div>
@@ -521,47 +549,51 @@ export default function AllStudentsPage() {
                         className="col-span-2 sm:col-span-1 sm:w-auto px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50"
                     >
                         <span>💾</span>
-                        <span>{isSavingAll ? "সংরক্ষণ হচ্ছে..." : "সব সিট একসাথে সেভ"}</span>
+                        <span>
+                            {isSavingAll
+                                ? t("examResults.results.savingMarks")
+                                : t("examResults.seatPlan.saveAllSeats")}
+                        </span>
                     </button>
 
                     <Link
                         href="/dashboard/shared/academics/exam-results/exam/seat-plan/hall-map"
-                        className="px-3 sm:px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs sm:text-sm font-bold rounded-xl shadow-2xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                        className="px-3 sm:px-3.5 py-2 bg-emerald-50 dark:bg-surface-tint hover:bg-emerald-100 dark:hover:bg-primary/30 text-emerald-900 dark:text-accent-soft border border-emerald-300 dark:border-border-soft text-xs sm:text-sm font-bold rounded-xl shadow-2xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
                     >
                         <span>🗺️</span>
-                        <span>হল ম্যাপ</span>
+                        <span>{t("examResults.seatPlan.navHallMap")}</span>
                     </Link>
 
                     <Link
                         href="/dashboard/shared/academics/exam-results/exam/seat-plan/seat-stickers"
-                        className="px-3 sm:px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-bold rounded-xl shadow-2xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                        className="px-3 sm:px-3.5 py-2 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60 text-xs sm:text-sm font-bold rounded-xl shadow-2xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
                     >
                         <span>🏷️</span>
-                        <span>আসন স্টিকার</span>
+                        <span>{t("examResults.seatPlan.navStickers")}</span>
                     </Link>
 
-                    <div className="col-span-2 sm:w-auto grid grid-cols-2 sm:inline-flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <div className="col-span-2 sm:w-auto grid grid-cols-2 sm:inline-flex items-center gap-1.5 bg-slate-100 exam-result-panel dark:bg-surface-subtle p-1 rounded-xl border border-slate-200 dark:border-border-soft">
                         <button
                             type="button"
                             onClick={() => setViewMode("seatPlan")}
                             className={`px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${viewMode === "seatPlan"
                                 ? "bg-primary-dark text-white shadow-sm"
-                                : "text-slate-600 hover:text-slate-900"
+                                : "text-slate-600 dark:text-text-muted hover:text-slate-900 dark:hover:text-white"
                                 }`}
                         >
                             <span>🪑</span>
-                            <span>সিট প্ল্যান</span>
+                            <span>{t("examResults.seatPlan.seatPlanPrefix")}</span>
                         </button>
                         <button
                             type="button"
                             onClick={() => setViewMode("seatPlanPreview")}
                             className={`px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${viewMode === "seatPlanPreview"
                                 ? "bg-primary-dark text-white shadow-sm"
-                                : "text-slate-600 hover:text-slate-900"
+                                : "text-slate-600 dark:text-text-muted hover:text-slate-900 dark:hover:text-white"
                                 }`}
                         >
                             <span>👁️</span>
-                            <span>সিট প্ল্যান প্রিভিউ</span>
+                            <span>{t("examResults.seatPlan.seatPlanPreviewBtn")}</span>
                         </button>
                     </div>
 
@@ -573,7 +605,7 @@ export default function AllStudentsPage() {
                             className="col-span-2 sm:w-auto px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
                         >
                             <span>🖨️</span>
-                            <span>প্রিন্ট করুন</span>
+                            <span>{t("examResults.common.print")}</span>
                         </button>
                     )}
                 </div>
@@ -599,27 +631,33 @@ export default function AllStudentsPage() {
             />
 
             {/* ৪. মেইন ডাটা টেবিল (সিট প্ল্যান / সিট প্ল্যান প্রিভিউ) */}
-            <div className="bg-white rounded-2xl border border-emerald-900/10 shadow-xs overflow-hidden print:border-none print:shadow-none">
+            <div className="bg-white exam-result-card dark:bg-surface-card rounded-2xl border border-emerald-900/10 dark:border-border-soft shadow-xs overflow-hidden print:border-none print:shadow-none">
                 {loading ? (
                     <div className="p-10 text-center space-y-3">
-                        <div className="w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-                        <p className="text-xs sm:text-sm font-semibold text-slate-600">শিক্ষার্থীদের তথ্য লোড হচ্ছে...</p>
+                        <div className="w-8 h-8 border-4 border-emerald-600 dark:border-accent-soft border-t-transparent rounded-full animate-spin mx-auto"></div>
+                        <p className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-text-muted">
+                            {t("examResults.results.loadingStudents")}
+                        </p>
                     </div>
-                ) : error ? (
-                    <div className="p-8 text-center text-red-500 font-medium space-y-3">
-                        <p className="text-sm">⚠️ {error}</p>
+                ) : resolvedError ? (
+                    <div className="p-8 text-center text-red-500 dark:text-rose-300 font-medium space-y-3">
+                        <p className="text-sm">⚠️ {resolvedError}</p>
                         <button
                             onClick={fetchStudents}
-                            className="px-4 py-1.5 bg-red-100 text-red-700 text-xs font-bold rounded-lg hover:bg-red-200 transition-all"
+                            className="px-4 py-1.5 bg-red-100 dark:bg-rose-950/60 text-red-700 dark:text-rose-300 text-xs font-bold rounded-lg hover:bg-red-200 dark:hover:bg-rose-900/60 transition-all cursor-pointer"
                         >
-                            পুনরায় চেষ্টা করুন
+                            {t("examResults.common.retry")}
                         </button>
                     </div>
                 ) : filteredStudents.length === 0 ? (
-                    <div className="p-10 text-center text-slate-500 space-y-2">
+                    <div className="p-10 text-center text-slate-500 dark:text-text-muted space-y-2">
                         <p className="text-3xl">📂</p>
-                        <p className="text-sm sm:text-base font-semibold">কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি!</p>
-                        <p className="text-xs text-slate-400">আপনার নির্বাচন করা ফিল্টার পরিবর্তন করে দেখতে পারেন।</p>
+                        <p className="text-sm sm:text-base font-semibold text-slate-700 dark:text-text-body">
+                            {t("examResults.admitCard.noStudentsFound")}
+                        </p>
+                        <p className="text-xs text-slate-400 dark:text-text-muted">
+                            {t("examResults.seatPlan.filterHint")}
+                        </p>
                     </div>
                 ) : viewMode === "seatPlan" ? (
 
@@ -637,16 +675,24 @@ export default function AllStudentsPage() {
                                 const currentSeat = String(seatData[id]?.seatNo || "");
                                 const occupant = getSeatOccupant(id, currentHall, currentSeat);
                                 const hallCapacity = HALL_CAPACITIES[currentHall] || 16;
+                                const studentDisplayName =
+                                    language === "en"
+                                        ? student.studentNameEnglish ||
+                                          student.studentNameBangla ||
+                                          t("examResults.common.unnamed")
+                                        : student.studentNameBangla ||
+                                          student.studentNameEnglish ||
+                                          t("examResults.common.unnamed");
 
                                 return (
-                                    <div key={id} className="bg-white border border-slate-200 p-4 rounded-xl shadow-xs space-y-3">
-                                        <div className="flex justify-between items-center gap-2 border-b border-slate-100 pb-2">
+                                    <div key={id} className="bg-white dark:bg-surface-subtle border border-slate-200 dark:border-border-soft p-4 rounded-xl shadow-xs space-y-3">
+                                        <div className="flex justify-between items-center gap-2 border-b border-slate-100 dark:border-border-soft pb-2">
                                             <div className="flex items-center gap-2.5 min-w-0">
-                                                <div className="w-9 h-9 rounded-full overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center shrink-0">
+                                                <div className="w-9 h-9 rounded-full overflow-hidden border border-slate-200 dark:border-border-soft bg-slate-100 dark:bg-surface-card flex items-center justify-center shrink-0">
                                                     {isValidImageUrl(photo) ? (
                                                         <img
                                                             src={photo}
-                                                            alt={student.studentNameBangla || "Student"}
+                                                            alt={studentDisplayName}
                                                             className="w-full h-full object-cover"
                                                             onError={(e) => {
                                                                 e.currentTarget.onerror = null;
@@ -658,82 +704,100 @@ export default function AllStudentsPage() {
                                                     )}
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <div className="font-bold text-slate-900 text-sm truncate">{student.studentNameBangla || "নাম বিহীন"}</div>
-                                                    <div className="text-[11px] text-slate-500 truncate">
-                                                        {getStudentClassDetails(student).className}
-                                                        {student.studentId && <span className="ml-1 text-slate-400 font-mono">({toBengaliDigits(student.studentId)})</span>}
+                                                    <div className="font-bold text-slate-900 dark:text-text-body text-sm truncate">
+                                                        {studentDisplayName}
+                                                    </div>
+                                                    <div className="text-[11px] text-slate-500 dark:text-text-muted truncate">
+                                                        {localizeClassName(getStudentClassDetails(student).className, language)}
+                                                        {student.studentId && (
+                                                            <span className="ms-1 text-slate-400 dark:text-text-muted font-mono">
+                                                                ({toLocalizedDigits(student.studentId, language)})
+                                                            </span>
+                                                        )}
                                                     </div>
                                                 </div>
                                             </div>
-                                            <span className="bg-slate-100 text-slate-800 px-2 py-1 rounded-md border border-slate-200 text-xs font-mono font-bold shrink-0">
-                                                রোল: {toBengaliDigits(rollNo)}
+                                            <span className="bg-slate-100 dark:bg-surface-card text-slate-800 dark:text-text-body px-2 py-1 rounded-md border border-slate-200 dark:border-border-soft text-xs font-mono font-bold shrink-0">
+                                                {t("examResults.common.roll")}: {toLocalizedDigits(rollNo, language)}
                                             </span>
                                         </div>
 
                                         <div className="grid grid-cols-3 gap-2 text-xs">
                                             <div>
-                                                <label className="block text-slate-500 mb-1 font-semibold">Hall (হল)</label>
+                                                <label className="block text-slate-500 dark:text-text-muted mb-1 font-semibold">
+                                                    {t("examResults.seatPlan.hall")}
+                                                </label>
                                                 <select
                                                     value={currentHall}
                                                     onChange={(e) => handleSeatInputChange(id, "hallNo", e.target.value)}
-                                                    className="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600 bg-white font-medium cursor-pointer"
+                                                    className="w-full px-2 py-1.5 text-xs border border-slate-300 dark:border-border-soft rounded-lg focus:outline-none focus:border-emerald-600 bg-white exam-result-input font-medium cursor-pointer"
                                                 >
-                                                    <option value="">নির্বাচন...</option>
+                                                    <option value="">{t("examResults.common.selectPlaceholder")}</option>
                                                     {STANDARD_HALLS.map((h) => (
                                                         <option key={h.id} value={h.id}>
-                                                            {h.label}
+                                                            {t(h.key)}
                                                         </option>
                                                     ))}
                                                     {currentHall && !["", "1", "2", "3", "4"].includes(currentHall) && (
-                                                        <option value={currentHall}>হল {toBengaliDigits(currentHall)}</option>
+                                                        <option value={currentHall}>
+                                                            {t("examResults.seatPlan.hall")} {toLocalizedDigits(currentHall, language)}
+                                                        </option>
                                                     )}
                                                 </select>
                                             </div>
 
                                             <div>
-                                                <label className="block text-slate-500 mb-1 font-semibold">Bench (বেঞ্চ)</label>
+                                                <label className="block text-slate-500 dark:text-text-muted mb-1 font-semibold">
+                                                    {t("examResults.seatPlan.bench")}
+                                                </label>
                                                 <input
                                                     type="text"
-                                                    placeholder="যেমন: ১"
+                                                    placeholder={t("examResults.seatPlan.benchPlaceholder")}
                                                     value={seatData[id]?.benchNo || ""}
                                                     onChange={(e) => handleSeatInputChange(id, "benchNo", e.target.value)}
-                                                    className="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600 bg-white font-medium"
+                                                    className="w-full px-2 py-1.5 text-xs border border-slate-300 dark:border-border-soft rounded-lg focus:outline-none focus:border-emerald-600 bg-white exam-result-input font-medium"
                                                 />
                                             </div>
 
                                             <div>
-                                                <label className="block text-slate-500 mb-1 font-semibold">Seat (সিট)</label>
+                                                <label className="block text-slate-500 dark:text-text-muted mb-1 font-semibold">
+                                                    {t("examResults.seatPlan.seat")}
+                                                </label>
                                                 <input
                                                     type="text"
                                                     list={`seat-options-m-${id}`}
-                                                    placeholder="যেমন: ১"
+                                                    placeholder={t("examResults.seatPlan.benchPlaceholder")}
                                                     value={currentSeat}
                                                     onChange={(e) => handleSeatInputChange(id, "seatNo", e.target.value)}
-                                                    className={`w-full px-2 py-1.5 text-xs border rounded-lg focus:outline-none bg-white font-medium transition-colors ${occupant
-                                                            ? "border-rose-500 bg-rose-50 text-rose-900 ring-2 ring-rose-200 font-bold"
-                                                            : "border-slate-300 focus:border-emerald-600"
+                                                    className={`w-full px-2 py-1.5 text-xs border rounded-lg focus:outline-none font-medium transition-colors ${occupant
+                                                            ? "border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-900 dark:text-rose-200 ring-2 ring-rose-200 dark:ring-rose-500/30 font-bold"
+                                                            : "border-slate-300 dark:border-border-soft bg-white exam-result-input focus:border-emerald-600"
                                                         }`}
                                                 />
                                                 <datalist id={`seat-options-m-${id}`}>
                                                     {currentHall && Array.from({ length: hallCapacity }, (_, idx) => idx + 1).map((num) => {
                                                         const sStr = String(num);
-                                                        const sBn = toBengaliDigits(sStr);
+                                                        const sLoc = toLocalizedDigits(sStr, language);
                                                         const occ = getSeatOccupant(id, currentHall, sStr);
                                                         return (
                                                             <option
                                                                 key={sStr}
                                                                 value={sStr}
                                                                 disabled={Boolean(occ)}
-                                                                label={occ ? `সিট ${sBn} (বুকড - ${occ.name})` : `সিট ${sBn} (ফাঁকা)`}
+                                                                label={occ
+                                                                    ? `${t("examResults.seatPlan.seat")} ${sLoc} (${t("examResults.seatPlan.booked")} - ${occ.name})`
+                                                                    : `${t("examResults.seatPlan.seat")} ${sLoc} (${t("examResults.seatPlan.vacant")})`}
                                                             >
-                                                                {occ ? `সিট ${sBn} — ⚠️ বুকড (${occ.name})` : `সিট ${sBn} — ফাঁকা`}
+                                                                {occ
+                                                                    ? `${t("examResults.seatPlan.seat")} ${sLoc} — ⚠️ ${t("examResults.seatPlan.booked")} (${occ.name})`
+                                                                    : `${t("examResults.seatPlan.seat")} ${sLoc} — ${t("examResults.seatPlan.vacant")}`}
                                                             </option>
                                                         );
                                                     })}
                                                 </datalist>
                                                 {occupant && (
-                                                    <span className="text-[10px] text-rose-600 font-bold block mt-1 leading-tight">
-                                                        ⚠️ আসন {toBengaliDigits(currentSeat)} বুকড: {occupant.name} (রোল: {toBengaliDigits(occupant.roll)})
+                                                    <span className="text-[10px] text-rose-600 dark:text-rose-400 font-bold block mt-1 leading-tight">
+                                                        ⚠️ {t("examResults.seatPlan.seat")} {toLocalizedDigits(currentSeat, language)} {t("examResults.seatPlan.booked")}: {occupant.name} ({t("examResults.common.roll")}: {toLocalizedDigits(occupant.roll, language)})
                                                     </span>
                                                 )}
                                             </div>
@@ -745,7 +809,9 @@ export default function AllStudentsPage() {
                                                 disabled={savingId === id}
                                                 className="w-full py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow-xs transition-all disabled:opacity-50 cursor-pointer text-center"
                                             >
-                                                {savingId === id ? "সেভ হচ্ছে..." : "সেভ করুন"}
+                                                {savingId === id
+                                                    ? t("examResults.common.saving")
+                                                    : t("examResults.common.save")}
                                             </button>
                                         </div>
                                     </div>
@@ -754,19 +820,19 @@ export default function AllStudentsPage() {
                         </div>
 
                         {/* ২. বড় স্ক্রিনের জন্য প্রথাগত টেবিল ভিউ (ট্যাবলেট ও ডেস্কটপ) */}
-                        <div className="hidden sm:block w-full overflow-x-auto rounded-xl border border-slate-200 shadow-xs">
-                            <table className="w-full text-left border-collapse min-w-[750px]">
+                        <div className="hidden sm:block w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-border-soft shadow-xs">
+                            <table className="w-full text-start border-collapse min-w-[750px]">
                                 <thead>
                                     <tr className="bg-primary-dark text-emerald-100 text-xs uppercase tracking-wider font-bold">
-                                        <th className="py-3.5 px-4 w-2/12">রোল নম্বর</th>
-                                        <th className="py-3.5 px-4 w-4/12">শিক্ষার্থীর বিবরণ</th>
-                                        <th className="py-3.5 px-4 w-2/12">হল নম্বর</th>
-                                        <th className="py-3.5 px-4 w-1/12">বেঞ্চ</th>
-                                        <th className="py-3.5 px-4 w-2/12">সিট নম্বর</th>
-                                        <th className="py-3.5 px-4 text-center w-1/12">অ্যাকশন</th>
+                                        <th className="py-3.5 px-4 w-2/12 text-start">{t("examResults.common.rollNumber")}</th>
+                                        <th className="py-3.5 px-4 w-4/12 text-start">{t("examResults.seatPlan.studentDetails")}</th>
+                                        <th className="py-3.5 px-4 w-2/12 text-start">{t("examResults.seatPlan.hallNumber")}</th>
+                                        <th className="py-3.5 px-4 w-1/12 text-start">{t("examResults.seatPlan.bench")}</th>
+                                        <th className="py-3.5 px-4 w-2/12 text-start">{t("examResults.seatPlan.seatNumber")}</th>
+                                        <th className="py-3.5 px-4 text-center w-1/12">{t("examResults.common.action")}</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-100 text-sm font-medium text-slate-700 bg-white">
+                                <tbody className="divide-y divide-slate-100 dark:divide-border-soft/50 text-sm font-medium text-slate-700 dark:text-text-body bg-white dark:bg-surface-card">
                                     {filteredStudents.map((student) => {
                                         const id = student._id?.$oid || student._id;
                                         const rollNo = student.roll;
@@ -775,24 +841,32 @@ export default function AllStudentsPage() {
                                         const currentSeat = String(seatData[id]?.seatNo || "");
                                         const occupant = getSeatOccupant(id, currentHall, currentSeat);
                                         const hallCapacity = HALL_CAPACITIES[currentHall] || 16;
+                                        const studentDisplayName =
+                                            language === "en"
+                                                ? student.studentNameEnglish ||
+                                                  student.studentNameBangla ||
+                                                  t("examResults.common.unnamed")
+                                                : student.studentNameBangla ||
+                                                  student.studentNameEnglish ||
+                                                  t("examResults.common.unnamed");
 
                                         return (
-                                            <tr key={id} className="hover:bg-emerald-50/40 transition-colors">
+                                            <tr key={id} className="hover:bg-emerald-50/40 dark:hover:bg-surface-tint/40 transition-colors">
                                                 {/* ১. রোল নম্বর */}
-                                                <td className="py-3 px-4 font-bold text-slate-900">
-                                                    <span className="bg-slate-100 text-slate-800 px-2.5 py-1 rounded-md border border-slate-200 text-xs font-mono font-bold">
-                                                        {toBengaliDigits(rollNo)}
+                                                <td className="py-3 px-4 font-bold text-slate-900 dark:text-text-body">
+                                                    <span className="bg-slate-100 dark:bg-surface-subtle text-slate-800 dark:text-text-body px-2.5 py-1 rounded-md border border-slate-200 dark:border-border-soft text-xs font-mono font-bold">
+                                                        {toLocalizedDigits(rollNo, language)}
                                                     </span>
                                                 </td>
 
                                                 {/* ২. শিক্ষার্থীর নাম, ছবি ও তথ্য */}
                                                 <td className="py-3 px-4">
                                                     <div className="flex items-center gap-2.5">
-                                                        <div className="w-8 h-8 rounded-full overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center shrink-0">
+                                                        <div className="w-8 h-8 rounded-full overflow-hidden border border-slate-200 dark:border-border-soft bg-slate-100 dark:bg-surface-subtle flex items-center justify-center shrink-0">
                                                             {isValidImageUrl(photo) ? (
                                                                 <img
                                                                     src={photo}
-                                                                    alt={student.studentNameBangla || "Student"}
+                                                                    alt={studentDisplayName}
                                                                     className="w-full h-full object-cover"
                                                                     onError={(e) => {
                                                                         e.currentTarget.onerror = null;
@@ -804,14 +878,14 @@ export default function AllStudentsPage() {
                                                             )}
                                                         </div>
                                                         <div className="min-w-0">
-                                                            <div className="font-bold text-slate-900 truncate">
-                                                                {student.studentNameBangla || student.studentNameEnglish || "নাম বিহীন"}
+                                                            <div className="font-bold text-slate-900 dark:text-text-body truncate">
+                                                                {studentDisplayName}
                                                             </div>
-                                                            <div className="text-[11px] text-slate-500 truncate flex items-center gap-1.5">
-                                                                <span>{getStudentClassDetails(student).className}</span>
+                                                            <div className="text-[11px] text-slate-500 dark:text-text-muted truncate flex items-center gap-1.5">
+                                                                <span>{localizeClassName(getStudentClassDetails(student).className, language)}</span>
                                                                 {student.studentId && (
-                                                                    <span className="text-slate-400 font-mono">
-                                                                        (আইডি: {toBengaliDigits(student.studentId)})
+                                                                    <span className="text-slate-400 dark:text-text-muted font-mono">
+                                                                        ({t("examResults.common.id")}: {toLocalizedDigits(student.studentId, language)})
                                                                     </span>
                                                                 )}
                                                             </div>
@@ -824,16 +898,18 @@ export default function AllStudentsPage() {
                                                     <select
                                                         value={currentHall}
                                                         onChange={(e) => handleSeatInputChange(id, "hallNo", e.target.value)}
-                                                        className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600 bg-white font-medium cursor-pointer"
+                                                        className="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-border-soft rounded-lg focus:outline-none focus:border-emerald-600 bg-white exam-result-input font-medium cursor-pointer"
                                                     >
-                                                        <option value="">হল নির্বাচন...</option>
+                                                        <option value="">{t("examResults.seatPlan.selectHallPlaceholder")}</option>
                                                         {STANDARD_HALLS.map((h) => (
                                                             <option key={h.id} value={h.id}>
-                                                                {h.label}
+                                                                {t(h.key)}
                                                             </option>
                                                         ))}
                                                         {currentHall && !["", "1", "2", "3", "4"].includes(currentHall) && (
-                                                            <option value={currentHall}>হল {toBengaliDigits(currentHall)}</option>
+                                                            <option value={currentHall}>
+                                                                {t("examResults.seatPlan.hall")} {toLocalizedDigits(currentHall, language)}
+                                                            </option>
                                                         )}
                                                     </select>
                                                 </td>
@@ -842,10 +918,10 @@ export default function AllStudentsPage() {
                                                 <td className="py-3 px-4">
                                                     <input
                                                         type="text"
-                                                        placeholder="যেমন: ১"
+                                                        placeholder={t("examResults.seatPlan.benchPlaceholder")}
                                                         value={seatData[id]?.benchNo || ""}
                                                         onChange={(e) => handleSeatInputChange(id, "benchNo", e.target.value)}
-                                                        className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600 bg-white font-medium"
+                                                        className="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-border-soft rounded-lg focus:outline-none focus:border-emerald-600 bg-white exam-result-input font-medium"
                                                     />
                                                 </td>
 
@@ -854,34 +930,38 @@ export default function AllStudentsPage() {
                                                     <input
                                                         type="text"
                                                         list={`seat-options-t-${id}`}
-                                                        placeholder="যেমন: ১"
+                                                        placeholder={t("examResults.seatPlan.benchPlaceholder")}
                                                         value={currentSeat}
                                                         onChange={(e) => handleSeatInputChange(id, "seatNo", e.target.value)}
-                                                        className={`w-full px-2.5 py-1.5 text-xs border rounded-lg focus:outline-none bg-white font-medium transition-colors ${occupant
-                                                                ? "border-rose-500 bg-rose-50 text-rose-900 ring-2 ring-rose-200 font-bold"
-                                                                : "border-slate-300 focus:border-emerald-600"
+                                                        className={`w-full px-2.5 py-1.5 text-xs border rounded-lg focus:outline-none font-medium transition-colors ${occupant
+                                                                ? "border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-900 dark:text-rose-200 ring-2 ring-rose-200 dark:ring-rose-500/30 font-bold"
+                                                                : "border-slate-300 dark:border-border-soft bg-white exam-result-input focus:border-emerald-600"
                                                             }`}
                                                     />
                                                     <datalist id={`seat-options-t-${id}`}>
                                                         {currentHall && Array.from({ length: hallCapacity }, (_, idx) => idx + 1).map((num) => {
                                                             const sStr = String(num);
-                                                            const sBn = toBengaliDigits(sStr);
+                                                            const sLoc = toLocalizedDigits(sStr, language);
                                                             const occ = getSeatOccupant(id, currentHall, sStr);
                                                             return (
                                                                 <option
                                                                     key={sStr}
                                                                     value={sStr}
                                                                     disabled={Boolean(occ)}
-                                                                    label={occ ? `সিট ${sBn} (বুকড - ${occ.name})` : `সিট ${sBn} (ফাঁকা)`}
+                                                                    label={occ
+                                                                        ? `${t("examResults.seatPlan.seat")} ${sLoc} (${t("examResults.seatPlan.booked")} - ${occ.name})`
+                                                                        : `${t("examResults.seatPlan.seat")} ${sLoc} (${t("examResults.seatPlan.vacant")})`}
                                                                 >
-                                                                    {occ ? `সিট ${sBn} — ⚠️ বুকড (${occ.name})` : `সিট ${sBn} — ফাঁকা`}
+                                                                    {occ
+                                                                        ? `${t("examResults.seatPlan.seat")} ${sLoc} — ⚠️ ${t("examResults.seatPlan.booked")} (${occ.name})`
+                                                                        : `${t("examResults.seatPlan.seat")} ${sLoc} — ${t("examResults.seatPlan.vacant")}`}
                                                                 </option>
                                                             );
                                                         })}
                                                     </datalist>
                                                     {occupant && (
-                                                        <span className="text-[10px] text-rose-600 font-bold block mt-1 leading-tight">
-                                                            ⚠️ আসন {toBengaliDigits(currentSeat)} বুকড: {occupant.name} (রোল: {toBengaliDigits(occupant.roll)})
+                                                        <span className="text-[10px] text-rose-600 dark:text-rose-400 font-bold block mt-1 leading-tight">
+                                                            ⚠️ {t("examResults.seatPlan.seat")} {toLocalizedDigits(currentSeat, language)} {t("examResults.seatPlan.booked")}: {occupant.name} ({t("examResults.common.roll")}: {toLocalizedDigits(occupant.roll, language)})
                                                         </span>
                                                     )}
                                                 </td>
@@ -893,7 +973,7 @@ export default function AllStudentsPage() {
                                                         disabled={savingId === id}
                                                         className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow-xs transition-all disabled:opacity-50 cursor-pointer"
                                                     >
-                                                        {savingId === id ? "..." : "সেভ"}
+                                                        {savingId === id ? "..." : t("examResults.common.saveShort")}
                                                     </button>
                                                 </td>
                                             </tr>
@@ -907,13 +987,21 @@ export default function AllStudentsPage() {
                     /* ========================================================
                        মোড ২: সিট প্ল্যান প্রিভিউ এবং প্রিন্ট ভিউ
                        ======================================================== */
-                    <div className="p-4 sm:p-6 print:p-0">
+                    <div className="print-paper-sheet p-4 sm:p-6 print:p-0">
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 print:grid-cols-2 print:gap-3">
                             {filteredStudents.map((student) => {
                                 const id = student._id?.$oid || student._id;
                                 const details = getStudentClassDetails(student);
                                 const currentSeat = seatData[id] || {};
                                 const photo = getStudentPhoto(student);
+                                const studentDisplayName =
+                                    language === "en"
+                                        ? student.studentNameEnglish ||
+                                          student.studentNameBangla ||
+                                          t("examResults.common.noName")
+                                        : student.studentNameBangla ||
+                                          student.studentNameEnglish ||
+                                          t("examResults.common.noName");
 
                                 return (
                                     <div
@@ -926,7 +1014,7 @@ export default function AllStudentsPage() {
                                                     {isValidImageUrl(photo) ? (
                                                         <img
                                                             src={photo}
-                                                            alt={student.studentNameBangla || "Student"}
+                                                            alt={studentDisplayName}
                                                             className="w-full h-full object-cover"
                                                             onError={(e) => {
                                                                 e.currentTarget.onerror = null;
@@ -938,32 +1026,43 @@ export default function AllStudentsPage() {
                                                     )}
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <h4 className="font-bold text-slate-900 text-sm truncate">{student.studentNameBangla || student.studentNameEnglish || "নাম নেই"}</h4>
-                                                    <p className="text-xs text-slate-500 font-medium truncate">{details.className}</p>
+                                                    <h4 className="font-bold text-slate-900 text-sm truncate">
+                                                        {studentDisplayName}
+                                                    </h4>
+                                                    <p className="text-xs text-slate-500 font-medium truncate">
+                                                        {localizeClassName(details.className, language)}
+                                                    </p>
                                                 </div>
                                             </div>
                                             <span className="bg-emerald-50 text-emerald-800 px-2 py-1 rounded text-xs font-bold border border-emerald-200 shrink-0 font-mono">
-                                                রোল: {toBengaliDigits(student.roll || "—")}
+                                                {t("examResults.common.roll")}:{" "}
+                                                {student.roll ? toLocalizedDigits(student.roll, language) : "—"}
                                             </span>
                                         </div>
 
                                         <div className="grid grid-cols-3 gap-2 bg-slate-50 p-2 rounded-lg border border-slate-100 text-center my-1">
                                             <div>
-                                                <span className="block text-[10px] text-slate-400 uppercase font-semibold">হল</span>
+                                                <span className="block text-[10px] text-slate-400 uppercase font-semibold">
+                                                    {t("examResults.seatPlan.hall")}
+                                                </span>
                                                 <span className="font-bold text-slate-800 text-xs sm:text-sm">
-                                                    {currentSeat.hallNo ? toBengaliDigits(currentSeat.hallNo) : "—"}
+                                                    {currentSeat.hallNo ? toLocalizedDigits(currentSeat.hallNo, language) : "—"}
                                                 </span>
                                             </div>
                                             <div className="border-x border-slate-200">
-                                                <span className="block text-[10px] text-slate-400 uppercase font-semibold">বেঞ্চ</span>
+                                                <span className="block text-[10px] text-slate-400 uppercase font-semibold">
+                                                    {t("examResults.seatPlan.bench")}
+                                                </span>
                                                 <span className="font-bold text-emerald-700 text-xs sm:text-sm">
-                                                    {currentSeat.benchNo ? toBengaliDigits(currentSeat.benchNo) : "—"}
+                                                    {currentSeat.benchNo ? toLocalizedDigits(currentSeat.benchNo, language) : "—"}
                                                 </span>
                                             </div>
                                             <div>
-                                                <span className="block text-[10px] text-slate-400 uppercase font-semibold">সিট</span>
+                                                <span className="block text-[10px] text-slate-400 uppercase font-semibold">
+                                                    {t("examResults.seatPlan.seat")}
+                                                </span>
                                                 <span className="font-bold text-slate-800 text-xs sm:text-sm">
-                                                    {currentSeat.seatNo ? toBengaliDigits(currentSeat.seatNo) : "—"}
+                                                    {currentSeat.seatNo ? toLocalizedDigits(currentSeat.seatNo, language) : "—"}
                                                 </span>
                                             </div>
                                         </div>

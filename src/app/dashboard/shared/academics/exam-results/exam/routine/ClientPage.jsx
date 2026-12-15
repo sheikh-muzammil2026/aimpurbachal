@@ -7,8 +7,12 @@ import {
   DEFAULT_CLASS_SUBJECTS,
   getOrderedSubjectsForClass,
 } from "@/lib/subjectConfig";
+import { useLanguage } from "@/context/LanguageContext";
+import { toLocalizedDigits } from "@/lib/studentUtils";
 
 export default function AdminRoutineForm() {
+  const { t, language, dir } = useLanguage();
+  const ld = (v) => toLocalizedDigits(v, language);
   const [activeTab, setActiveTab] = useState("form");
   const [examTitle, setExamTitle] = useState("প্রথম সাময়িক পরীক্ষা");
   const [hijriYear, setHijriYear] = useState("1447");
@@ -111,9 +115,7 @@ export default function AdminRoutineForm() {
             }
             setRoutineMatrix(newMatrix);
           }
-          toast.info(
-            "পূর্বের সেভ করা রুটিন পাওয়া গিয়েছে এবং লোড করা হয়েছে।",
-          );
+          toast.info(t("examResults.routine.loadedExisting"));
         }
       } catch (err) {
         console.log("No previous routine found or fetch error:", err);
@@ -121,7 +123,7 @@ export default function AdminRoutineForm() {
     };
 
     fetchExistingRoutine();
-  }, [examTitle, hijriYear]);
+  }, [examTitle, hijriYear, t]);
 
   // ১. Gregorian Date (YYYY-MM-DD) থেকে Hijri (YYYY/MM/DD) অটো-কনভার্ট করার ফাংশন
   const convertToHijri = (isoDateStr) => {
@@ -311,109 +313,119 @@ export default function AdminRoutineForm() {
       );
       const data = await res.json();
       if (data.success) {
-        toast.success("রুটিন ডেটাবেসে সফলভাবে সেভ হয়েছে!");
+        toast.success(t("examResults.routine.savedSuccess"));
         setActiveTab("preview");
       } else {
         toast.error(
-          "রুটিন সেভ করতে সমস্যা হয়েছে: " + (data.error || data.message),
+          `${t("examResults.routine.saveError")} ${data.error || data.message}`,
         );
       }
     } catch (err) {
-      toast.error("Error: " + err.message);
+      toast.error(`${t("examResults.common.errorOccurred")} ${err.message}`);
     }
   };
 
   const currentRoutinePayload = preparePayload();
 
   return (
-    <div className="p-6 max-w-[1400px] mx-auto bg-gray-50 min-h-screen">
-      <div className="flex space-x-4 border-b mb-6 print:hidden">
+    <div dir={dir} className="exam-result-page p-4 sm:p-6 max-w-[1400px] mx-auto bg-slate-50 dark:bg-surface-dark text-slate-800 dark:text-text-body min-h-screen transition-colors">
+      <div className="flex gap-3 border-b border-slate-200 dark:border-border-soft mb-6 print:hidden">
         <button
           onClick={() => setActiveTab("form")}
-          className={`px-4 py-2 font-bold rounded-t ${activeTab === "form" ? "bg-emerald-600 text-white" : "bg-gray-200 text-gray-700"}`}
+          className={`px-4 py-2 font-bold rounded-t transition-colors cursor-pointer ${
+            activeTab === "form"
+              ? "bg-primary text-white"
+              : "bg-slate-200 dark:bg-surface-card text-slate-700 dark:text-text-muted hover:bg-slate-300 dark:hover:bg-surface-subtle"
+          }`}
         >
-          📝 রুটিন ইনপুট ফরম
+          📝 {t("examResults.routine.inputTab")}
         </button>
         <button
           onClick={() => setActiveTab("preview")}
-          className={`px-4 py-2 font-bold rounded-t ${activeTab === "preview" ? "bg-emerald-600 text-white" : "bg-gray-200 text-gray-700"}`}
+          className={`px-4 py-2 font-bold rounded-t transition-colors cursor-pointer ${
+            activeTab === "preview"
+              ? "bg-primary text-white"
+              : "bg-slate-200 dark:bg-surface-card text-slate-700 dark:text-text-muted hover:bg-slate-300 dark:hover:bg-surface-subtle"
+          }`}
         >
-          👁️ প্রিভিউ ও প্রিন্ট
+          👁️ {t("examResults.routine.previewTab")}
         </button>
       </div>
 
       {activeTab === "form" ? (
-        <div className="space-y-6 bg-white p-6 rounded shadow border">
-          <h2 className="text-xl font-bold border-b pb-2 text-gray-800">
-            পরীক্ষার তথ্য ও মেটাডেটা
+        <div className="exam-result-card space-y-6 bg-white dark:bg-surface-card p-6 rounded-xl shadow border border-slate-200 dark:border-border-soft">
+          <h2 className="text-xl font-bold border-b border-slate-200 dark:border-border-soft pb-2 text-primary-dark dark:text-accent-soft">
+            {t("examResults.routine.metadataTitle")}
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-semibold mb-1">
-                পরীক্ষার নাম:
+              <label className="block text-sm font-semibold mb-1 text-slate-700 dark:text-text-body">
+                {t("examResults.common.examName")}:
               </label>
               <select
                 value={examTitle}
                 onChange={(e) => setExamTitle(e.target.value)}
-                className="w-full border p-2 rounded bg-white"
+                className="exam-result-input w-full border border-slate-300 dark:border-border-soft p-2 rounded bg-white dark:bg-surface-subtle text-slate-800 dark:text-text-body"
               >
                 <option value="প্রথম সাময়িক পরীক্ষা">
-                  প্রথম সাময়িক পরীক্ষা
+                  {t("examResults.common.firstTerm")}
                 </option>
                 <option value="দ্বিতীয় সাময়িক পরীক্ষা">
-                  দ্বিতীয় সাময়িক পরীক্ষা
+                  {t("examResults.common.secondTerm")}
                 </option>
-                <option value="বার্ষিক পরীক্ষা">বার্ষিক পরীক্ষা</option>
+                <option value="বার্ষিক পরীক্ষা">
+                  {t("examResults.common.annualExam")}
+                </option>
               </select>
             </div>
             <div>
-              <label className="block text-sm font-semibold mb-1">
-                হিজরী বছর:
+              <label className="block text-sm font-semibold mb-1 text-slate-700 dark:text-text-body">
+                {t("examResults.routine.hijriYear")}:
               </label>
               <input
                 type="text"
                 value={hijriYear}
                 onChange={(e) => setHijriYear(e.target.value)}
-                className="w-full border p-2 rounded"
+                className="exam-result-input w-full border border-slate-300 dark:border-border-soft p-2 rounded bg-white dark:bg-surface-subtle text-slate-800 dark:text-text-body"
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold mb-1">
-                ঈসায়ী বছর:
+              <label className="block text-sm font-semibold mb-1 text-slate-700 dark:text-text-body">
+                {t("examResults.routine.gregorianYear")}:
               </label>
               <input
                 type="text"
                 value={gregorianYear}
                 onChange={(e) => setGregorianYear(e.target.value)}
-                className="w-full border p-2 rounded"
+                className="exam-result-input w-full border border-slate-300 dark:border-border-soft p-2 rounded bg-white dark:bg-surface-subtle text-slate-800 dark:text-text-body"
               />
             </div>
 
             <div className="md:col-span-3">
-              <label className="block text-sm font-semibold mb-1">
-                বিশেষ দ্রষ্টব্য:
+              <label className="block text-sm font-semibold mb-1 text-slate-700 dark:text-text-body">
+                {t("examResults.routine.specialNote")}:
               </label>
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="w-full border p-2 rounded"
+                className="exam-result-input w-full border border-slate-300 dark:border-border-soft p-2 rounded bg-white dark:bg-surface-subtle text-slate-800 dark:text-text-body"
               />
             </div>
           </div>
 
-          <div className="border-t pt-4">
+          <div className="border-t border-slate-200 dark:border-border-soft pt-4">
             <div className="flex justify-between items-center mb-3">
-              <h3 className="text-lg font-bold text-gray-800">
-                পরীক্ষার তারিখসমূহ
+              <h3 className="text-lg font-bold text-slate-800 dark:text-text-body">
+                {t("examResults.routine.examDates")}
               </h3>
               <button
                 type="button"
                 onClick={addDateColumn}
-                className="bg-blue-600 text-white text-sm px-3 py-1.5 rounded hover:bg-blue-700"
+                className="bg-primary dark:bg-accent text-white text-sm px-3 py-1.5 rounded hover:bg-primary-hover dark:hover:bg-accent-hover cursor-pointer"
               >
-                + নতুন তারিখ যোগ করুন
+                + {t("examResults.routine.addDate")}
               </button>
             </div>
 
@@ -433,24 +445,24 @@ export default function AdminRoutineForm() {
                 return (
                   <div
                     key={d.id}
-                    className="border p-3 rounded bg-gray-50 relative"
+                    className="exam-result-panel border border-slate-200 dark:border-border-soft p-3 rounded bg-slate-50 dark:bg-surface-subtle relative"
                   >
-                    <span className="text-xs font-bold bg-gray-200 px-2 py-0.5 rounded">
-                      কলাম {index + 1}
+                    <span className="text-xs font-bold bg-slate-200 dark:bg-surface-card text-slate-800 dark:text-text-body px-2 py-0.5 rounded">
+                      {t("examResults.routine.column")} {ld(index + 1)}
                     </span>
                     {dates.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeDateColumn(d.id)}
-                        className="text-red-600 font-bold text-xs absolute top-2 right-2 hover:underline"
+                        className="text-rose-600 dark:text-rose-400 font-bold text-xs absolute top-2 end-2 hover:underline cursor-pointer"
                       >
-                        মুছে ফেলুন
+                        {t("examResults.common.delete")}
                       </button>
                     )}
                     <div className="mt-2 space-y-2">
                       <div>
-                        <label className="block text-[10px] text-gray-500 font-bold mb-0.5">
-                          ঈসায়ী তারিখ :
+                        <label className="block text-[10px] text-slate-500 dark:text-text-muted font-bold mb-0.5">
+                          {t("examResults.routine.gregorianDate")}:
                         </label>
                         <input
                           type="date"
@@ -458,13 +470,13 @@ export default function AdminRoutineForm() {
                           onChange={(e) =>
                             handleGregorianChange(d.id, e.target.value)
                           }
-                          className="w-full border p-1 text-sm rounded bg-white"
+                          className="exam-result-input w-full border border-slate-300 dark:border-border-soft p-1 text-sm rounded bg-white dark:bg-surface-card text-slate-800 dark:text-text-body"
                         />
                       </div>
                       <div>
                         <div className="flex justify-between items-center mb-0.5">
-                          <label className="block text-[10px] text-gray-500 font-bold">
-                            হিজরী তারিখ:
+                          <label className="block text-[10px] text-slate-500 dark:text-text-muted font-bold">
+                            {t("examResults.routine.hijriDate")}:
                           </label>
                           <button
                             type="button"
@@ -475,31 +487,31 @@ export default function AdminRoutineForm() {
                                 convertToHijri(d.gregorian),
                               )
                             }
-                            className="text-[10px] text-emerald-600 underline font-semibold"
+                            className="text-[10px] text-primary dark:text-accent-soft underline font-semibold cursor-pointer"
                           >
                             Auto Sync
                           </button>
                         </div>
                         <input
                           type="text"
-                          placeholder="হিজরী (যেমন: 1447/02/23)"
+                          placeholder={t("examResults.routine.hijriPlaceholder")}
                           value={d.hijri}
                           onChange={(e) =>
                             updateDate(d.id, "hijri", e.target.value)
                           }
-                          className="w-full border p-1 text-sm rounded bg-white"
+                          className="exam-result-input w-full border border-slate-300 dark:border-border-soft p-1 text-sm rounded bg-white dark:bg-surface-card text-slate-800 dark:text-text-body"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] text-gray-500 font-bold mb-0.5">
-                          দিন:
+                        <label className="block text-[10px] text-slate-500 dark:text-text-muted font-bold mb-0.5">
+                          {t("examResults.common.day")}:
                         </label>
                         <select
                           value={d.day}
                           onChange={(e) =>
                             updateDate(d.id, "day", e.target.value)
                           }
-                          className="w-full border p-1 text-sm rounded bg-white"
+                          className="exam-result-input w-full border border-slate-300 dark:border-border-soft p-1 text-sm rounded bg-white dark:bg-surface-card text-slate-800 dark:text-text-body"
                         >
                           <option value="শনিবার">শনিবার</option>
                           <option value="রবিবার">রবিবার</option>
@@ -517,21 +529,21 @@ export default function AdminRoutineForm() {
             </div>
           </div>
 
-          <div className="border-t pt-4">
+          <div className="border-t border-slate-200 dark:border-border-soft pt-4">
             <div className="flex justify-between items-center mb-3">
-              <h3 className="text-lg font-bold text-gray-800">
-                বিষয় ম্যাট্রিক্স ইনপুট
+              <h3 className="text-lg font-bold text-slate-800 dark:text-text-body">
+                {t("examResults.routine.subjectMatrix")}
               </h3>
               <button
                 type="button"
                 onClick={addClassRow}
-                className="bg-emerald-600 text-white text-sm px-3 py-1.5 rounded hover:bg-emerald-700"
+                className="bg-primary dark:bg-accent text-white text-sm px-3 py-1.5 rounded hover:bg-primary-hover cursor-pointer"
               >
-                + নতুন শ্রেণি যোগ করুন
+                + {t("examResults.routine.addClass")}
               </button>
             </div>
 
-            <div className="overflow-x-auto border rounded">
+            <div className="overflow-x-auto border border-slate-200 dark:border-border-soft rounded">
               <datalist id="routine-syllabus-classes">
                 {Object.keys(syllabusMap).map((cName) => (
                   <option key={cName} value={cName} />
@@ -540,28 +552,34 @@ export default function AdminRoutineForm() {
 
               <table className="w-full border-collapse text-sm">
                 <thead>
-                  <tr className="bg-gray-100 border-b">
-                    <th className="p-2 border border-gray-300 w-48 text-left">
-                      শ্রেণি
+                  <tr className="bg-slate-100 dark:bg-surface-subtle border-b border-slate-200 dark:border-border-soft">
+                    <th className="p-2 border border-slate-300 dark:border-border-soft w-48 text-start">
+                      {t("examResults.common.class")}
                     </th>
                     {dates.map((d, idx) => (
                       <th
                         key={d.id}
-                        className="p-2 border border-gray-300 text-center min-w-[135px]"
+                        className="p-2 border border-slate-300 dark:border-border-soft text-center min-w-[135px]"
                       >
-                        <div>কলাম {idx + 1}</div>
-                        <div className="text-xs text-gray-500">
-                          {d.gregorian || "তারিখ নাই"}
+                        <div>
+                          {t("examResults.routine.column")} {ld(idx + 1)}
+                        </div>
+                        <div className="text-xs text-slate-500 dark:text-text-muted">
+                          {d.gregorian
+                            ? ld(d.gregorian)
+                            : t("examResults.routine.noDate")}
                         </div>
                       </th>
                     ))}
-                    <th className="p-2 border border-gray-300 w-16">অ্যাকশন</th>
+                    <th className="p-2 border border-slate-300 dark:border-border-soft w-16">
+                      {t("examResults.common.action")}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {classes.map((cls, cIdx) => (
-                    <tr key={cIdx} className="hover:bg-gray-50">
-                      <td className="p-2 border border-gray-300">
+                    <tr key={cIdx} className="hover:bg-slate-50 dark:hover:bg-surface-subtle/60">
+                      <td className="p-2 border border-slate-300 dark:border-border-soft">
                         <input
                           type="text"
                           list="routine-syllabus-classes"
@@ -569,8 +587,8 @@ export default function AdminRoutineForm() {
                           onChange={(e) =>
                             updateClassName(cIdx, e.target.value)
                           }
-                          className="w-full border p-1 font-bold rounded bg-white text-gray-800 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                          placeholder="শ্রেণির নাম"
+                          className="exam-result-input w-full border border-slate-300 dark:border-border-soft p-1 font-bold rounded bg-white dark:bg-surface-card text-slate-800 dark:text-text-body text-xs focus:outline-none focus:ring-1 focus:ring-accent"
+                          placeholder={t("examResults.routine.className")}
                         />
                       </td>
                       {dates.map((d) => {
@@ -591,15 +609,15 @@ export default function AdminRoutineForm() {
                           currentVal !== "__custom__";
 
                         return (
-                          <td key={d.id} className="p-1 border border-gray-300">
+                          <td key={d.id} className="p-1 border border-slate-300 dark:border-border-soft">
                             {isCustom ? (
                               <div className="flex items-center gap-1">
                                 <input
                                   type="text"
                                   placeholder={
                                     availableSubjects.length === 0
-                                      ? "বিষয় (কাস্টম)"
-                                      : "কাস্টম বিষয়"
+                                      ? t("examResults.routine.customSubjectOpt")
+                                      : t("examResults.routine.customSubject")
                                   }
                                   value={currentVal}
                                   onChange={(e) =>
@@ -609,7 +627,7 @@ export default function AdminRoutineForm() {
                                       e.target.value,
                                     )
                                   }
-                                  className="w-full border border-gray-300 p-1 rounded text-center text-xs bg-white text-gray-800 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                                  className="exam-result-input w-full border border-slate-300 dark:border-border-soft p-1 rounded text-center text-xs bg-white dark:bg-surface-card text-slate-800 dark:text-text-body focus:outline-none focus:ring-1 focus:ring-accent"
                                   autoFocus={customCells[cellKey]}
                                 />
                                 {availableSubjects.length > 0 && (
@@ -622,8 +640,8 @@ export default function AdminRoutineForm() {
                                         return next;
                                       });
                                     }}
-                                    title="সিলেবাস ড্রপডাউনে ফিরে যান"
-                                    className="text-gray-400 hover:text-emerald-600 px-1 text-xs"
+                                    title={t("examResults.routine.backToSyllabus")}
+                                    className="text-slate-400 hover:text-accent px-1 text-xs cursor-pointer"
                                   >
                                     ↩
                                   </button>
@@ -644,7 +662,7 @@ export default function AdminRoutineForm() {
                                     handleSubjectChange(cls, d.id, selected);
                                   }
                                 }}
-                                className="w-full border border-gray-300 p-1 rounded text-xs bg-white text-gray-800 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer text-center font-medium"
+                                className="exam-result-input w-full border border-slate-300 dark:border-border-soft p-1 rounded text-xs bg-white dark:bg-surface-card text-slate-800 dark:text-text-body focus:outline-none focus:ring-1 focus:ring-accent cursor-pointer text-center font-medium"
                               >
                                 <option value="">—</option>
                                 {availableSubjects.map((sub, sIdx) => (
@@ -654,25 +672,25 @@ export default function AdminRoutineForm() {
                                 ))}
                                 {hasCustomExistingVal && (
                                   <option value={currentVal}>
-                                    {currentVal} (সংরক্ষিত)
+                                    {currentVal} ({t("examResults.routine.savedTag")})
                                   </option>
                                 )}
                                 <option
                                   value="__custom__"
-                                  className="text-emerald-700 font-semibold"
+                                  className="text-primary dark:text-accent-soft font-semibold"
                                 >
-                                  ✏️ কাস্টম বিষয় লিখুন...
+                                  ✏️ {t("examResults.routine.enterCustomSubject")}
                                 </option>
                               </select>
                             )}
                           </td>
                         );
                       })}
-                      <td className="p-2 border border-gray-300 text-center">
+                      <td className="p-2 border border-slate-300 dark:border-border-soft text-center">
                         <button
                           type="button"
                           onClick={() => removeClassRow(cIdx)}
-                          className="text-red-500 font-bold hover:text-red-700"
+                          className="text-rose-500 font-bold hover:text-rose-700 cursor-pointer"
                         >
                           ✕
                         </button>
@@ -684,20 +702,20 @@ export default function AdminRoutineForm() {
             </div>
           </div>
 
-          <div className="flex justify-end space-x-3 pt-4 border-t">
+          <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-border-soft">
             <button
               type="button"
               onClick={() => setActiveTab("preview")}
-              className="px-5 py-2.5 bg-gray-600 text-white font-semibold rounded hover:bg-gray-700"
+              className="px-5 py-2.5 bg-slate-600 dark:bg-surface-subtle text-white font-semibold rounded hover:bg-slate-700 border border-transparent dark:border-border-soft cursor-pointer"
             >
-              👁️ লাইভ প্রিভিউ দেখুন
+              👁️ {t("examResults.routine.livePreviewBtn")}
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="px-5 py-2.5 bg-emerald-600 text-white font-semibold rounded hover:bg-emerald-700"
+              className="px-5 py-2.5 bg-primary dark:bg-accent text-white font-semibold rounded hover:bg-primary-hover dark:hover:bg-accent-hover cursor-pointer"
             >
-              💾 ডেটাবেসে সেভ করুন
+              💾 {t("examResults.routine.saveToDb")}
             </button>
           </div>
         </div>

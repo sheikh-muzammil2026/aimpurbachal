@@ -1,26 +1,18 @@
 /**
- * ==============================================================================
- * CENTRALIZED INSTITUTIONAL CONFIGURATION & WHITE-LABEL BRANDING
- * ==============================================================================
- * Developed by: MTM Tech BD (https://mtmtechbd.com)
+- ==============================================================================
+- CENTRALIZED INSTITUTIONAL CONFIGURATION & WHITE-LABEL BRANDING
+- ==============================================================================
+- Developed by: MTM Tech BD (https://mtmtechbd.com)
  *
- * SINGLE SOURCE OF TRUTH — HOW TO REBRAND FOR A NEW MADRASAH IN 2 MINUTES:
- * 1. Update ONLY this file (`src/config/siteConfig.js`) with the new institution's
- *    identity, contacts, address, SEO, logo/signatures, campus GPS, and copy.
- * 2. Update ONLY `src/app/globals.css` with the new institution's palette tokens
- *    and `.woff2` font declarations.
+- SINGLE SOURCE OF TRUTH — HOW TO REBRAND FOR A NEW MADRASAH IN 2 MINUTES:
+- 1. Update ONLY this file (`src/config/siteConfig.js`) with the new institution's
+-    identity, contacts, address, SEO, logo/signatures, campus GPS, and copy.
+- 2. Update ONLY `src/app/globals.css` with the new institution's palette tokens
+-    and `.woff2` font declarations.
  *
- * Zero page or component files need to be modified when cloning for a new client.
- * ==============================================================================
+- Zero page or component files need to be modified when cloning for a new client.
+- ==============================================================================
  */
-
-function parseFiniteNumber(value, fallback) {
-  if (value === undefined || value === null || String(value).trim() === "") {
-    return fallback;
-  }
-  const parsed = parseFloat(String(value).trim());
-  return Number.isFinite(parsed) ? parsed : fallback;
-}
 
 export const siteConfig = {
   // ---------------------------------------------------------------------------
@@ -186,6 +178,7 @@ export const siteConfig = {
 
   address: {
     bn: "কাজিরবাগ (পূর্বাচল সংলগ্ন), রূপগঞ্জ, নারায়ণগঞ্জ, ঢাকা, বাংলাদেশ।",
+    prospectusBn: "কাজিরবাগ (পূর্বাচল সংলগ্ন), রূপগঞ্জ, নারায়ণগঞ্জ।",
     en: "Kazirbag (Adjacent to Purbachal), Rupganj, Narayanganj, Dhaka, Bangladesh.",
     ar: "كازيرباغ (المجاور لبورباتشال)، روبغانج، نارايانغانج، دكا، بنغلاديش.",
     shortBn: "পূর্বাচল, নারায়ণগঞ্জ, বাংলাদেশ",
@@ -226,9 +219,68 @@ export const siteConfig = {
   socials: {
     facebook: "https://www.facebook.com/aimpurbachal",
     facebookHandle: "aimpurbachal",
+    facebookLabel: "aim purbachal",
     youtube: "https://www.youtube.com/@aimpurbachal",
     youtubeHandle: "@aimpurbachal",
+    youtubeLabel: "aim purbachal",
     whatsapp: "https://wa.me/8801727106009",
+  },
+
+  // ---------------------------------------------------------------------------
+  // 5B. OFFICIAL GOVERNING BODY & ZAKAT / SADAQAH DONATION DETAILS
+  // ---------------------------------------------------------------------------
+  governingBody: [
+    {
+      id: "president",
+      roleBn: "সভাপতি",
+      roleEn: "President",
+      nameBn: "",
+      credentialBn: "",
+      tier: "top",
+    },
+    {
+      id: "secretary",
+      roleBn: "সেক্রেটারি",
+      roleEn: "Secretary",
+      nameBn: "",
+      credentialBn: "",
+      tier: "executive",
+    },
+    {
+      id: "treasurer",
+      roleBn: "কোষাধ্যক্ষ",
+      roleEn: "Treasurer",
+      nameBn: "",
+      credentialBn: "",
+      tier: "executive",
+    },
+    {
+      id: "principal",
+      roleBn: "প্রিন্সিপাল",
+      roleEn: "Principal",
+      nameBn: "মোহাম্মদ তারেক হাসান মাদানী",
+      credentialBn: "",
+      tier: "administration",
+    },
+    {
+      id: "vice-principal",
+      roleBn: "ভাইস-প্রিন্সিপাল",
+      roleEn: "Vice-Principal",
+      nameBn: "",
+      credentialBn: "",
+      tier: "administration",
+    },
+  ],
+
+  donation: {
+    accountName: "As-Salam Ideal Madrasah (AIM) Purbachal",
+    accountNumber: "",
+    bankName: "",
+    branchName: "Purbachal / Rupganj Branch",
+    bankFull: "",
+    mobileBankingLabel: "bKash / Nagad",
+    mobileBankingNumber: "01727-106009",
+    mobileBankingNumberBn: "০১৭২৭-১০৬০০৯",
   },
 
   developer: {
@@ -340,14 +392,551 @@ export const siteConfig = {
       enRegular: "/fonts/UbuntuSans.woff2",
     },
   },
+
+  // ---------------------------------------------------------------------------
+  // 9. MARKSHEET COLOR THEMES (Mirrors `src/app/globals.css` CSS variables)
+  // ---------------------------------------------------------------------------
+  marksheetThemes: {
+    semester: {
+      borderOuter: "#C5A059",
+      borderInner: "#C5A059",
+      surface: "#FDFBF7",
+      badgeBg: "#022C22",
+      badgeText: "#FFFDF7",
+      accentText: "#022C22",
+    },
+    ct: {
+      borderOuter: "#00695C",
+      borderInner: "#10B981",
+      borderSoft: "#6EE7B7",
+      surface: "#ECFDF5",
+      surfaceSubtle: "#F4FBF8",
+      badgeBg: "#00695C",
+      badgeText: "#FFFFFF",
+      accentText: "#00695C",
+    },
+    modelTest: {
+      primary: "#6D1B3B",
+      dark: "#4A1027",
+      accent: "#AD3B63",
+      borderSoft: "#E2B8C7",
+      surface: "#FCF2F5",
+      surfaceSubtle: "#FDF8FA",
+      badgeText: "#FEF3C7",
+    },
+  },
+};
+
+// -----------------------------------------------------------------------------
+// 10. OFFICIAL PROSPECTUS DATA (Single Source of Truth derived from siteConfig)
+// -----------------------------------------------------------------------------
+siteConfig.prospectus = {
+  hero: {
+    bismillahArabic: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+    nameBn: "আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল",
+    nameEn: "As-Salam Ideal Madrasah (AIM) Purbachal",
+    motto: "AIM For Ultimate Success",
+    ethos: "দল নিরপেক্ষ, কুসংস্কার ও রাজনীতিমুক্ত আদর্শ শিক্ষা প্রতিষ্ঠান।",
+    verse: {
+      labelBn: "পবিত্র কুরআনের বাণী",
+      labelEn: "Foundational Verse",
+      text: "“পড়ো তোমার রবের নামে, যিনি সৃষ্টি করেছেন”",
+      reference: "সূরা আল আলাক্ব, আয়াত-০১।",
+    },
+    hadith: {
+      labelBn: "হাদিসে নববী (সা.)",
+      labelEn: "Prophetic Hadith",
+      text: "“মানুষ যখন মারা যায় তখন তিনটি পথ ব্যতীত তার আমলের সকল পথ বন্ধ হয়ে যায়। সাদকায়ে জারিয়া, এমন ইলম যার মাধ্যমে উপকৃত হওয়া যায় অথবা নেক সন্তান যে তার জন্য দোয়া করে।”",
+      reference: "সহীহ মুসলিম-৪০৭৭ (ইফা)।",
+    },
+    quickNav: [
+      { id: "vision", labelBn: "অভিভাবকদের প্রতি ও লক্ষ্য" },
+      { id: "departments", labelBn: "বিভাগসমূহ" },
+      { id: "features", labelBn: "পাঠদান ও সুবিধাসমূহ" },
+      { id: "committee", labelBn: "পরিচালনা পর্ষদ" },
+      { id: "fees", labelBn: "বয়সসীমা ও ফি" },
+      { id: "policies", labelBn: "ভর্তি ও নিয়মাবলী" },
+      { id: "donation", labelBn: "যাকাত ও যোগাযোগ" },
+    ],
+  },
+
+  principalMessage: {
+    badge: {
+      bn: "প্রিন্সিপালের বাণী",
+      en: "Principal's Message",
+      ar: "كلمة المدير",
+    },
+    heading: {
+      bn: "দ্বীনি ও আধুনিক শিক্ষার সমন্বিত প্রয়াস",
+      en: "Harmonizing Sacred & Modern Education",
+      ar: "الجمع بين التعليم الشرعي والحديث",
+    },
+    principal: {
+      name: {
+        bn: "মোহাম্মদ তারেক হাসান মাদানী",
+        en: "Mohammad Tarek Hasan Madani",
+        ar: "محمد طارق حسن مدني",
+      },
+      designation: {
+        bn: "প্রিন্সিপাল",
+        en: "Principal",
+        ar: "مدير المدرسة",
+      },
+      photo: "",
+      signature: siteConfig.assets.principalSignature,
+    },
+    greeting: "আস-সালামু আলাইকুম।",
+    body: "সন্তানকে সুশিক্ষায় শিক্ষিত করে আদর্শ মানুষ হিসেবে গড়ে তোলা প্রত্যেক পিতা-মাতার পরম স্বপ্ন। বর্তমান শিক্ষা ব্যবস্থায় দ্বীনি ও আধুনিক শিক্ষার সমন্বয় অত্যন্ত প্রয়োজনীয়। কুরআন ও সুন্নাহর সঠিক শিক্ষা ছাড়া একজন সন্তানকে নৈতিক গুণাবলিসম্পন্ন মানুষ হিসেবে গড়ে তোলা সময়ের বড় চ্যালেঞ্জ। সময়ের এই চ্যালেঞ্জকে সামনে রেখে কুরআন-সুন্নাহর সঠিক পথনির্দেশনা এবং সমকালীন শিক্ষার মেলবন্ধনে আমরা গড়ে তুলেছি “আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল”। আমাদের উদ্দেশ্য আপনার সন্তানকে এমনভাবে গড়ে তোলা, যেন সে দ্বীনদারী ও আধুনিক যোগ্যতায় অনন্য হয়ে ওঠে। আমরা দৃঢ়ভাবে বিশ্বাস করি, দ্বীনি শিক্ষা ও আধুনিক জ্ঞানচর্চার এই সমন্বিত প্রয়াস আপনার সন্তানের সুসংহত ভবিষ্যৎ নির্মাণে সফল ভূমিকা রাখবে, ইন-শা-আল্লাহ।",
+  },
+
+  guardianAndVision: {
+    sectionTitleBn: "অভিভাবকদের প্রতি আহ্বান",
+    sectionSubtitleEn: "Guardian Message, Mission & Campus Environment",
+    guardianMessage: {
+      badgeBn: "সম্মানিত অভিভাবকবৃন্দ",
+      badgeEn: "Message for Guardians",
+      greeting: "আস-সালামু আলাইকুম।",
+      body: "সন্তানকে সুশিক্ষায় শিক্ষিত করে আদর্শ মানুষ হিসেবে গড়ে তোলা প্রত্যেক পিতা-মাতার পরম স্বপ্ন। বর্তমান শিক্ষা ব্যবস্থায় দ্বীনি ও আধুনিক শিক্ষার সমন্বয় অত্যন্ত প্রয়োজনীয়। কুরআন ও সুন্নাহর সঠিক শিক্ষা ছাড়া একজন সন্তানকে নৈতিক গুণাবলিসম্পন্ন মানুষ হিসেবে গড়ে তোলা সময়ের বড় চ্যালেঞ্জ। সময়ের এই চ্যালেঞ্জকে সামনে রেখে কুরআন-সুন্নাহর সঠিক পথনির্দেশনা এবং সমকালীন শিক্ষার মেলবন্ধনে আমরা গড়ে তুলেছি “আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল”। আমাদের উদ্দেশ্য আপনার সন্তানকে এমনভাবে গড়ে তোলা, যেন সে দ্বীনদারী ও আধুনিক যোগ্যতায় অনন্য হয়ে ওঠে। আমরা দৃঢ়ভাবে বিশ্বাস করি, দ্বীনি শিক্ষা ও আধুনিক জ্ঞানচর্চার এই সমন্বিত প্রয়াস আপনার সন্তানের সুসংহত ভবিষ্যৎ নির্মাণে সফল ভূমিকা রাখবে, ইন-শা-আল্লাহ।",
+    },
+    aimObjective: {
+      titleBn: "লক্ষ্য ও উদ্দেশ্য",
+      titleEn: "Aim & Objective",
+      text: "আল্লাহ তাআলার সন্তুষ্টি লাভে দ্বীনি ও আধুনিক শিক্ষার সমন্বয়ে শিক্ষার্থীকে সুচরিত্রবান ও আদর্শ মানুষ হিসেবে গড়ে তোলা।",
+    },
+    locationFeature: {
+      titleBn: "অবস্থানগত বৈশিষ্ট্য",
+      titleEn: "Campus Environment & Location",
+      text: "কোলাহলমুক্ত, মনোরম ও প্রাকৃতিক পরিবেশে ঘেরা পূর্বাচল সংলগ্ন কাজিরবাগ আবাসিক এলাকায় অবস্থিত “আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল”। যা পড়ালেখার জন্য সম্পূর্ণ নিরিবিলি ও স্বাস্থ্যকর।",
+      addressLine: siteConfig.address.prospectusBn,
+    },
+  },
+
+  departments: {
+    titleBn: "প্রতিষ্ঠানের বিভাগসমূহ",
+    subtitleEn: "Academic Departments & Specialized Programs",
+    programModes: ["আবাসিক", "অনাবাসিক", "ডে-কেয়ার"],
+    categories: [
+      { id: "all", labelBn: "সকল বিভাগ" },
+      { id: "hifz", labelBn: "কুরআন ও হিফজ" },
+      { id: "academic", labelBn: "ইবতেদায়ী ও মুতাওয়াসসিতা" },
+      { id: "special", labelBn: "বিশেষ কোর্স" },
+    ],
+    items: [
+      {
+        id: "pre-hifz",
+        numberBn: "০১",
+        category: "hifz",
+        titleBn: "প্রি-হিফজ বিভাগ",
+        subLabelBn: "কায়দা, আম্মাপারা, নাযেরা",
+        titleEn: "Pre-Hifz Department",
+        descriptionBn:
+          "প্রথম বছরে কোমলমতি শিশুদের কায়দা, আম্মাপারা, সম্পূর্ণ কুরআন, বিশুদ্ধ ও সাবলীলভাবে তিলাওয়াত সম্পন্ন করে হিফজের উপযোগী করে গড়ে তোলা হয়। পাশাপাশি তাদের বয়স উপযোগী বাংলা, ইংরেজি, আরবি ও গণিত শিক্ষা নিশ্চিত করা হয়।",
+        modes: ["আবাসিক", "অনাবাসিক", "ডে-কেয়ার"],
+        iconName: "BookOpen",
+      },
+      {
+        id: "hifz",
+        numberBn: "০২",
+        category: "hifz",
+        titleBn: "হিফজ বিভাগ",
+        subLabelBn: "সবক ও রিভিশন",
+        titleEn: "Hifzul Quran Department",
+        descriptionBn:
+          "প্রি-হিফজ বিভাগে নাযেরা সম্পন্নকারী শিক্ষার্থী ২ থেকে ৩ বছরের মধ্যে হিফজ সম্পন্ন করতে পারবে। হিফজের পাশাপাশি প্রতিটি ছাত্র জেনারেল বিষয়েও যথাযথ পারদর্শী হবে-ইনশাআল্লাহ্।",
+        modes: ["আবাসিক", "অনাবাসিক", "ডে-কেয়ার"],
+        iconName: "BookMarked",
+      },
+      {
+        id: "hifz-special",
+        numberBn: "০৩",
+        category: "hifz",
+        titleBn: "হিফজের বিশেষ শাখা",
+        subLabelBn: "নিবিড় তত্ত্বাবধানে দ্রুত হিফজ",
+        titleEn: "Accelerated Special Hifz Wing",
+        descriptionBn:
+          "বিশেষ পদ্ধতিতে নাযেরা সম্পন্ন করা একজন শিক্ষার্থী নিবিড় তত্ত্বাবধানে ছয় মাসেই হিফজ সম্পন্ন করতে সক্ষম হবে ইনশা-আল্লাহ্।",
+        modes: ["আবাসিক", "ডে-কেয়ার"],
+        iconName: "Sparkles",
+      },
+      {
+        id: "ibtedayi",
+        numberBn: "০৪",
+        category: "academic",
+        titleBn: "ইবতেদায়ী বিভাগ",
+        subLabelBn: "প্রাথমিক — প্লে, নার্সারি ও ১ম থেকে ৫ম শ্রেণি",
+        titleEn: "Ibtedayi (Primary) Department",
+        descriptionBn:
+          "সাধারণ ও দ্বীনি শিক্ষার চমৎকার সমন্বয়ে আধুনিক ও বিজ্ঞানসম্মত উপায়ে আনন্দঘন পরিবেশে পাঠদান, যা শিশুর মানসিক ও নৈতিক বিকাশ সুনিশ্চিত করে। আধুনিক সিলেবাসের পাশাপাশি বিশুদ্ধভাবে কুরআন ও হাদিস শিক্ষা এবং আরবি ও ইংরেজি ভাষায় মৌলিক যোগাযোগ দক্ষতা বৃদ্ধি করা হয়। এছাড়া ইবতেদায়ী সমাপনকারী শিক্ষার্থীর জন্য অন্তত ১/২ পারা কুরআন হিফজ সম্পন্ন করার বিশেষ সুযোগ রয়েছে।",
+        modes: ["আবাসিক", "অনাবাসিক", "ডে-কেয়ার"],
+        iconName: "GraduationCap",
+      },
+      {
+        id: "mutawassita",
+        numberBn: "০৫",
+        category: "academic",
+        titleBn: "মুতাওয়াসসিতা বিভাগ",
+        subLabelBn: "মাধ্যমিক — ৬ষ্ঠ থেকে ১০ম শ্রেণি",
+        titleEn: "Mutawassita (Secondary) Department",
+        descriptionBn:
+          "৬ষ্ঠ থেকে ১০ম শ্রেণি পর্যন্ত (এ বছর শুধু নবম শ্রেণি পর্যন্ত ভর্তি কার্যক্রম চলমান থাকবে)। পর্যায়ক্রমে শ্রেণি বৃদ্ধিসহ ডিজিটাল পদ্ধতিতে পাঠদান করানো হবে। স্বাভাবিক পাঠদানের পাশাপাশি সিলেবাস ভিত্তিক কুরআন ও হাদিস হিফজ করানো হবে।",
+        modes: ["আবাসিক", "অনাবাসিক", "ডে-কেয়ার"],
+        iconName: "School",
+      },
+      {
+        id: "arabic-special",
+        numberBn: "০৬",
+        category: "special",
+        titleBn: "বিশেষ কোর্স",
+        subLabelBn: "আরবি ভাষা শিক্ষার বিশেষ কোর্স",
+        titleEn: "Special Arabic Language Course",
+        descriptionBn:
+          "স্কুল থেকে আসা/স্কুলে অধ্যয়নরত শিক্ষার্থীদের বিশুদ্ধ ও সাবলীলভাবে আরবি পড়া, বোঝা এবং ব্যবহারিক যোগাযোগ দক্ষতা অর্জনের জন্য পরিচালিত বিশেষ কোর্স।",
+        modes: ["অনাবাসিক", "ডে-কেয়ার"],
+        iconName: "Languages",
+      },
+    ],
+  },
+
+  features: {
+    titleBn: "পাঠদান পদ্ধতি ও বিশেষ সুবিধাসমূহ",
+    subtitleEn: "Teaching Methodology & Campus Facilities",
+    academicGroup: {
+      titleBn: "একাডেমিক ও পাঠদান পদ্ধতি",
+      subtitleEn: "Academic & Teaching Methodology",
+      items: [
+        {
+          iconName: "GraduationCap",
+          text: "বিদেশি বিশ্ববিদ্যালয় থেকে ডিগ্রিপ্রাপ্ত, অভিজ্ঞ ও আন্তরিক শিক্ষকমণ্ডলী দ্বারা পাঠদান",
+        },
+        {
+          iconName: "Languages",
+          text: "আরবি ও ইংরেজি ক্লাস আরবি ও ইংরেজি ভার্সনে প্রদান",
+        },
+        {
+          iconName: "MonitorPlay",
+          text: "মাল্টিমিডিয়া ক্লাসরুমের সুবিধা ও প্রতি ক্লাসেই পূর্ব পাঠের পর্যালোচনা",
+        },
+        {
+          iconName: "PenTool",
+          text: "আরবি, বাংলা ও ইংরেজি হস্তলিপির নিয়মিত অনুশীলন",
+        },
+        {
+          iconName: "Laptop",
+          text: "শিক্ষার্থীদের কম্পিউটার প্রশিক্ষণের বিশেষ ব্যবস্থা",
+        },
+        {
+          iconName: "HeartHandshake",
+          text: "ছাত্র-ছাত্রীদেরকে মাতৃ স্নেহের সাথে ধৈর্যসহকারে পাঠদান",
+        },
+        {
+          iconName: "Award",
+          text: "মাসিক ক্লাস টেস্ট ও প্রতি সেমিস্টারে মডেল টেস্টের ব্যবস্থা; ভালো ফলাফলের জন্য পুরস্কারের মাধ্যমে উৎসাহ প্রদান",
+        },
+        {
+          iconName: "Mic",
+          text: "প্রতিভা বিকাশের জন্য সাপ্তাহিক বক্তৃতা প্রশিক্ষণ (আঞ্জুমানে — প্রতি শনিবার বাধ্যতামূলক), বাৎসরিক সাংস্কৃতিক অনুষ্ঠান ও পুরস্কারের ব্যবস্থা",
+        },
+        {
+          iconName: "Library",
+          text: "উন্মুক্ত পড়াশোনার জন্য আলাদা পাঠাগারের সু-ব্যবস্থা ও ষান্মাসিক/বাৎসরিক শিক্ষা সফরের সু-ব্যবস্থা",
+        },
+      ],
+    },
+    campusGroup: {
+      titleBn: "ক্যাম্পাস, নিরাপত্তা ও শিক্ষার্থী কল্যাণ",
+      subtitleEn: "Campus, Security & Student Care",
+      items: [
+        {
+          iconName: "ShieldCheck",
+          text: "সার্বক্ষণিক সিসি ক্যামেরা দ্বারা পর্যবেক্ষণ ও সার্বক্ষণিক নিরাপত্তা প্রহরীর ব্যবস্থা",
+        },
+        {
+          iconName: "Bus",
+          text: "আইপিএস / জেনারেটর সুবিধা ও নিজস্ব পরিবহনের ব্যবস্থা",
+        },
+        {
+          iconName: "Stethoscope",
+          text: "আবাসিক ছাত্রদের সার্বক্ষণিক প্রাথমিক চিকিৎসার সু-ব্যবস্থা",
+        },
+        {
+          iconName: "Dumbbell",
+          text: "দক্ষ প্রশিক্ষক দ্বারা নিয়মিত শরীর চর্চা/এসেম্বলির ব্যবস্থা ও মানসিক বিকাশে নিয়মিত খেলাধুলা ও বিনোদনের ব্যবস্থা",
+        },
+        {
+          iconName: "Globe",
+          text: "অনলাইন ভিত্তিক ছাত্র-ছাত্রীর বিভিন্ন প্রোগ্রাম সম্প্রচার ও নিজস্ব ওয়েব-সাইটে ফলাফলসহ যাবতীয় বিষয় সম্প্রচার",
+        },
+        {
+          iconName: "Users",
+          text: "অভিভাবকদের সাথে নিয়মিত মতবিনিময় সভার আয়োজন",
+        },
+        {
+          iconName: "HandHeart",
+          text: "বিভিন্ন স্পন্সরের মাধ্যমে এতিমদের জন্য সম্পূর্ণ ফ্রি এর ব্যবস্থা",
+        },
+      ],
+    },
+  },
+
+  governingBody: {
+    titleBn: "পরিচালনা পর্ষদ",
+    subtitleEn: "Governing Body & Institutional Leadership",
+    subtitleBn:
+      "আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল-এর নীতি-নির্ধারণ ও সুশৃঙ্খল পরিচালনায় নিয়োজিত সম্মানিত দায়িত্বশীলবৃন্দ",
+    members: siteConfig.governingBody,
+  },
+
+  feeStructure: {
+    titleBn: "শ্রেণিভিত্তিক বয়সসীমা ও একাডেমিক ফি",
+    subtitleEn: "Class-Wise Age Limit & Academic Fee Structure",
+    headers: [
+      "শ্রেণি",
+      "বয়স",
+      "সেশন (নতুন)",
+      "সেশন (পুরাতন)",
+      "মাসিক বেতন (নতুন)",
+      "মোট (নতুন)",
+      "মোট (পুরাতন)",
+    ],
+    rows: [
+      {
+        className: "প্লে",
+        age: "৪ (চার) বছর",
+        sessionNew: "৫৬০০/-",
+        sessionOld: "—",
+        monthlyNew: "৮০০/-",
+        totalNew: "—",
+        totalOld: "—",
+      },
+      {
+        className: "নার্সারি",
+        age: "৫ (পাঁচ) বছর",
+        sessionNew: "৫৬০০/-",
+        sessionOld: "৪৫০০/-",
+        monthlyNew: "৮০০/-",
+        totalNew: "৬৪০০/-",
+        totalOld: "৫৪০০/-",
+      },
+      {
+        className: "গ্রেড ওয়ান",
+        age: "৬ (ছয়) বছর",
+        sessionNew: "৫৬০০/-",
+        sessionOld: "৪৫০০/-",
+        monthlyNew: "১১০০/-",
+        totalNew: "৬৭০০/-",
+        totalOld: "৫৭০০/-",
+      },
+      {
+        className: "গ্রেড টু",
+        age: "৭ (সাত) বছর",
+        sessionNew: "৫৬০০/-",
+        sessionOld: "৪৫০০/-",
+        monthlyNew: "১১০০/-",
+        totalNew: "৬৭০০/-",
+        totalOld: "৫৭০০/-",
+      },
+      {
+        className: "গ্রেড থ্রি",
+        age: "৮ (আট) বছর",
+        sessionNew: "৫৬০০/-",
+        sessionOld: "৪৫০০/-",
+        monthlyNew: "১২০০/-",
+        totalNew: "৬৮০০/-",
+        totalOld: "৫৮০০/-",
+      },
+      {
+        className: "গ্রেড ফোর",
+        age: "৯ (নয়) বছর",
+        sessionNew: "৫৬০০/-",
+        sessionOld: "৪৫০০/-",
+        monthlyNew: "১২০০/-",
+        totalNew: "৬৮০০/-",
+        totalOld: "৫৮০০/-",
+      },
+      {
+        className: "গ্রেড ফাইভ",
+        age: "১০ (দশ) বছর",
+        sessionNew: "৫৬০০/-",
+        sessionOld: "৪৫০০/-",
+        monthlyNew: "১৩০০/-",
+        totalNew: "৬৯০০/-",
+        totalOld: "৫৯০০/-",
+      },
+      {
+        className: "স্ট্যান্ডার্ড সিক্স",
+        age: "১১ (এগার) বছর",
+        sessionNew: "৫৬০০/-",
+        sessionOld: "৪৫০০/-",
+        monthlyNew: "১৪০০/-",
+        totalNew: "৭০০০/-",
+        totalOld: "৬০০০/-",
+      },
+      {
+        className: "স্ট্যান্ডার্ড সেভেন",
+        age: "১২ (বার) বছর",
+        sessionNew: "৫৬০০/-",
+        sessionOld: "৪৫০০/-",
+        monthlyNew: "১৪০০/-",
+        totalNew: "৭০০০/-",
+        totalOld: "৬০০০/-",
+      },
+      {
+        className: "স্ট্যান্ডার্ড এইট",
+        age: "১৩ (তের) বছর",
+        sessionNew: "৫৬০০/-",
+        sessionOld: "৪৫০০/-",
+        monthlyNew: "১৫০০/-",
+        totalNew: "৭১০০/-",
+        totalOld: "৬১০০/-",
+      },
+      {
+        className: "স্ট্যান্ডার্ড নাইন",
+        age: "১৪ (চৌদ্দ) বছর",
+        sessionNew: "৫৬০০/-",
+        sessionOld: "৪৫০০/-",
+        monthlyNew: "১৫০০/-",
+        totalNew: "৭১০০/-",
+        totalOld: "৬১০০/-",
+      },
+      {
+        className: "বিশেষ ক্লাস",
+        age: "—",
+        sessionNew: "৫৬০০/-",
+        sessionOld: "৪৫০০/-",
+        monthlyNew: "১৫০০/-",
+        totalNew: "৭১০০/-",
+        totalOld: "৬১০০/-",
+      },
+      {
+        className: "প্রি-হিফজ",
+        age: "৬-৮ (ছয়-আট) বছর",
+        sessionNew: "৫৬০০/-",
+        sessionOld: "৪৫০০/-",
+        monthlyNew: "১৫০০/-",
+        totalNew: "৭১০০/-",
+        totalOld: "৬১০০/-",
+      },
+      {
+        className: "হিফজ",
+        age: "৯-১০ (নয়-দশ) বছর",
+        sessionNew: "৫৬০০/-",
+        sessionOld: "৪৫০০/-",
+        monthlyNew: "১৫০০/-",
+        totalNew: "৭১০০/-",
+        totalOld: "৬১০০/-",
+      },
+    ],
+    additionalFees: [
+      { label: "ভর্তি ফরম ফি (সকল শ্রেণিতে)", amount: "১৫০/-" },
+      { label: "লাইব্রেরি ফি", amount: "১০০/-" },
+      { label: "সফটওয়্যার চার্জ (মাসিক)", amount: "৩০/-" },
+      { label: "আবাসিক খাবার বাবদ", amount: "৪০০০/-" },
+    ],
+    lateFeeNote:
+      "বি.দ্র: প্রতি মাসের ১৫ তারিখের মধ্যে বেতন পরিশোধ করতে হবে। ১৫ তারিখের পর পরিশোধ করলে ১৫০৳ বিলম্ব ফি এবং ২ বা ততোধিক মাস বকেয়া থাকলে ২০০৳ বিলম্ব ফি প্রযোজ্য হবে।",
+  },
+
+  policies: {
+    titleBn: "ভর্তি, পোশাক ও নিয়মাবলী",
+    subtitleEn: "Admission Requirements, Uniform & Institutional Rules",
+    sections: [
+      {
+        id: "admission-docs",
+        titleBn: "আবেদনের সাথে যা দিতে হবে",
+        titleEn: "Required Documents for Admission",
+        iconName: "FileCheck2",
+        type: "list",
+        items: [
+          "সদ্য তোলা দুই কপি পাসপোর্ট সাইজের রঙিন ছবি",
+          "জন্মসনদ পত্রের ফটোকপি",
+          "ইয়াতিম শিক্ষার্থীদের জন্য ইয়াতিম সনদপত্র আবশ্যক",
+          "পিতা-মাতার এনআইডি কার্ডের ফটোকপি ও ১ কপি ছবি",
+        ],
+      },
+      {
+        id: "uniform",
+        titleBn: "ইউনিফর্ম (প্রাতিষ্ঠানিক পোশাক)",
+        titleEn: "Institutional Dress Code",
+        iconName: "Shirt",
+        type: "uniform",
+        items: [
+          {
+            group: "বালিকা (ছোট)",
+            details:
+              "আকাশী কালার গোল জামা, বেগুনি কালার সেলোয়ার ও হিজাব, কেস (সাদা) ও আই.ডি. কার্ড।",
+            winter: "শীতকালীন: নেভি ব্লু সুয়েটার",
+          },
+          {
+            group: "বালিকা (বড়)",
+            details:
+              "কালো বোরকা ও হিজাব, হাত-পা মোজা, কেস (সাদা) ও আই.ডি. কার্ড।",
+            winter: "শীতকালীন: নেভি ব্লু সুয়েটার",
+          },
+        ],
+      },
+      {
+        id: "residential-rules",
+        titleBn: "আবাসিক ছাত্রদের অবশ্য করণীয়",
+        titleEn: "Mandatory Rules for Residential Students",
+        iconName: "Home",
+        type: "list",
+        items: [
+          "কোনো প্রকার তর্ক-বিতর্ক বা ঝগড়ায় লিপ্ত হওয়া যাবে না; সমস্যা হলে সাথে সাথেই দায়িত্বশীলকে অবহিত করতে হবে।",
+          "শিক্ষার্থীদের কাছে টাকা-পয়সা, মোবাইল বা কোনো প্রকার ইলেকট্রনিক ডিভাইস রাখা সম্পূর্ণ নিষেধ; অনুমতি ব্যতীত পাঠ্যক্রমের বাইরের বই-পুস্তক রাখা যাবে না।",
+          "নির্ধারিত 'গেট পাস' ছাড়া ক্যাম্পাস ত্যাগ করা যাবে না।",
+          "জামাআতের সাথে পাঁচ ওয়াক্ত সালাত আদায় ও নিয়মিত তালিম/আমলে উপস্থিত থাকা বাধ্যতামূলক।",
+          "নিজের বিছানা, কাপড়-চোপড় ও অন্যান্য জিনিস সর্বদা পরিষ্কার-পরিচ্ছন্ন রাখা এবং মাদ্রাসার নির্ধারিত সময়সূচি মেনে চলা।",
+        ],
+      },
+      {
+        id: "visiting-guardian-rules",
+        titleBn:
+          "আবাসিক ছাত্রদের সাথে সাক্ষাতের নিয়মাবলী ও অভিভাবকদের জন্য জ্ঞাতব্য বিষয়সমূহ",
+        titleEn: "Visiting Hours & Guidelines for Guardians",
+        iconName: "Users",
+        type: "list",
+        items: [
+          "সাক্ষাতের সময়: শুধু আসর থেকে মাগরিব পর্যন্ত (মহিলা অভিভাবকদের শালীন পোশাকে আসা বাঞ্ছনীয়, গেটে পরিচয় লিপিবদ্ধ করতে হবে, অনুমতি ছাড়া বাইরে বা নির্ধারিত মাসিক ছুটি ও জরুরি প্রয়োজন ছাড়া বাড়ি নেওয়া যাবে না)।",
+          "অনাবাসিক শিক্ষার্থীদের ক্লাস শুরুর অন্তত ২০ মিনিট পূর্বে প্রতিষ্ঠানে পৌঁছে দিন; প্রতিদিনের পড়া ও বাড়ির কাজ নিয়মিত তদারকি করুন।",
+          "বিনা অনুমতিতে ক্লাসে অনুপস্থিত থাকা যাবে না; প্রয়োজনে পূর্বেই ছুটি মঞ্জুর করে নিন।",
+          "শুক্রবার ও শনিবার প্রাতিষ্ঠানিক শ্রেণি কার্যক্রম বন্ধ থাকবে। তবে শনিবারের সাপ্তাহিক বক্তৃতা প্রশিক্ষণে (আঞ্জুমানে) শিক্ষার্থীদের অংশগ্রহণ বাধ্যতামূলক।",
+          "পূর্বানুমতি ছাড়া আবাসিক শিক্ষার্থী ক্যাম্পাস ত্যাগ করলে বা গুরুতর শৃঙ্খলাভঙ্গ করলে প্রাতিষ্ঠানিক নিয়মানুযায়ী ব্যবস্থা/ভর্তি বাতিল হতে পারে।",
+        ],
+      },
+    ],
+  },
+
+  donationAndContact: {
+    donation: {
+      titleBn: "যাকাত ও সাদাকাহ তহবিল",
+      titleEn: "Zakat & Sadaqah Fund",
+      appealBn:
+        "আপনার যাকাত/যাকাতের অংশবিশেষ মাদ্রাসায় দান করুন — ইয়াতিম/অসহায়/দরিদ্র মেধাবী শিক্ষার্থীদের সাহায্যে এগিয়ে আসুন।",
+      ...siteConfig.donation,
+    },
+    contact: {
+      titleBn: "ঠিকানা ও যোগাযোগ",
+      titleEn: "Address & Official Contact",
+      addressBn: siteConfig.address.prospectusBn,
+      phonesEn: siteConfig.contacts.phone,
+      phonesBn: siteConfig.contacts.phoneBn,
+      websiteLabel: `www.${siteConfig.contacts.domain}`,
+      websiteUrl: siteConfig.contacts.website,
+      email: siteConfig.contacts.email,
+      facebookLabel: siteConfig.socials.facebookLabel || "aim purbachal",
+      facebookUrl: siteConfig.socials.facebook,
+      youtubeLabel: siteConfig.socials.youtubeLabel || "aim purbachal",
+      youtubeUrl: siteConfig.socials.youtube,
+    },
+  },
 };
 
 /**
- * Localized helper function to retrieve translated field cleanly
- * @param {Object|string} fieldObject - e.g. siteConfig.name
- * @param {string} lang - 'bn' | 'en' | 'ar'
- * @param {string} fallback - 'bn'
- * @returns {string}
+- Localized helper function to retrieve translated field cleanly
+- @param {Object|string} fieldObject - e.g. siteConfig.name
+- @param {string} lang - 'bn' | 'en' | 'ar'
+- @param {string} fallback - 'bn'
+- @returns {string}
  */
 export function getSiteText(fieldObject, lang = "bn", fallback = "bn") {
   if (!fieldObject) return "";
@@ -356,8 +945,8 @@ export function getSiteText(fieldObject, lang = "bn", fallback = "bn") {
 }
 
 /**
- * Builds Next.js App Router metadata dynamically from siteConfig.
- * @param {Object} [overrides]
+- Builds Next.js App Router metadata dynamically from siteConfig.
+- @param {Object} [overrides]
  */
 export function getSiteMetadata(overrides = {}) {
   const baseUrl = siteConfig.seo.siteUrl;
@@ -384,7 +973,8 @@ export function getSiteMetadata(overrides = {}) {
       },
     },
     openGraph: {
-      title: typeof title === "string" ? title : siteConfig.seo.defaultTitle,
+      title:
+        typeof title === "string" ? title : siteConfig.seo.defaultTitle,
       description,
       url: baseUrl,
       siteName: siteConfig.name.headerEn,
@@ -412,8 +1002,8 @@ export function getSiteMetadata(overrides = {}) {
 }
 
 /**
- * Resolves `{{path.to.value}}` placeholders inside locale strings using siteConfig.
- * Example: "{{name.headerBn}} মেনু" -> "আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল মেনু"
+- Resolves `{{path.to.value}}` placeholders inside locale strings using siteConfig.
+- Example: "{{name.headerBn}} মেনু" -> "আস সালাম আইডিয়াল মাদরাসা (এইম) পূর্বাচল মেনু"
  */
 export function interpolateSiteTokens(value) {
   if (typeof value !== "string" || !value.includes("{{")) {

@@ -171,6 +171,52 @@ export function normalizeSubjectKey(name) {
     .trim();
 }
 
+export const CLASS_FOUR_EXCLUDED_BGS_NAMES = [
+  "বাংলাদেশ ও বিশ্বপরিচয়",
+  "বাংলাদেশ ও বিশ্ব পরিচয়",
+  "বাউবি",
+];
+
+export function isClassFour(className) {
+  if (!className) return false;
+  const norm = toEnglishDigits(String(className))
+    .normalize("NFC")
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .trim()
+    .toLowerCase();
+  return (
+    norm === "চতুর্থ" ||
+    norm === "৪র্থ" ||
+    norm === "4" ||
+    norm === "four" ||
+    norm === "class 4" ||
+    norm === "class four" ||
+    norm === "grade 4" ||
+    norm === "grade four" ||
+    norm === "4th"
+  );
+}
+
+export function isBgsSubject(subjectOrItem) {
+  const raw = extractSubjectName(subjectOrItem);
+  if (!raw) return false;
+  const trimmed = raw
+    .normalize("NFC")
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return (
+    trimmed === "বাউবি" ||
+    trimmed === "বাংলাদেশ ও বিশ্বপরিচয়" ||
+    trimmed === "বাংলাদেশ ও বিশ্ব পরিচয়" ||
+    /^বাংলাদেশ\s*ও\s*বিশ্ব\s*পরিচয়$/u.test(trimmed)
+  );
+}
+
+export function isExcludedSubjectForClass(subjectOrItem, className) {
+  return isClassFour(className) && isBgsSubject(subjectOrItem);
+}
+
 /**
  * Resolves the canonical ordered subject list for a given class.
  * Prefers dynamic `/api/syllabus` data (`syllabusMap[className]`) and falls back
@@ -190,7 +236,9 @@ export function getOrderedSubjectsForClass(className, syllabusMap = null) {
       : null;
 
   const sourceList = dynamicList || DEFAULT_CLASS_SUBJECTS[key] || [];
-  return sourceList.map(extractSubjectName).filter(Boolean);
+  return sourceList
+    .map(extractSubjectName)
+    .filter((subj) => Boolean(subj) && !isExcludedSubjectForClass(subj, key));
 }
 
 /**
@@ -211,13 +259,19 @@ export function sortSubjectsByClassOrder(
   syllabusMap = null,
   getSubjectName = (item) => extractSubjectName(item),
 ) {
-  if (!Array.isArray(items) || items.length <= 1) {
-    return Array.isArray(items) ? [...items] : [];
+  if (!Array.isArray(items)) return [];
+
+  const filteredItems = className
+    ? items.filter((item) => !isExcludedSubjectForClass(getSubjectName(item), className))
+    : [...items];
+
+  if (filteredItems.length <= 1) {
+    return filteredItems;
   }
 
   const orderedSubjects = getOrderedSubjectsForClass(className, syllabusMap);
   if (orderedSubjects.length === 0) {
-    return [...items];
+    return filteredItems;
   }
 
   const exactIndexMap = new Map();
@@ -260,7 +314,7 @@ export function sortSubjectsByClassOrder(
     return Number.MAX_SAFE_INTEGER;
   };
 
-  return items
+  return filteredItems
     .map((item, originalIndex) => ({
       item,
       rank: getRank(item),

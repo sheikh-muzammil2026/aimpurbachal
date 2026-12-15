@@ -3,12 +3,18 @@
 import siteConfig from "@/config/siteConfig";
 import Image from "next/image";
 import PrintInstitutionalHeader from "@/components/shared/print/PrintInstitutionalHeader";
+import { useLanguage } from "@/context/LanguageContext";
+import { localizeClassName, localizeExamName } from "@/lib/resultCalculations";
+import { toLocalizedDigits } from "@/lib/studentUtils";
 
 export default function RoutinePreview({ routine }) {
+  const { t, language, dir } = useLanguage();
+  const ld = (v) => toLocalizedDigits(v, language);
+
   if (!routine) {
     return (
-      <div className="p-8 text-center text-gray-500 font-medium">
-        কোনো প্রিভিউ ডেটা পাওয়া যায়নি!
+      <div className="p-8 text-center text-slate-500 dark:text-text-muted font-medium">
+        {t("examResults.routine.noPreviewData")}
       </div>
     );
   }
@@ -30,24 +36,24 @@ export default function RoutinePreview({ routine }) {
   const textSizeClass = getDynamicTextSize();
 
   return (
-    <div className="bg-white p-4 max-w-[1400px] mx-auto shadow-sm rounded-lg border border-gray-100">
+    <div dir={dir} className="exam-result-card bg-white dark:bg-surface-card p-4 max-w-[1400px] mx-auto shadow-sm rounded-lg border border-slate-200 dark:border-border-soft">
       {/* Non-Printable Action Header */}
-      <div className="flex justify-between items-center mb-4 print:hidden bg-gray-50 border border-gray-200 p-4 rounded-md">
+      <div className="flex justify-between items-center mb-4 print:hidden bg-slate-50 dark:bg-surface-subtle border border-slate-200 dark:border-border-soft p-4 rounded-md">
         <div>
-          <h2 className="font-bold text-gray-800 text-lg">
-            রুটিন লাইভ প্রিভিউ
+          <h2 className="font-bold text-primary-dark dark:text-accent-soft text-lg">
+            {t("examResults.routine.previewTitle")}
           </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
-            প্রিন্ট বা পিডিএফ ডাউনলোডের আগে প্রিভিউ দেখে নিন
+          <p className="text-xs text-slate-500 dark:text-text-muted mt-0.5">
+            {t("examResults.routine.previewSubtitle")}
           </p>
         </div>
         {/* Print and Download Buttons */}
         <div className="flex items-center gap-3">
           <button
             onClick={handlePrint}
-            className="flex items-center gap-2 cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-md shadow-sm transition-all text-sm active:scale-95"
+            className="flex items-center gap-2 cursor-pointer bg-primary hover:bg-primary-hover dark:bg-accent dark:hover:bg-accent-hover text-white font-semibold px-5 py-2.5 rounded-md shadow-sm transition-all text-sm active:scale-95"
           >
-            <span>🖨️</span> Print
+            <span>🖨️</span> {t("examResults.common.print")}
           </button>
         </div>
       </div>
@@ -55,7 +61,8 @@ export default function RoutinePreview({ routine }) {
       {/* Printable Routine Layout */}
       <div
         id="printable"
-        className="p-2 print:p-0 w-full mx-auto flex flex-col justify-between min-h-[90vh] print:min-h-[190mm]"
+        dir={dir}
+        className="print-paper-sheet p-2 print:p-0 w-full mx-auto flex flex-col justify-between min-h-[90vh] print:min-h-[190mm] rounded-sm"
       >
         <div>
           {/* Header with separate Logo and Banner */}
@@ -74,12 +81,14 @@ export default function RoutinePreview({ routine }) {
           {/* Title Header */}
           <div className="text-center mb-3 space-y-0.5">
             <h3 className="text-xs md:text-sm font-bold text-gray-800">
-              <span>{routine.examTitle}</span> -{" "}
-              {(routine.gregorianYear || "").split(/[-–/]/)[0].trim()} ঈসায়ী /{" "}
-              {(routine.hijriYear || "").split(/[-–/]/)[0].trim()} হি
+              <span>{localizeExamName(routine.examTitle, language)}</span> -{" "}
+              {ld((routine.gregorianYear || "").split(/[-–/]/)[0].trim())}{" "}
+              {t("examResults.routine.gregorianSuffix")} /{" "}
+              {ld((routine.hijriYear || "").split(/[-–/]/)[0].trim())}{" "}
+              {t("examResults.routine.hijriSuffix")}
             </h3>
             <h2 className="text-xl md:text-2xl font-black text-gray-900 leading-tight">
-              পরীক্ষার রুটিন
+              {t("examResults.routine.examRoutineHeading")}
             </h2>
           </div>
 
@@ -91,19 +100,19 @@ export default function RoutinePreview({ routine }) {
                   <th
                     className={`border border-gray-800 text-center w-[60px] md:w-[80px] ${textSizeClass}`}
                   >
-                    শ্রেণি
+                    {t("examResults.common.class")}
                   </th>
                   {routine.dates?.map((d) => (
                     <th
                       key={d.id}
                       className={`border border-gray-800 text-center ${textSizeClass}`}
                     >
-                      <div className="truncate">{d.gregorian || "—"}</div>
+                      <div className="truncate">{d.gregorian ? ld(d.gregorian) : "—"}</div>
                       <div className="mt-0.5 font-semibold text-gray-800 truncate">
                         {d.day}
                       </div>
                       <hr className="border-gray-800 my-0.5" />
-                      <div className="font-bold truncate">{d.hijri || "—"}</div>
+                      <div className="font-bold truncate">{d.hijri ? ld(d.hijri) : "—"}</div>
                     </th>
                   ))}
                 </tr>
@@ -114,7 +123,7 @@ export default function RoutinePreview({ routine }) {
                     <td
                       className={`border border-gray-800 font-bold bg-gray-100 text-center print:bg-gray-100 ${textSizeClass}`}
                     >
-                      {row.class || row.jamaat}
+                      {localizeClassName(row.class || row.jamaat, language)}
                     </td>
                     {routine.dates?.map((d) => (
                       <td
@@ -131,13 +140,13 @@ export default function RoutinePreview({ routine }) {
           </div>
 
           {/* Note Footer */}
-          <div className="mt-3 p-1.5 border-l-4 text-center border-gray-800 bg-gray-50 text-[11px] print:text-[10px] font-semibold text-gray-900 leading-snug print:bg-transparent print:p-0 print:border-none space-y-0.5">
+          <div className="mt-3 p-1.5 border-s-4 text-center border-gray-800 bg-gray-50 text-[11px] print:text-[10px] font-semibold text-gray-900 leading-snug print:bg-transparent print:p-0 print:border-none space-y-0.5">
             <p>
-              বিশেষ দ্রষ্টব্য: সকল বিভাগের পরীক্ষার সময়{" "}
+              {t("examResults.routine.noteBannerPrefix")}{" "}
               <span className="text-amber-600">
-                সকাল ৯:০০ থেকে ১১:৩০ মিনিট{" "}
+                {t("examResults.routine.noteBannerTime")}
               </span>{" "}
-              পর্যন্ত।
+              {t("examResults.routine.noteBannerSuffix")}
             </p>
           </div>
         </div>
@@ -154,7 +163,7 @@ export default function RoutinePreview({ routine }) {
               className="absolute -top-4 right-14 h-9 w-17 object-contain mix-blend-multiply contrast-[800%] brightness-[80%] grayscale -rotate-45"
             />
             <div className="border-t border-gray-800 pt-1 font-bold text-xs text-gray-900 max-w-[100px] mx-auto">
-              প্রিন্সিপাল
+              {t("examResults.common.principal")}
             </div>
           </div>
         </div>

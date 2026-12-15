@@ -18,9 +18,10 @@ export function getExpressBaseUrl() {
 /**
  * Retrieves the currently authenticated user session on the Next.js server
  * (for Server Components & Server Actions).
- * Wrapped in React.cache() so layout.js + page.jsx deduplicate auth within a single render.
+ * Wrapped in React.cache() so Layout + Page + child Server Components share
+ * a single session lookup per server request.
  */
-export const getServerAuthUser = cache(async () => {
+export const getServerAuthUser = cache(async function getServerAuthUser() {
   try {
     const reqHeaders = await headers();
     const session = await auth.api.getSession({ headers: reqHeaders });
@@ -29,33 +30,6 @@ export const getServerAuthUser = cache(async () => {
     console.warn("getServerAuthUser warning:", err?.message || err);
     return null;
   }
-});
-
-/**
- * Retrieves the live user record (merged with synced image & permissions) on the server,
- * deduplicated per request via React.cache() and tag-cached for 60s across navigations
- * (immediately expired via updateTag("user-profile") on profile/role/permission mutations).
- */
-export const getServerLiveUser = cache(async () => {
-  const sessionUser = await getServerAuthUser();
-  if (!sessionUser?.email) return sessionUser;
-
-  const emailLower = String(sessionUser.email).trim().toLowerCase();
-  const meRes = await expressGet("/api/user/me", {
-    params: { email: sessionUser.email },
-    user: sessionUser,
-    revalidate: 60,
-    tags: ["user-profile", `user-${emailLower}`],
-    fallback: null,
-  });
-
-  if (meRes?.success && meRes?.user) {
-    return {
-      ...sessionUser,
-      ...meRes.user,
-    };
-  }
-  return sessionUser;
 });
 
 /**
@@ -77,7 +51,8 @@ function buildHeaders(user, extraHeaders = {}) {
 }
 
 /**
- * Appends query parameters cleanly onto an Express API path.
+ * Appends query parameters cleanly onto an Express API path with deterministic key order
+ * so identical queries always produce identical cache/memoization keys.
  */
 function buildUrl(path, params) {
   const base = getExpressBaseUrl();
@@ -85,7 +60,9 @@ function buildUrl(path, params) {
   const url = new URL(`${base}${normalizedPath}`);
 
   if (params && typeof params === "object") {
-    for (const [key, value] of Object.entries(params)) {
+    const sortedKeys = Object.keys(params).sort();
+    for (const key of sortedKeys) {
+      const value = params[key];
       if (value !== undefined && value !== null && value !== "") {
         url.searchParams.set(key, String(value));
       }
@@ -95,8 +72,65 @@ function buildUrl(path, params) {
 }
 
 /**
+ * Internal per-request deduplicated GET executor.
+ * Intentionally omits AbortController.signal so Next.js 16 native fetch
+ * Request Memoization & persistent Data Cache stay active.
+ */
+const memoizedExpressFetch = cache(
+  async (url, userEmail, userRole, cacheMode, revalidateKey, tagsKey) => {
+    const user =
+      userEmail || userRole ? { email: userEmail, role: userRole } : null;
+    const fetchOptions = {
+      method: "GET",
+      headers: buildHeaders(user),
+    };
+
+    const hasRevalidate = revalidateKey !== "";
+    const parsedTags = tagsKey ? tagsKey.split(",") : [];
+
+    if (hasRevalidate || parsedTags.length > 0) {
+      fetchOptions.next = {};
+      if (hasRevalidate) {
+        fetchOptions.next.revalidate = Number(revalidateKey);
+      }
+      if (parsedTags.length > 0) {
+        fetchOptions.next.tags = parsedTags;
+      }
+    } else {
+      fetchOptions.cache = cacheMode;
+    }
+
+    try {
+      const res = await fetch(url, fetchOptions);
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        return {
+          __ok: false,
+          status: res.status,
+          data,
+        };
+      }
+      return {
+        __ok: true,
+        status: res.status,
+        data,
+      };
+    } catch (error) {
+      console.error(`expressGet error [${url}]:`, error?.message || error);
+      return {
+        __ok: false,
+        status: 503,
+        data: null,
+        __networkError: true,
+      };
+    }
+  },
+);
+
+/**
  * Server-only GET helper for Next.js Server Components.
- * Supports Next.js fetch caching (`revalidate`, `tags`, or `cache: "no-store"`).
+ * Supports Next.js fetch caching (`revalidate`, `tags`, or `cache: "no-store"`),
+ * plus automatic in-render deduplication via React.cache() and Next.js fetch memoization.
  */
 export async function expressGet(
   path,
@@ -104,60 +138,56 @@ export async function expressGet(
     params,
     revalidate,
     tags,
-    cache = "no-store",
+    cache: cacheMode = "no-store",
     user = null,
     withAuth = false,
-    timeoutMs = 10000,
     fallback = null,
-  } = {}
+  } = {},
 ) {
   const activeUser = user || (withAuth ? await getServerAuthUser() : null);
   const url = buildUrl(path, params);
 
-  const fetchOptions = {
-    method: "GET",
-    headers: buildHeaders(activeUser),
-  };
+  const userEmail = activeUser?.email || "";
+  const userRole = activeUser?.role ? String(activeUser.role).toLowerCase() : "";
+  const revalidateKey = typeof revalidate === "number" ? String(revalidate) : "";
+  const tagsKey =
+    Array.isArray(tags) && tags.length > 0
+      ? [...new Set(tags)].sort().join(",")
+      : "";
 
-  if (typeof revalidate === "number" || (Array.isArray(tags) && tags.length > 0)) {
-    fetchOptions.next = {};
-    if (typeof revalidate === "number") fetchOptions.next.revalidate = revalidate;
-    if (Array.isArray(tags) && tags.length > 0) fetchOptions.next.tags = tags;
-  } else {
-    fetchOptions.cache = cache;
-  }
+  const result = await memoizedExpressFetch(
+    url,
+    userEmail,
+    userRole,
+    cacheMode,
+    revalidateKey,
+    tagsKey,
+  );
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  fetchOptions.signal = controller.signal;
-
-  try {
-    const res = await fetch(url, fetchOptions);
-    const data = await res.json().catch(() => null);
-    if (!res.ok) {
-      return fallback !== null
-        ? fallback
-        : {
-            success: false,
-            status: res.status,
-            message: data?.message || data?.error || `Request failed (${res.status})`,
-            data: null,
-          };
+  if (!result.__ok) {
+    if (fallback !== null) {
+      return fallback;
     }
-    return data;
-  } catch (error) {
-    console.error(`expressGet error [${path}]:`, error?.message || error);
-    return fallback !== null
-      ? fallback
-      : {
-          success: false,
-          status: 503,
-          message: "ব্যাকএন্ড সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি।",
-          data: null,
-        };
-  } finally {
-    clearTimeout(timer);
+    if (result.__networkError) {
+      return {
+        success: false,
+        status: 503,
+        message: "ব্যাকএন্ড সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি।",
+        data: null,
+      };
+    }
+    return {
+      success: false,
+      status: result.status,
+      message:
+        result.data?.message ||
+        result.data?.error ||
+        `Request failed (${result.status})`,
+      data: null,
+    };
   }
+
+  return result.data;
 }
 
 /**
@@ -172,12 +202,13 @@ export async function expressMutate(
     user = null,
     withAuth = true,
     timeoutMs = 15000,
-  } = {}
+  } = {},
 ) {
   const activeUser = user || (withAuth ? await getServerAuthUser() : null);
   const url = buildUrl(path, params);
 
-  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
+  const isFormData =
+    typeof FormData !== "undefined" && body instanceof FormData;
   const extraHeaders = isFormData ? {} : { "Content-Type": "application/json" };
 
   const controller = new AbortController();
@@ -202,7 +233,8 @@ export async function expressMutate(
       return {
         success: false,
         status: res.status,
-        message: data?.message || data?.error || `Request failed (${res.status})`,
+        message:
+          data?.message || data?.error || `Request failed (${res.status})`,
         ...data,
       };
     }
@@ -212,11 +244,15 @@ export async function expressMutate(
       ...data,
     };
   } catch (error) {
-    console.error(`expressMutate error [${method} ${path}]:`, error?.message || error);
+    console.error(
+      `expressMutate error [${method} ${path}]:`,
+      error?.message || error,
+    );
     return {
       success: false,
       status: 503,
-      message: "সার্ভারে অনুরোধ পাঠাতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      message:
+        "সার্ভারে অনুরোধ পাঠাতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
     };
   } finally {
     clearTimeout(timer);

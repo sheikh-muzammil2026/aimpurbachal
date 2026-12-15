@@ -1,8 +1,7 @@
 "use client";
 
 import { serverRequest } from "@/lib/serverActionClient";
-import { primeClientCache } from "@/lib/clientDataCache";
-import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
@@ -52,26 +51,16 @@ const TeacherIdCardPdfActions = dynamic(
 const API_BASE =
   process.env.NEXT_PUBLIC_SERVER_API || "http://localhost:5000";
 
-export default function TeacherIdCardManagePage({ initialData = {} }) {
-  const hasInitialTeachers = Boolean(initialData?.teachers?.success);
-  const initialTeacherList = Array.isArray(initialData?.teachers?.data)
-    ? initialData.teachers.data
-    : [];
-  const skipInitialFetchRef = useRef(hasInitialTeachers);
-
-  const [teachers, setTeachers] = useState(initialTeacherList);
-  const [loading, setLoading] = useState(!hasInitialTeachers);
+export default function TeacherIdCardManagePage() {
+  const [teachers, setTeachers] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedIds, setSelectedIds] = useState(() =>
-    initialTeacherList.map((t) => t._id),
-  );
+  const [selectedIds, setSelectedIds] = useState([]);
 
   // Print & Preview Options
   const [printSide, setPrintSide] = useState("both"); // "both", "front", "back"
-  const [activePreviewId, setActivePreviewId] = useState(() =>
-    initialTeacherList.length > 0 ? initialTeacherList[0]._id : null,
-  );
+  const [activePreviewId, setActivePreviewId] = useState(null);
 
   // Edit Teacher Modal
   const [editingTeacher, setEditingTeacher] = useState(null);
@@ -134,16 +123,11 @@ export default function TeacherIdCardManagePage({ initialData = {} }) {
   }, [searchQuery]);
 
   useEffect(() => {
-    if (skipInitialFetchRef.current && !searchQuery.trim()) {
-      skipInitialFetchRef.current = false;
-      primeClientCache("/api/admin/teachers", initialData.teachers);
-      return;
-    }
     const timer = setTimeout(() => {
       fetchTeachers();
     }, 0);
     return () => clearTimeout(timer);
-  }, [fetchTeachers, searchQuery, initialData.teachers]);
+  }, [fetchTeachers]);
 
   // Selected teachers list for printing
   const selectedTeachers = useMemo(() => {

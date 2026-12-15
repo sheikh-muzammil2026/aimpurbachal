@@ -74,14 +74,58 @@ const BN_TO_EN = {
   "৯": "9",
 };
 
+const EN_TO_AR = {
+  0: "٠",
+  1: "١",
+  2: "٢",
+  3: "٣",
+  4: "٤",
+  5: "٥",
+  6: "٦",
+  7: "٧",
+  8: "٨",
+  9: "٩",
+};
+
+const AR_TO_EN = {
+  "٠": "0",
+  "١": "1",
+  "٢": "2",
+  "٣": "3",
+  "٤": "4",
+  "٥": "5",
+  "٦": "6",
+  "٧": "7",
+  "٨": "8",
+  "٩": "9",
+};
+
 export const toBengaliDigits = (val) => {
   if (val === null || val === undefined) return "";
-  return String(val).replace(/[0-9]/g, (d) => EN_TO_BN[d] ?? d);
+  return String(val)
+    .replace(/[٠-٩]/g, (d) => AR_TO_EN[d] ?? d)
+    .replace(/[0-9]/g, (d) => EN_TO_BN[d] ?? d);
+};
+
+export const toArabicDigits = (val) => {
+  if (val === null || val === undefined) return "";
+  return String(val)
+    .replace(/[০-৯]/g, (d) => BN_TO_EN[d] ?? d)
+    .replace(/[0-9]/g, (d) => EN_TO_AR[d] ?? d);
 };
 
 export const toEnglishDigits = (val) => {
   if (val === null || val === undefined) return "";
-  return String(val).replace(/[০-৯]/g, (d) => BN_TO_EN[d] ?? d);
+  return String(val)
+    .replace(/[০-৯]/g, (d) => BN_TO_EN[d] ?? d)
+    .replace(/[٠-٩]/g, (d) => AR_TO_EN[d] ?? d);
+};
+
+export const toLocalizedDigits = (val, lang = "bn") => {
+  if (val === null || val === undefined) return "";
+  if (lang === "en") return toEnglishDigits(val);
+  if (lang === "ar") return toArabicDigits(val);
+  return toBengaliDigits(val);
 };
 
 export const parseRollNumber = (r) => {

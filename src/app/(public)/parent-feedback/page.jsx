@@ -1,18 +1,13 @@
 import ClientPage from "./ClientPage";
 import { getSiteMetadata } from "@/config/siteConfig";
-import { expressGet } from "@/lib/expressApi";
+import { getPublicParentFeedbackMeta } from "@/lib/serverData";
 
-export const metadata = getSiteMetadata({ title: "অভিভাবক মতামত | Parent Feedback" });
-export default async function Page({ searchParams }) {
-  const resolvedSearchParams = (await searchParams) || {};
-  const [meta] = await Promise.all([
-    expressGet("/api/parent-feedback/meta", { revalidate: 300, tags: ["syllabus","parent-feedback"], fallback: null }),
-  ]);
+export const metadata = getSiteMetadata({
+  title: "অভিভাবক মতামত | Parent Feedback",
+});
 
-  return (
-    <ClientPage
-      initialData={{ meta }}
-      initialSearchParams={resolvedSearchParams}
-    />
-  );
+export default async function Page() {
+  const meta = await getPublicParentFeedbackMeta();
+
+  return <ClientPage initialData={{ meta }} />;
 }

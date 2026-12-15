@@ -1,98 +1,82 @@
 "use client";
 
-import React, { useState } from "react";
-import { Printer, Download, RefreshCw, ExternalLink } from "lucide-react";
-import { pdf, PDFDownloadLink } from "@react-pdf/renderer";
+import React from "react";
+import { Printer, Download, RefreshCw } from "lucide-react";
+import { PDFDownloadLink } from "@react-pdf/renderer";
 import IncomeVoucherPdfDocument from "./IncomeVoucherPdfDocument";
+import {
+  buildIncomeA4LandscapePageStyle,
+  useReliablePrint,
+  waitForPrintImages,
+} from "@/components/dashboard/finance/VoucherSharedParts";
 
-export default function IncomeVoucherPdfActions({ tx }) {
+export default function IncomeVoucherPdfActions({ tx, contentRef }) {
   const isClient = React.useSyncExternalStore(
     () => () => {},
     () => true,
     () => false,
   );
-  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
-  const handleOpenPdfPrint = async () => {
-    if (!tx) return;
-    setIsGeneratingPdf(true);
-    try {
-      const baseUrl =
-        typeof window !== "undefined" ? window.location.origin : "";
-      const doc = <IncomeVoucherPdfDocument tx={tx} baseUrl={baseUrl} />;
-      const blob = await pdf(doc).toBlob();
-      const blobUrl = URL.createObjectURL(blob);
-      const printWin = window.open(blobUrl, "_blank");
-      if (printWin) {
-        printWin.focus();
-      }
-    } catch (err) {
-      console.error("Error generating PDF view:", err);
-      // Fallback to standard window print
-      window.print();
-    } finally {
-      setIsGeneratingPdf(false);
-    }
-  };
+  const documentTitle = `Income-Voucher-${tx?.receiptNo || tx?._id || "Receipt"}`;
 
-  if (!isClient || !tx) {
-    return (
-      <div className="flex items-center gap-2">
-        <button
-          onClick={() => window.print()}
-          className="px-4 py-2 bg-emerald-800 hover:bg-emerald-950 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
-        >
-          <Printer className="w-4 h-4" /> প্রিন্ট করুন
-        </button>
-      </div>
-    );
-  }
+  const handleBeforePrint = React.useCallback(
+    () => waitForPrintImages(contentRef?.current, 800),
+    [contentRef],
+  );
 
-  const baseUrl = typeof window !== "undefined" ? window.location.origin : "";
+  const handlePrintIncomeVoucher = useReliablePrint({
+    contentRef,
+    documentTitle,
+    pageStyleBuilder: buildIncomeA4LandscapePageStyle,
+    onBeforePrint: handleBeforePrint,
+  });
+
+  if (!tx) return null;
+
+  const baseUrl =
+    isClient && typeof window !== "undefined" ? window.location.origin : "";
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {/* 1. Direct PDF Download using @react-pdf/renderer */}
-      <PDFDownloadLink
-        document={<IncomeVoucherPdfDocument tx={tx} baseUrl={baseUrl} />}
-        fileName={`Income-Voucher-${tx.receiptNo || "Receipt"}.pdf`}
-        className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
-        title="A4 Landscape PDF ডাউনলোড করুন"
-      >
-        {({ loading }) =>
-          loading ? (
-            <>
-              <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-700" />
-              <span>PDF তৈরি হচ্ছে...</span>
-            </>
-          ) : (
-            <>
-              <Download className="w-3.5 h-3.5 text-emerald-700" />
-              <span> PDF ডাউনলোড</span>
-            </>
-          )
-        }
-      </PDFDownloadLink>
-
-      {/* 2. Direct A4 Landscape PDF Viewer / Print tab */}
+      {/* Primary Print Action via react-to-print (A4 Landscape Top Half: 2 × 148.5mm × 105mm B&W, Bottom Half Blank) */}
       <button
-        onClick={handleOpenPdfPrint}
-        disabled={isGeneratingPdf}
-        className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs disabled:opacity-50"
-        title="A4 সাইজ ল্যান্ডস্কেপ PDF প্রিন্ট ভিউ খুলুন"
+        type="button"
+        onClick={() => {
+          if (contentRef?.current) {
+            handlePrintIncomeVoucher();
+          } else {
+            window.print();
+          }
+        }}
+        className="px-4 py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+        title="A4 Landscape (উপরের অর্ধেক: ২× ১৪৮.৫mm × ১০৫mm সাদা-কালো, ৯০° ঘোরানো — হেডার ডানে ও ফুটার বামে) প্রিন্ট করুন"
       >
-        {isGeneratingPdf ? (
-          <>
-            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-            <span>প্রিন্ট ভিউ তৈরি হচ্ছে...</span>
-          </>
-        ) : (
-          <>
-            <ExternalLink className="w-3.5 h-3.5" />
-            <span>PDF প্রিন্ট ভিউ</span>
-          </>
-        )}
+        <Printer className="w-4 h-4" /> প্রিন্ট রসিদ (A4 Landscape 90° B&amp;W)
       </button>
+
+      {/* Secondary Direct PDF Download using @react-pdf/renderer (A4 Landscape Top-Half Monochrome fallback) */}
+      {isClient && (
+        <PDFDownloadLink
+          document={<IncomeVoucherPdfDocument tx={tx} baseUrl={baseUrl} />}
+          fileName={`${documentTitle}.pdf`}
+          className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
+          title="A4 Landscape সাদা-কালো PDF ডাউনলোড করুন"
+        >
+          {({ loading }) =>
+            loading ? (
+              <>
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-slate-700" />
+                <span>PDF তৈরি হচ্ছে...</span>
+              </>
+            ) : (
+              <>
+                <Download className="w-3.5 h-3.5 text-slate-800" />
+                <span>PDF ডাউনলোড</span>
+              </>
+            )
+          }
+        </PDFDownloadLink>
+      )}
     </div>
   );
 }

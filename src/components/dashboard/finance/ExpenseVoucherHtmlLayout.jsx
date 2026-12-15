@@ -1,10 +1,10 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import PrintSocialFooter from "@/components/shared/print/PrintSocialFooter";
 import {
   resolveVoucherParty,
+  usePreloadedLogoDataUrl,
   VOUCHER_FONT_FAMILY,
 } from "@/components/dashboard/finance/VoucherSharedParts";
 import siteConfig from "@/config/siteConfig";
@@ -69,6 +69,13 @@ export default function ExpenseVoucherHtmlLayout({
   formatBanglaNumber,
   parsePayerName,
 }) {
+  const logoSrc =
+    siteConfig.assets?.logo || siteConfig.branding?.iconLogo || "/aimlogo1.png";
+  const bannerSrc =
+    siteConfig.assets?.banner || siteConfig.branding?.banner || "/banner.png";
+  const resolvedLogoSrc = usePreloadedLogoDataUrl(logoSrc);
+  const resolvedBannerSrc = usePreloadedLogoDataUrl(bannerSrc);
+
   if (!tx) return null;
 
   const { isIncome, isStudent, parsed } = resolveVoucherParty(
@@ -81,14 +88,25 @@ export default function ExpenseVoucherHtmlLayout({
   const idValue = isIncome ? tx.receiptNo : tx.voucherNo;
   const dateValue = tx.date;
   const totalAmount = Number(isIncome ? tx.totalIncome : tx.totalExpense) || 0;
+  const isAdvanceLinked = !isIncome && Boolean(tx.advanceNo);
+  const advanceSnap = tx.advanceSnapshot || {};
+  const linkedAdvanceTotal = Number(
+    advanceSnap.advanceAmount ?? tx.advanceAmount ?? 0,
+  );
+  const linkedPrevAdjusted = Number(advanceSnap.previousAdjusted ?? 0);
+  const linkedCurrentVoucher = Number(
+    advanceSnap.currentVoucherAmount ?? totalAmount,
+  );
+  const linkedRemainingBalance =
+    advanceSnap.remainingAfterVoucher !== undefined
+      ? Number(advanceSnap.remainingAfterVoucher)
+      : linkedAdvanceTotal - linkedPrevAdjusted - linkedCurrentVoucher;
   const advanceAmount = Number(tx.advanceAmount) || 0;
   const deficit =
-    !isIncome && totalAmount > advanceAmount ? totalAmount - advanceAmount : 0;
+    !isIncome && !isAdvanceLinked && totalAmount > advanceAmount
+      ? totalAmount - advanceAmount
+      : 0;
   const fundLabel = tx.fundNameBn || tx.fundName || "";
-  const logoSrc =
-    siteConfig.assets?.logo || siteConfig.branding?.iconLogo ;
-  const bannerSrc =
-    siteConfig.assets?.banner || siteConfig.branding?.banner || "/banner.png";
   const institutionNameEn =
     siteConfig.name?.en ||
     siteConfig.institution?.nameEn ||
@@ -102,21 +120,25 @@ export default function ExpenseVoucherHtmlLayout({
   return (
     <div
       lang="bn"
-      style={{ fontFamily: VOUCHER_FONT_FAMILY }}
-      className="expense-voucher-a5-sheet voucher-print-root font-bornomala relative bg-white box-border flex flex-col justify-between w-[148mm] max-w-full min-h-[209mm] mx-auto p-[6mm] text-gray-900"
+      style={{ fontFamily: VOUCHER_FONT_FAMILY, color: "#000000" }}
+      className="expense-voucher-a5-sheet voucher-print-root font-bornomala relative bg-white box-border flex flex-col justify-between w-[148mm] max-w-full min-h-[209mm] mx-auto p-[6mm] text-black"
     >
-      {/* Admit Card Style Gold Double Border Frame */}
-      <div className="w-full flex-1 border-[4px] border-double border-gold-accent p-3 flex flex-col justify-between box-border relative bg-white">
-        {/* Background Watermark (Exact Admit Card Styling) */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 opacity-[0.08]">
-          <Image
-            src={logoSrc}
+      {/* Pure Black & White Double Border Frame */}
+      <div className="w-full flex-1 border-[4px] border-double border-black p-3 flex flex-col justify-between box-border relative bg-white">
+        {/* Background Watermark (Grayscale Monochrome) */}
+        <div
+          className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 opacity-[0.05]"
+          style={{ filter: "grayscale(100%)" }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={resolvedLogoSrc}
             alt="Watermark Logo"
             width={260}
             height={260}
-            unoptimized
             loading="eager"
-            className="object-contain"
+            decoding="sync"
+            className="w-[260px] h-[260px] object-contain"
           />
         </div>
 
@@ -124,47 +146,51 @@ export default function ExpenseVoucherHtmlLayout({
         <div className="relative z-10 flex-1 flex flex-col justify-between overflow-hidden">
           {/* Top Block: Header + Title Pill + Metadata */}
           <div className="space-y-1.5 flex-shrink-0">
-            {/* 1. Institutional Header (Matching Admit Card Layout with Direct Static Assets) */}
+            {/* 1. Institutional Header (Grayscale Monochrome) */}
             <div className="flex justify-between items-center relative gap-2 flex-shrink-0 w-full overflow-hidden">
               <div className="w-20 h-20 rounded-full overflow-hidden flex-shrink-0 relative flex items-center justify-center">
-                <Image
-                  src={logoSrc}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={resolvedLogoSrc}
                   alt={institutionNameEn}
                   width={120}
                   height={120}
-                  unoptimized
                   loading="eager"
+                  decoding="sync"
                   className="w-full h-full object-contain"
+                  style={{ filter: "grayscale(100%)" }}
                 />
               </div>
 
               <div className="flex-1 text-center min-w-0">
                 <div className="w-full text-center">
-                  <Image
-                    src={bannerSrc}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={resolvedBannerSrc}
                     alt={bannerAlt}
                     width={1200}
                     height={240}
-                    unoptimized
                     loading="eager"
+                    decoding="sync"
                     className="w-full h-auto max-h-20 object-contain mx-auto"
+                    style={{ filter: "grayscale(100%)" }}
                   />
                 </div>
-                <p className="text-[9.5px] font-semibold text-gray-700 leading-tight mt-0.5">
+                <p className="text-[9.5px] font-semibold text-[#333333] leading-tight mt-0.5">
                   {addressBn}
                 </p>
               </div>
             </div>
 
-            {/* 2. Gold Double Divider & Emerald Title Pill */}
-            <div className="border-t-4 border-double border-gold-accent pt-1.5 text-center">
-              <div className="inline-block bg-emerald-800 text-white px-4 py-0.5 rounded-full border-2 border-emerald-600 shadow-sm mb-1">
+            {/* 2. Black Double Divider & Monochrome Title Pill */}
+            <div className="border-t-4 border-double border-black pt-1.5 text-center">
+              <div className="inline-block bg-[#f3f4f6] text-black px-4 py-0.5 rounded-full border-2 border-black mb-1">
                 <h2 className="text-xs font-bold tracking-wider leading-tight">
                   {title}
                 </h2>
               </div>
               {(fundLabel || tx.month) && (
-                <p className="text-[10.5px] font-semibold text-gray-700 leading-tight">
+                <p className="text-[10.5px] font-semibold text-[#333333] leading-tight">
                   {fundLabel}
                   {fundLabel && tx.month ? " • " : ""}
                   {tx.month ? `হিসাব মাস: ${formatBanglaNumber(tx.month)}` : ""}
@@ -237,7 +263,7 @@ export default function ExpenseVoucherHtmlLayout({
                   </span>
                 </div>
 
-                {!isIncome && advanceAmount > 0 && (
+                {!isIncome && !isAdvanceLinked && advanceAmount > 0 && (
                   <div className="flex items-baseline">
                     <span className="w-24 text-gray-800 flex-shrink-0">
                       অগ্রীম গৃহীত:
@@ -248,32 +274,43 @@ export default function ExpenseVoucherHtmlLayout({
                     </span>
                   </div>
                 )}
+
+                {isAdvanceLinked && (
+                  <div className="flex items-baseline">
+                    <span className="w-24 text-[#333333] flex-shrink-0">
+                      অগ্রিম নং:
+                    </span>
+                    <span className="font-bold text-black flex-1 border-b border-dotted border-[#555555] pb-0.5 truncate font-ubuntu">
+                      {tx.advanceNo}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* ডান কলাম */}
               <div className="space-y-1">
                 <div className="flex items-baseline">
-                  <span className="w-18 text-gray-800 flex-shrink-0">
+                  <span className="w-18 text-[#333333] flex-shrink-0">
                     {idLabel}:
                   </span>
-                  <span className="font-bold text-emerald-950 flex-1 border-b border-dotted border-gray-400 pb-0.5 truncate font-ubuntu">
+                  <span className="font-bold text-black flex-1 border-b border-dotted border-[#555555] pb-0.5 truncate font-ubuntu">
                     {idValue || "N/A"}
                   </span>
                 </div>
                 <div className="flex items-baseline">
-                  <span className="w-18 text-gray-800 flex-shrink-0">
+                  <span className="w-18 text-[#333333] flex-shrink-0">
                     তারিখ:
                   </span>
-                  <span className="font-bold text-gray-900 flex-1 border-b border-dotted border-gray-400 pb-0.5 truncate">
+                  <span className="font-bold text-black flex-1 border-b border-dotted border-[#555555] pb-0.5 truncate">
                     {formatBanglaNumber(dateValue || "")}
                   </span>
                 </div>
                 {!isIncome && (
                   <div className="flex items-baseline">
-                    <span className="w-18 text-gray-800 flex-shrink-0">
+                    <span className="w-18 text-[#333333] flex-shrink-0">
                       চেক নং:
                     </span>
-                    <span className="font-bold text-gray-900 flex-1 border-b border-dotted border-gray-400 pb-0.5 truncate font-ubuntu">
+                    <span className="font-bold text-black flex-1 border-b border-dotted border-[#555555] pb-0.5 truncate font-ubuntu">
                       {tx.chequeNo || "N/A"}
                     </span>
                   </div>
@@ -282,55 +319,55 @@ export default function ExpenseVoucherHtmlLayout({
             </div>
 
             {deficit > 0 && (
-              <div className="mx-1 px-2 py-1 rounded border border-gold-accent bg-rose-50/70 flex items-center justify-between text-[10px] font-bold">
-                <span className="text-rose-900">
+              <div className="mx-1 px-2 py-1 rounded border border-black bg-[#f3f4f6] flex items-center justify-between text-[10px] font-bold text-black">
+                <span className="text-black">
                   ঘাটতি / সমন্বয়যোগ্য পরিমাণ: ৳{" "}
                   {formatBanglaNumber(deficit.toLocaleString("bn-BD"))}
                 </span>
                 {tx.reimbursement?.status === "paid" ? (
-                  <span className="text-emerald-800">
+                  <span className="text-black">
                     পরিশোধিত{" "}
                     {tx.reimbursement?.date
                       ? `(${formatBanglaNumber(tx.reimbursement.date)})`
                       : ""}
                   </span>
                 ) : (
-                  <span className="text-amber-800">অপরিশোধিত</span>
+                  <span className="text-[#333333]">অপরিশোধিত</span>
                 )}
               </div>
             )}
           </div>
 
-          {/* 4. Particulars Table (Admit Card Gold-Bordered Warm Cream Table) */}
+          {/* 4. Particulars Table (Pure Black & White Monochrome Table) */}
           <div className="my-1.5 flex-1 flex flex-col justify-start">
-            <h3 className="text-center text-[11px] font-bold text-gray-900 mb-1">
+            <h3 className="text-center text-[11px] font-bold text-black mb-1">
               {isIncome ? "আয়ের খাতসমূহের বিবরণ" : "ব্যয়ের খাত ও বিবরণ"}
             </h3>
 
-            <table className="w-full table-fixed border-collapse border border-gold-accent text-[10.5px] bg-voucher-bg/75">
+            <table className="w-full table-fixed border-collapse border border-black text-[10.5px] bg-white text-black">
               <thead>
-                <tr className="bg-gold-accent/15 text-gray-900">
-                  <th className="border border-gold-accent px-1.5 py-1 text-center font-bold w-11">
+                <tr className="bg-[#f3f4f6] text-black">
+                  <th className="border border-black px-1.5 py-1 text-center font-bold w-11">
                     ক্রমিক
                   </th>
-                  <th className="border border-gold-accent px-2 py-1 text-left font-bold">
+                  <th className="border border-black px-2 py-1 text-left font-bold">
                     বিবরণ
                   </th>
-                  <th className="border border-gold-accent px-2 py-1 text-right font-bold w-26">
+                  <th className="border border-black px-2 py-1 text-right font-bold w-26">
                     টাকার পরিমাণ
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {tx.items?.map((item, index) => (
-                  <tr key={index} className="hover:bg-voucher-tint/50">
-                    <td className="border border-gold-accent px-1.5 py-1 text-center text-gray-800 align-top">
+                  <tr key={index}>
+                    <td className="border border-black px-1.5 py-1 text-center text-black align-top">
                       {formatBanglaNumber(index + 1)}
                     </td>
-                    <td className="border border-gold-accent px-2 py-1 text-gray-900 font-semibold break-words align-top">
+                    <td className="border border-black px-2 py-1 text-black font-semibold break-words align-top">
                       <div>{item.head}</div>
                       {!isIncome && (item.institutionName || item.shopVoucher) && (
-                        <div className="text-[8.5px] text-gray-600 font-normal mt-0.5 leading-tight">
+                        <div className="text-[8.5px] text-[#333333] font-normal mt-0.5 leading-tight">
                           {item.institutionName &&
                             `সরবরাহকারী প্রতিষ্ঠান: ${item.institutionName}`}
                           {item.institutionName && item.shopVoucher ? " | " : ""}
@@ -345,7 +382,7 @@ export default function ExpenseVoucherHtmlLayout({
                         </div>
                       )}
                     </td>
-                    <td className="border border-gold-accent px-2 py-1 text-right font-bold text-gray-900 whitespace-nowrap align-top">
+                    <td className="border border-black px-2 py-1 text-right font-bold text-black whitespace-nowrap align-top">
                       ৳{" "}
                       {formatBanglaNumber(
                         Number(item.amount || 0).toLocaleString("bn-BD"),
@@ -356,14 +393,14 @@ export default function ExpenseVoucherHtmlLayout({
 
                 {isIncome && tx.discount > 0 && (
                   <>
-                    <tr className="bg-voucher-bg font-semibold print:hidden">
+                    <tr className="bg-white font-semibold print:hidden">
                       <td
                         colSpan="2"
-                        className="border border-gold-accent px-2 py-1 text-right text-gray-700"
+                        className="border border-black px-2 py-1 text-right text-[#333333]"
                       >
                         আসল মোট:
                       </td>
-                      <td className="border border-gold-accent px-2 py-1 text-right whitespace-nowrap text-gray-800">
+                      <td className="border border-black px-2 py-1 text-right whitespace-nowrap text-black">
                         ৳{" "}
                         {formatBanglaNumber(
                           (tx.totalIncome + tx.discount).toLocaleString(
@@ -372,14 +409,14 @@ export default function ExpenseVoucherHtmlLayout({
                         )}
                       </td>
                     </tr>
-                    <tr className="bg-rose-50/50 text-rose-800 font-bold print:hidden">
+                    <tr className="bg-[#f3f4f6] text-black font-bold print:hidden">
                       <td
                         colSpan="2"
-                        className="border border-gold-accent px-2 py-1 text-right"
+                        className="border border-black px-2 py-1 text-right"
                       >
                         ছাড়:
                       </td>
-                      <td className="border border-gold-accent px-2 py-1 text-right whitespace-nowrap">
+                      <td className="border border-black px-2 py-1 text-right whitespace-nowrap">
                         - ৳{" "}
                         {formatBanglaNumber(tx.discount.toLocaleString("bn-BD"))}
                       </td>
@@ -387,14 +424,14 @@ export default function ExpenseVoucherHtmlLayout({
                   </>
                 )}
 
-                <tr className="bg-emerald-800/10 font-bold text-gray-950">
+                <tr className="bg-[#f3f4f6] font-bold text-black">
                   <td
                     colSpan="2"
-                    className="border border-gold-accent px-2 py-1.5 text-right text-[11px]"
+                    className="border border-black px-2 py-1.5 text-right text-[11px]"
                   >
                     সর্বমোট:
                   </td>
-                  <td className="border border-gold-accent px-2 py-1.5 text-right text-[11.5px] font-bold whitespace-nowrap text-emerald-950">
+                  <td className="border border-black px-2 py-1.5 text-right text-[11.5px] font-bold whitespace-nowrap text-black">
                     ৳ {formatBanglaNumber(totalAmount.toLocaleString("bn-BD"))}
                   </td>
                 </tr>
@@ -402,57 +439,114 @@ export default function ExpenseVoucherHtmlLayout({
             </table>
 
             {/* Amount in Words (কথায়) */}
-            <div className="mt-1.5 px-2 py-1 border border-gold-accent bg-voucher-bg/90 text-[10px] leading-snug">
-              <span className="font-bold text-gray-900">কথায়: </span>
-              <span className="font-semibold text-gray-800">
+            <div className="mt-1.5 px-2 py-1 border border-black bg-[#f3f4f6] text-[10px] leading-snug text-black">
+              <span className="font-bold text-black">কথায়: </span>
+              <span className="font-semibold text-black">
                 {amountToBanglaWords(totalAmount)}
               </span>
             </div>
 
+            {/* Advance Adjustment Summary Box (when linked to an Advance — Monochrome) */}
+            {isAdvanceLinked && (
+              <div className="mt-1.5 border border-black bg-[#f3f4f6] rounded px-2 py-1.5 text-[9.5px] leading-tight text-black">
+                <div className="flex items-center justify-between border-b border-black pb-0.5 mb-1">
+                  <span className="font-bold text-black">
+                    অগ্রিম সমন্বয় সারসংক্ষেপ
+                  </span>
+                  <span className="font-bold text-black font-ubuntu">
+                    অগ্রিম ভাউচার নং: {tx.advanceNo}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-0.5">
+                  <div className="flex justify-between">
+                    <span className="text-[#333333]">মোট অগ্রিম গৃহীত:</span>
+                    <span className="font-bold text-black">
+                      {formatBanglaNumber(
+                        linkedAdvanceTotal.toLocaleString("bn-BD"),
+                      )}{" "}
+                      টাকা
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#333333]">পূর্ববর্তী সমন্বয়:</span>
+                    <span className="font-bold text-black">
+                      {formatBanglaNumber(
+                        linkedPrevAdjusted.toLocaleString("bn-BD"),
+                      )}{" "}
+                      টাকা
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#333333]">
+                      বর্তমান ভাউচারে সমন্বয়:
+                    </span>
+                    <span className="font-bold text-black">
+                      {formatBanglaNumber(
+                        linkedCurrentVoucher.toLocaleString("bn-BD"),
+                      )}{" "}
+                      টাকা
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-black font-bold">
+                      অবশিষ্ট অগ্রিম ব্যালেন্স:
+                    </span>
+                    <span className="font-bold text-black">
+                      {linkedRemainingBalance < 0 ? "-" : ""}
+                      {formatBanglaNumber(
+                        Math.abs(linkedRemainingBalance).toLocaleString("bn-BD"),
+                      )}{" "}
+                      টাকা
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Remarks Section */}
             {tx.description && (
-              <div className="mt-1.5 px-2 py-1 border border-dotted border-gold-accent bg-white/80 text-[9.5px] leading-snug break-words">
-                <span className="font-bold text-gray-800">
+              <div className="mt-1.5 px-2 py-1 border border-dotted border-black bg-white text-[9.5px] leading-snug break-words text-black">
+                <span className="font-bold text-black">
                   বিবরণ / মন্তব্য:{" "}
                 </span>
-                <span className="font-medium text-gray-700">
+                <span className="font-medium text-[#333333]">
                   {tx.description}
                 </span>
               </div>
             )}
           </div>
 
-          {/* 5. Signature Section (Exact Admit Card Style: Prepared / Receiver / Approved) */}
+          {/* 5. Signature Section */}
           <div className="flex justify-between items-end gap-3 mt-4 mb-1.5 px-1 flex-shrink-0">
-
-
             <div className="text-center flex flex-col items-center flex-1">
               <div className="h-6" />
-              <div className="w-full max-w-[105px] border-b border-gray-800 mb-0.5" />
-              <span className="text-[9.5px] font-bold text-gray-800 leading-tight">
+              <div className="w-full max-w-[105px] border-b border-black mb-0.5" />
+              <span className="text-[9.5px] font-bold text-black leading-tight">
                 {isIncome ? "আদায়কারী" : "গ্রহীতা / খরচকারী"}
               </span>
-              <span className="text-[7.5px] text-gray-500 font-normal">
+              <span className="text-[7.5px] text-[#555555] font-normal">
                 স্বাক্ষর ও তারিখ
               </span>
             </div>
 
             <div className="text-center flex flex-col items-center flex-1">
               <div className="h-6" />
-              <div className="w-full max-w-[105px] border-b border-gray-800 mb-0.5" />
-              <span className="text-[9.5px] font-bold text-gray-800 leading-tight">
+              <div className="w-full max-w-[105px] border-b border-black mb-0.5" />
+              <span className="text-[9.5px] font-bold text-black leading-tight">
                 অনুমোদনকারী
               </span>
-              <span className="text-[7.5px] text-gray-500 font-normal">
+              <span className="text-[7.5px] text-[#555555] font-normal">
                 প্রিন্সিপাল
               </span>
             </div>
           </div>
         </div>
 
-        {/* 6. Institutional Contact & Social Footer (Exact Admit Card Footer) */}
+        {/* 6. Institutional Contact & Social Footer (Monochrome) */}
         <PrintSocialFooter
-          className="relative z-10 mt-auto pt-1 border-t border-gray-300 flex-shrink-0"
+          monochrome
+          className="relative z-10 mt-auto pt-1 border-t border-black flex-shrink-0"
+          innerClassName="flex flex-wrap justify-center items-center gap-x-1.5 gap-y-0.5 text-[8.5px] font-semibold text-black"
           englishDigits
         />
       </div>

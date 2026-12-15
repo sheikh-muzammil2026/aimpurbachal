@@ -75,11 +75,27 @@ const Q9_IMPROVEMENT_OPTIONS = [
   "অবকাঠামো ও পরিবেশ",
 ];
 
-export default function ParentFeedbackPage() {
-  // Dynamic DB Syllabus State (Classes & Class-wise Subjects)
-  const [dbClasses, setDbClasses] = useState(Object.keys(DEFAULT_CLASS_SUBJECTS));
-  const [classSubjectsMap, setClassSubjectsMap] = useState(DEFAULT_CLASS_SUBJECTS);
-  const [loadingMeta, setLoadingMeta] = useState(true);
+export default function ParentFeedbackPage({ initialData = {} }) {
+  const initialMeta = initialData?.meta?.success ? initialData.meta : null;
+
+  // Dynamic DB Syllabus State (Classes & Class-wise Subjects hydrated from SSR)
+  const [dbClasses, setDbClasses] = useState(() => {
+    if (initialMeta) {
+      const apiClasses = Array.isArray(initialMeta.classes)
+        ? initialMeta.classes
+        : [];
+      return Array.from(
+        new Set([...apiClasses, ...Object.keys(DEFAULT_CLASS_SUBJECTS)]),
+      );
+    }
+    return Object.keys(DEFAULT_CLASS_SUBJECTS);
+  });
+  const [classSubjectsMap, setClassSubjectsMap] = useState(() =>
+    initialMeta
+      ? { ...DEFAULT_CLASS_SUBJECTS, ...(initialMeta.classSubjects || {}) }
+      : DEFAULT_CLASS_SUBJECTS,
+  );
+  const [loadingMeta, setLoadingMeta] = useState(() => !initialMeta);
 
   // Student Lookup State
   const [lookupQuery, setLookupQuery] = useState("");
@@ -112,14 +128,15 @@ export default function ParentFeedbackPage() {
     q11_suggestionsOrComplaints: "", // ১১. পরামর্শ, অভিযোগ বা প্রত্যাশা
   });
 
-  // Load Classes & Class-wise Subjects directly from existing DB `syllabus` collection
+  // Load Classes & Class-wise Subjects only if SSR meta was unavailable
   useEffect(() => {
+    if (initialMeta) return;
+    let active = true;
     const fetchMeta = async () => {
       try {
-        setLoadingMeta(true);
         const res = await serverRequest("/api/parent-feedback?mode=meta");
         const result = await res.json();
-        if (result.success) {
+        if (active && result.success) {
           const apiClasses = Array.isArray(result.classes) ? result.classes : [];
           const mergedClasses = Array.from(
             new Set([...apiClasses, ...Object.keys(DEFAULT_CLASS_SUBJECTS)]),
@@ -133,11 +150,14 @@ export default function ParentFeedbackPage() {
       } catch (err) {
         console.error("Failed to load syllabus classes/subjects:", err);
       } finally {
-        setLoadingMeta(false);
+        if (active) setLoadingMeta(false);
       }
     };
     fetchMeta();
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [initialMeta]);
 
   // Available normalized subjects [{ subject, teacherName }] for currently selected class
   const availableSubjectsForClass = useMemo(() => {

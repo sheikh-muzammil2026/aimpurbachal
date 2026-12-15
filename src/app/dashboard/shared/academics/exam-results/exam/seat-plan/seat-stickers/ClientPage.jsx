@@ -6,7 +6,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import Link from "next/link";
 import { toast } from "react-toastify";
 import { useReactToPrint } from "react-to-print";
-import { Printer, ArrowLeft, Loader2, Sparkles, Filter, CheckCircle2, AlertCircle } from "lucide-react";
+import { Printer, ArrowLeft, Loader2, Sparkles, CheckCircle2, AlertCircle } from "lucide-react";
 import StudentFilterBar from "@/components/dashboard/students/StudentFilterBar";
 import SeatStickersPrintView, {
   SEAT_STICKERS_PAGE_STYLE,
@@ -17,15 +17,23 @@ import {
   getStudentClassDetails,
   compareStudentsByClassAndRoll,
   SESSION_YEARS,
-  toBengaliDigits,
+  toLocalizedDigits,
 } from "@/lib/studentUtils";
-import siteConfig from "@/config/siteConfig";
+import siteConfig, { getSiteText } from "@/config/siteConfig";
+import { useLanguage } from "@/context/LanguageContext";
+import { localizeClassName, localizeExamName } from "@/lib/resultCalculations";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_SERVER_API || "http://localhost:5000"
 ).replace(/\/$/, "");
 
 export default function SeatStickersGeneratorPage() {
+  const { t, language, dir } = useLanguage();
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
+
   const printAreaRef = useRef(null);
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -98,12 +106,16 @@ export default function SeatStickersGeneratorPage() {
         setStudents(sorted);
       } else {
         setStudents([]);
-        setError(data?.message || "শিক্ষার্থীদের তথ্য পাওয়া যায়নি।");
+        setError(
+          data?.message
+            ? { type: "raw", value: data.message }
+            : { type: "key", value: "examResults.results.studentsLoadError" }
+        );
       }
     } catch (err) {
       console.error("Error fetching students for seat stickers:", err);
-      setError("সার্ভার থেকে শিক্ষার্থীদের তথ্য লোড করতে সমস্যা হয়েছে।");
-      toast.error("শিক্ষার্থীদের তথ্য লোড করা যায়নি!");
+      setError({ type: "key", value: "examResults.common.serverConnectionError" });
+      toast.error(tRef.current("examResults.results.studentsLoadError"));
     } finally {
       setLoading(false);
     }
@@ -232,34 +244,43 @@ export default function SeatStickersGeneratorPage() {
     },
   });
 
+  const resolvedError = error
+    ? error.type === "key"
+      ? t(error.value)
+      : error.value
+    : null;
+  const siteName = getSiteText(siteConfig.name, language);
+
   return (
-    <div className="p-3 sm:p-5 lg:p-8 bg-slate-50 min-h-screen space-y-6 font-bornomala text-slate-800">
+    <div
+      dir={dir}
+      className="p-3 sm:p-5 lg:p-8 bg-slate-50 exam-result-page dark:bg-surface-dark min-h-screen space-y-6 font-bornomala text-slate-800 dark:text-text-body"
+    >
       {/* ১. পেজ হেডার ও অ্যাকশন বার */}
-      <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white exam-result-card dark:bg-surface-card p-4 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-border-soft shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Link
               href="/dashboard/shared/academics/exam-results/exam/seat-plan/seat-entry"
-              className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 hover:text-emerald-950 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 dark:text-accent-soft hover:text-emerald-950 dark:hover:text-white bg-emerald-50 dark:bg-surface-tint px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-border-soft transition-colors cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>সিট প্ল্যান এন্ট্রি</span>
+              <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+              <span>{t("examResults.seatPlan.navEntry")}</span>
             </Link>
-            <span className="text-xs text-slate-400">•</span>
-            <span className="text-xs font-bold text-slate-500">
-              আসন স্টিকার জেনারেটর
+            <span className="text-xs text-slate-400 dark:text-text-muted">•</span>
+            <span className="text-xs font-bold text-slate-500 dark:text-text-muted">
+              {t("examResults.seatPlan.stickersNavTitle")}
             </span>
           </div>
 
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-primary-dark tracking-tight flex items-center gap-2">
-            <span>পরীক্ষার আসন স্টিকার জেনারেটর</span>
-            <span className="bg-amber-100 text-amber-900 text-xs font-black px-2 py-0.5 rounded-full border border-amber-300">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-primary-dark dark:text-accent-soft tracking-tight flex flex-wrap items-center gap-2">
+            <span>{t("examResults.seatPlan.stickersPageTitle")}</span>
+            <span className="bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 text-xs font-black px-2 py-0.5 rounded-full border border-amber-300 dark:border-amber-700/60">
               A4 Print Ready
             </span>
           </h1>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            শিক্ষার্থীদের রোল, আইডি, ছবি এবং বরাদ্দকৃত হল ও আসন নম্বর সংবলিত
-            প্রিন্ট-রেডি স্টিকার তৈরি ও প্রিন্ট করুন।
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-text-muted mt-1">
+            {t("examResults.seatPlan.stickersPageSubtitle")}
           </p>
         </div>
 
@@ -269,17 +290,20 @@ export default function SeatStickersGeneratorPage() {
             type="button"
             onClick={() => handlePrint()}
             disabled={loading || filteredStudents.length === 0 || isPrinting}
-            className="px-5 py-2.5 bg-primary-dark hover:bg-primary-dark text-amber-300 font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-5 py-2.5 bg-primary-dark hover:bg-primary text-amber-300 font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isPrinting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>প্রিন্ট প্রস্তুত হচ্ছে...</span>
+                <span>{t("examResults.common.preparingPrint")}</span>
               </>
             ) : (
               <>
                 <Printer className="w-4 h-4" />
-                <span>আসন স্টিকার প্রিন্ট করুন ({toBengaliDigits(filteredStudents.length)})</span>
+                <span>
+                  {t("examResults.seatPlan.printStickersBtn")} (
+                  {toLocalizedDigits(filteredStudents.length, language)})
+                </span>
               </>
             )}
           </button>
@@ -287,23 +311,23 @@ export default function SeatStickersGeneratorPage() {
       </div>
 
       {/* ২. ফিল্টারিং ও কনফিগারেশন বক্স */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+      <div className="bg-white exam-result-card dark:bg-surface-card p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-border-soft shadow-xs space-y-4">
         {/* পরীক্ষার নাম ও হল নির্বাচন */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pb-4 border-b border-slate-100">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pb-4 border-b border-slate-100 dark:border-border-soft">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
-              <span>পরীক্ষার নাম (স্টিকারে প্রদর্শিত হবে) *</span>
+            <label className="text-xs font-bold text-slate-700 dark:text-text-body mb-1.5 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-700 dark:text-accent-soft" />
+              <span>{t("examResults.seatPlan.examNameOnSticker")}</span>
             </label>
             <div className="flex gap-2">
               <select
                 value={examName}
                 onChange={(e) => setExamName(e.target.value)}
-                className="w-full bg-white border border-slate-300 text-slate-800 text-xs sm:text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-emerald-600 focus:outline-none font-bold"
+                className="w-full bg-white exam-result-input border border-slate-300 dark:border-border-soft text-slate-800 dark:text-text-body text-xs sm:text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-emerald-600 focus:outline-none font-bold"
               >
                 {examList.map((exam) => (
                   <option key={exam} value={exam}>
-                    {exam}
+                    {localizeExamName(exam, language)}
                   </option>
                 ))}
               </select>
@@ -311,35 +335,40 @@ export default function SeatStickersGeneratorPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              হল / রুম নম্বর অনুযায়ী ফিল্টার
+            <label className="block text-xs font-bold text-slate-700 dark:text-text-body mb-1.5">
+              {t("examResults.seatPlan.filterByHall")}
             </label>
             <select
               value={selectedHall}
               onChange={(e) => setSelectedHall(e.target.value)}
-              className="w-full bg-white border border-slate-300 text-slate-800 text-xs sm:text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-emerald-600 focus:outline-none"
+              className="w-full bg-white exam-result-input border border-slate-300 dark:border-border-soft text-slate-800 dark:text-text-body text-xs sm:text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-emerald-600 focus:outline-none"
             >
-              <option value="all">সকল হল / রুম (All Rooms)</option>
+              <option value="all">{t("examResults.seatPlan.allHallsRooms")}</option>
               {availableHalls.map((hall) => (
                 <option key={hall} value={hall}>
-                  হল / রুম: {toBengaliDigits(hall)}
+                  {t("examResults.seatPlan.hallRoomLabel")}:{" "}
+                  {toLocalizedDigits(hall, language)}
                 </option>
               ))}
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              আসন বরাদ্দ অবস্থা
+            <label className="block text-xs font-bold text-slate-700 dark:text-text-body mb-1.5">
+              {t("examResults.seatPlan.seatAssignStatus")}
             </label>
             <select
               value={seatAssignmentStatus}
               onChange={(e) => setSeatAssignmentStatus(e.target.value)}
-              className="w-full bg-white border border-slate-300 text-slate-800 text-xs sm:text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-emerald-600 focus:outline-none font-medium"
+              className="w-full bg-white exam-result-input border border-slate-300 dark:border-border-soft text-slate-800 dark:text-text-body text-xs sm:text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-emerald-600 focus:outline-none font-medium"
             >
-              <option value="all">সকল শিক্ষার্থী (All Students)</option>
-              <option value="assigned">শুধুমাত্র আসন বরাদ্দকৃত (Assigned Only)</option>
-              <option value="unassigned">আসন বরাদ্দবিহীন (Unassigned Only)</option>
+              <option value="all">{t("examResults.seatPlan.allStudentsOpt")}</option>
+              <option value="assigned">
+                {t("examResults.seatPlan.assignedOnlyOpt")}
+              </option>
+              <option value="unassigned">
+                {t("examResults.seatPlan.unassignedOnlyOpt")}
+              </option>
             </select>
           </div>
         </div>
@@ -366,53 +395,53 @@ export default function SeatStickersGeneratorPage() {
 
       {/* ৩. রিয়েল-টাইম সামারি কার্ডস */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-        <div className="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-2xs">
-          <span className="text-[10px] text-slate-500 font-bold block">
-            মোট নির্বাচিত শিক্ষার্থী
+        <div className="bg-white exam-result-card dark:bg-surface-card p-3.5 rounded-xl border border-slate-200/80 dark:border-border-soft shadow-2xs">
+          <span className="text-[10px] text-slate-500 dark:text-text-muted font-bold block">
+            {t("examResults.seatPlan.totalSelectedStudents")}
           </span>
-          <span className="text-xl font-black text-primary-dark font-ubuntu">
-            {toBengaliDigits(stats.total)}
+          <span className="text-xl font-black text-primary-dark dark:text-accent-soft font-ubuntu">
+            {toLocalizedDigits(stats.total, language)}
           </span>
-          <span className="text-[10px] text-slate-400 block mt-0.5">
-            স্টিকার সংখ্যা
-          </span>
-        </div>
-
-        <div className="bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-200 shadow-2xs">
-          <span className="text-[10px] text-emerald-800 font-bold block flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-            <span>আসন বরাদ্দকৃত</span>
-          </span>
-          <span className="text-xl font-black text-emerald-800 font-ubuntu">
-            {toBengaliDigits(stats.assignedCount)}
-          </span>
-          <span className="text-[10px] text-emerald-600/80 block mt-0.5">
-            কমপ্লিট সিট
+          <span className="text-[10px] text-slate-400 dark:text-text-muted block mt-0.5">
+            {t("examResults.seatPlan.stickerCount")}
           </span>
         </div>
 
-        <div className="bg-amber-50/70 p-3.5 rounded-xl border border-amber-200 shadow-2xs">
-          <span className="text-[10px] text-amber-800 font-bold block flex items-center gap-1">
-            <AlertCircle className="w-3 h-3 text-amber-600" />
-            <span>আসন বরাদ্দবিহীন</span>
+        <div className="bg-emerald-50/70 dark:bg-emerald-950/40 p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800/70 shadow-2xs">
+          <span className="text-[10px] text-emerald-800 dark:text-emerald-300 font-bold flex items-center gap-1">
+            <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+            <span>{t("examResults.seatPlan.assignedSeats")}</span>
           </span>
-          <span className="text-xl font-black text-amber-800 font-ubuntu">
-            {toBengaliDigits(stats.unassignedCount)}
+          <span className="text-xl font-black text-emerald-800 dark:text-emerald-200 font-ubuntu">
+            {toLocalizedDigits(stats.assignedCount, language)}
           </span>
-          <span className="text-[10px] text-amber-700/80 block mt-0.5">
-            সিট খালি বা নির্ধারণহীন
+          <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 block mt-0.5">
+            {t("examResults.seatPlan.completeSeat")}
           </span>
         </div>
 
-        <div className="bg-slate-100 p-3.5 rounded-xl border border-slate-200 shadow-2xs">
-          <span className="text-[10px] text-slate-600 font-bold block">
-            প্রয়োজনীয় A4 পাতা
+        <div className="bg-amber-50/70 dark:bg-amber-950/40 p-3.5 rounded-xl border border-amber-200 dark:border-amber-800/70 shadow-2xs">
+          <span className="text-[10px] text-amber-800 dark:text-amber-300 font-bold flex items-center gap-1">
+            <AlertCircle className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+            <span>{t("examResults.seatPlan.unassignedSeats")}</span>
           </span>
-          <span className="text-xl font-black text-slate-900 font-ubuntu">
-            {toBengaliDigits(stats.pagesNeeded)}
+          <span className="text-xl font-black text-amber-800 dark:text-amber-200 font-ubuntu">
+            {toLocalizedDigits(stats.unassignedCount, language)}
           </span>
-          <span className="text-[10px] text-slate-500 block mt-0.5">
-            (৮টি স্টিকার প্রতি পাতায়)
+          <span className="text-[10px] text-amber-700/80 dark:text-amber-400/80 block mt-0.5">
+            {t("examResults.seatPlan.seatEmptyOrUnset")}
+          </span>
+        </div>
+
+        <div className="bg-slate-100 exam-result-panel dark:bg-surface-subtle p-3.5 rounded-xl border border-slate-200 dark:border-border-soft shadow-2xs">
+          <span className="text-[10px] text-slate-600 dark:text-text-muted font-bold block">
+            {t("examResults.seatPlan.requiredA4Pages")}
+          </span>
+          <span className="text-xl font-black text-slate-900 dark:text-text-body font-ubuntu">
+            {toLocalizedDigits(stats.pagesNeeded, language)}
+          </span>
+          <span className="text-[10px] text-slate-500 dark:text-text-muted block mt-0.5">
+            ({t("examResults.seatPlan.eightPerPage")})
           </span>
         </div>
       </div>
@@ -420,39 +449,39 @@ export default function SeatStickersGeneratorPage() {
       {/* ৪. স্ক্রিন প্রিভিউ গ্রিড */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-slate-700 flex items-center gap-2">
-            <span>স্টিকার প্রিভিউ (অন-স্ক্রিন ভিউ):</span>
-            <span className="text-xs font-normal text-slate-500">
-              প্রিন্ট আউটে স্বয়ংক্রিয়ভাবে ৮টি করে স্টিকার প্রতি A4 পেজে সুবিন্যস্ত হবে।
+          <h2 className="text-sm font-bold text-slate-700 dark:text-text-body flex flex-wrap items-center gap-2">
+            <span>{t("examResults.seatPlan.stickerPreviewHeader")}</span>
+            <span className="text-xs font-normal text-slate-500 dark:text-text-muted">
+              {t("examResults.seatPlan.stickerAutoLayoutNote")}
             </span>
           </h2>
         </div>
 
         {loading ? (
-          <div className="p-12 text-center bg-white rounded-2xl border border-slate-200/80 space-y-3">
-            <Loader2 className="w-8 h-8 animate-spin mx-auto text-primary-dark" />
-            <p className="text-xs font-bold text-slate-600">
-              শিক্ষার্থীদের স্টিকার ডাটা লোড হচ্ছে...
+          <div className="p-12 text-center bg-white exam-result-card dark:bg-surface-card rounded-2xl border border-slate-200/80 dark:border-border-soft space-y-3">
+            <Loader2 className="w-8 h-8 animate-spin mx-auto text-primary-dark dark:text-accent-soft" />
+            <p className="text-xs font-bold text-slate-600 dark:text-text-muted">
+              {t("examResults.seatPlan.loadingStickers")}
             </p>
           </div>
-        ) : error ? (
-          <div className="p-8 text-center bg-rose-50 rounded-2xl border border-rose-200 text-rose-700 text-sm space-y-2">
-            <p>⚠️ {error}</p>
+        ) : resolvedError ? (
+          <div className="p-8 text-center bg-rose-50 dark:bg-rose-950/40 rounded-2xl border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-sm space-y-2">
+            <p>⚠️ {resolvedError}</p>
             <button
               onClick={fetchStudents}
               className="px-3 py-1 bg-rose-600 text-white text-xs font-bold rounded-lg cursor-pointer hover:bg-rose-700"
             >
-              পুনরায় চেষ্টা করুন
+              {t("examResults.common.retry")}
             </button>
           </div>
         ) : filteredStudents.length === 0 ? (
-          <div className="p-12 text-center bg-white rounded-2xl border border-dashed border-slate-300 text-slate-500 space-y-2">
+          <div className="p-12 text-center bg-white exam-result-card dark:bg-surface-card rounded-2xl border border-dashed border-slate-300 dark:border-border-soft text-slate-500 dark:text-text-muted space-y-2">
             <span className="text-3xl block">🏷️</span>
-            <h3 className="font-bold text-slate-800 text-base">
-              কোনো আসন স্টিকার পাওয়া যায়নি
+            <h3 className="font-bold text-slate-800 dark:text-text-body text-base">
+              {t("examResults.seatPlan.noStickersFound")}
             </h3>
-            <p className="text-xs text-slate-500">
-              আপনার ফিল্টার পরিবর্তন করে বা আসন বরাদ্দের অবস্থা পরিবর্তন করে পুনরায় দেখুন।
+            <p className="text-xs text-slate-500 dark:text-text-muted">
+              {t("examResults.seatPlan.noStickersHint")}
             </p>
           </div>
         ) : (
@@ -470,6 +499,14 @@ export default function SeatStickersGeneratorPage() {
               const benchDisplay = currentSeat.benchNo || student.benchNo || "";
               const seatDisplay = currentSeat.seatNo || student.seatNo || "—";
               const hasSeat = Boolean(currentSeat.seatNo || student.seatNo);
+              const studentDisplayName =
+                language === "en"
+                  ? student.studentNameEnglish ||
+                    student.studentNameBangla ||
+                    t("examResults.common.noName")
+                  : student.studentNameBangla ||
+                    student.studentNameEnglish ||
+                    t("examResults.common.noName");
               const studentPhoto =
                 student.studentImage ||
                 student.profilePhoto ||
@@ -482,10 +519,10 @@ export default function SeatStickersGeneratorPage() {
               return (
                 <div
                   key={id}
-                  className="bg-white border-2 border-dashed border-slate-300 hover:border-emerald-600 rounded-xl p-3 shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group"
+                  className="bg-white exam-result-card dark:bg-surface-card border-2 border-dashed border-slate-300 dark:border-border-soft hover:border-emerald-600 dark:hover:border-accent rounded-xl p-3 shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group"
                 >
                   {/* স্টিকার হেডার */}
-                  <div className="flex items-center justify-between gap-1.5 border-b border-emerald-900/10 pb-1.5">
+                  <div className="flex items-center justify-between gap-1.5 border-b border-emerald-900/10 dark:border-border-soft pb-1.5">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <div className="w-5 h-5 rounded-full overflow-hidden flex-shrink-0 relative flex items-center justify-center bg-white border border-emerald-900/20">
                         <img
@@ -502,23 +539,23 @@ export default function SeatStickersGeneratorPage() {
                           }}
                         />
                       </div>
-                      <span className="text-[10px] font-black text-primary-dark truncate">
-                        {siteConfig.name.bn}
+                      <span className="text-[10px] font-black text-primary-dark dark:text-accent-soft truncate">
+                        {siteName}
                       </span>
                     </div>
 
-                    <span className="bg-emerald-50 text-primary-dark font-bold text-[8px] px-1.5 py-0.2 rounded border border-emerald-200 whitespace-nowrap">
-                      {examName}
+                    <span className="bg-emerald-50 dark:bg-surface-tint text-primary-dark dark:text-accent-soft font-bold text-[8px] px-1.5 py-0.2 rounded border border-emerald-200 dark:border-border-soft whitespace-nowrap">
+                      {localizeExamName(examName, language)}
                     </span>
                   </div>
 
                   {/* ছবি ও তথ্যাবলী */}
                   <div className="flex items-center gap-2.5 my-2.5">
-                    <div className="w-12 h-14 rounded-lg border border-slate-300 overflow-hidden relative bg-slate-100 flex items-center justify-center shrink-0">
+                    <div className="w-12 h-14 rounded-lg border border-slate-300 dark:border-border-soft overflow-hidden relative bg-slate-100 dark:bg-surface-subtle flex items-center justify-center shrink-0">
                       {isValidImageUrl(studentPhoto) ? (
                         <img
                           src={studentPhoto.trim()}
-                          alt={student.studentNameBangla || student.studentNameEnglish || "Student"}
+                          alt={studentDisplayName}
                           loading="eager"
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover"
@@ -528,34 +565,51 @@ export default function SeatStickersGeneratorPage() {
                           }}
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-slate-400 bg-slate-100 text-xs">
+                        <div className="w-full h-full flex items-center justify-center text-slate-400 bg-slate-100 dark:bg-surface-subtle text-xs">
                           👤
                         </div>
                       )}
                     </div>
 
                     <div className="flex-1 min-w-0 space-y-0.5">
-                      <div className="font-black text-slate-900 text-xs truncate">
-                        {student.studentNameBangla || student.studentNameEnglish || "নাম নেই"}
+                      <div className="font-black text-slate-900 dark:text-text-body text-xs truncate">
+                        {studentDisplayName}
                       </div>
-                      <div className="text-[10px] text-slate-600 font-bold truncate">
-                        শ্রেণি: {details.className || "N/A"}
+                      <div className="text-[10px] text-slate-600 dark:text-text-muted font-bold truncate">
+                        {t("examResults.common.class")}:{" "}
+                        {details.className
+                          ? localizeClassName(details.className, language)
+                          : t("examResults.common.na")}
                       </div>
-                      <div className="flex items-center gap-2 text-[9px] text-slate-500 font-ubuntu">
-                        <span>রোল: <strong>{toBengaliDigits(student.roll || "-")}</strong></span>
+                      <div className="flex items-center gap-2 text-[9px] text-slate-500 dark:text-text-muted font-ubuntu">
+                        <span>
+                          {t("examResults.common.roll")}:{" "}
+                          <strong className="text-slate-700 dark:text-text-body">
+                            {toLocalizedDigits(student.roll || "-", language)}
+                          </strong>
+                        </span>
                         <span>•</span>
-                        <span>আইডি: <strong>{toBengaliDigits(student.studentId || "-")}</strong></span>
+                        <span>
+                          {t("examResults.common.id")}:{" "}
+                          <strong className="text-slate-700 dark:text-text-body">
+                            {toLocalizedDigits(student.studentId || "-", language)}
+                          </strong>
+                        </span>
                       </div>
                     </div>
                   </div>
 
                   {/* ডেস্ক ও সিট ইনফো */}
-                  <div className="bg-slate-50 border border-slate-200 rounded-lg p-1.5 px-2 flex items-center justify-between gap-1 text-[10px]">
-                    <div className="font-bold text-slate-700">
-                      <span>হল: <strong>{toBengaliDigits(hallDisplay)}</strong></span>
+                  <div className="bg-slate-50 dark:bg-surface-subtle border border-slate-200 dark:border-border-soft rounded-lg p-1.5 px-2 flex items-center justify-between gap-1 text-[10px]">
+                    <div className="font-bold text-slate-700 dark:text-text-body">
+                      <span>
+                        {t("examResults.seatPlan.hall")}:{" "}
+                        <strong>{toLocalizedDigits(hallDisplay, language)}</strong>
+                      </span>
                       {benchDisplay && (
-                        <span className="ml-1 text-slate-500 font-ubuntu">
-                          (বেঞ্চ: {toBengaliDigits(benchDisplay)})
+                        <span className="ms-1 text-slate-500 dark:text-text-muted font-ubuntu">
+                          ({t("examResults.seatPlan.bench")}:{" "}
+                          {toLocalizedDigits(benchDisplay, language)})
                         </span>
                       )}
                     </div>
@@ -564,11 +618,13 @@ export default function SeatStickersGeneratorPage() {
                       className={`px-2 py-0.5 rounded font-black text-xs font-ubuntu flex items-center gap-1 ${
                         hasSeat
                           ? "bg-primary-dark text-amber-300"
-                          : "bg-rose-100 text-rose-700 border border-rose-300"
+                          : "bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-800"
                       }`}
                     >
-                      <span className="text-[8px] font-bold">আসন:</span>
-                      <span>{toBengaliDigits(seatDisplay)}</span>
+                      <span className="text-[8px] font-bold">
+                        {t("examResults.seatPlan.seat")}:
+                      </span>
+                      <span>{toLocalizedDigits(seatDisplay, language)}</span>
                     </div>
                   </div>
                 </div>

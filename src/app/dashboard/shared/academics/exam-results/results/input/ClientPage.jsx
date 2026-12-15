@@ -9,7 +9,13 @@ import {
   RECENT_SESSION_YEARS,
   toBengaliDigits,
   toEnglishDigits,
+  toLocalizedDigits,
 } from "@/lib/studentUtils";
+import {
+  localizeClassName,
+  localizeDeptName,
+} from "@/lib/resultCalculations";
+import { useLanguage } from "@/context/LanguageContext";
 import Pagination from "@/components/dashboard/Pagination";
 import useUrlPagination from "@/hooks/useUrlPagination";
 import { getOrderedSubjectsForClass } from "@/lib/subjectConfig";
@@ -22,12 +28,14 @@ const normalizeMarkValue = (val) => {
   if (val === undefined || val === null) return "";
   const str = toEnglishDigits(String(val)).trim();
   if (!str) return "";
-  if (/^(a|abs|absent|অনুঃ)$/i.test(str)) return "A";
+  if (/^(a|ab|abs|absent|অনুঃ|অনুপস্থিত)$/i.test(str)) return "A";
   const num = Number(str);
   return Number.isFinite(num) && num >= 0 ? num : NaN;
 };
 
 function TeacherMarkInputContent({ initialData = null }) {
+  const { t, language, dir } = useLanguage();
+  const ld = (v) => toLocalizedDigits(v, language);
   const { currentPage, currentLimit, updatePaginationParams, resetPageToFirst } =
     useUrlPagination();
 
@@ -115,14 +123,12 @@ function TeacherMarkInputContent({ initialData = null }) {
   // অসংরক্ষিত পরিবর্তনের ক্ষেত্রে সতর্কবার্তা হেলপার
   const confirmDiscardIfNeeded = useCallback(() => {
     if (!isDirty) return true;
-    const confirmed = window.confirm(
-      "আপনার পরিবর্তনগুলো এখনো সংরক্ষণ করা হয়নি। পেজ বা ফিল্টার পরিবর্তন করলে অসংরক্ষিত নম্বরগুলো মুছে যাবে। আপনি কি নিশ্চিত?",
-    );
+    const confirmed = window.confirm(t("examResults.results.unsavedConfirm"));
     if (confirmed) {
       setIsDirty(false);
     }
     return confirmed;
-  }, [isDirty]);
+  }, [isDirty, t]);
 
   useEffect(() => {
     const handleBeforeUnload = (e) => {
@@ -268,7 +274,7 @@ function TeacherMarkInputContent({ initialData = null }) {
     } catch (error) {
       if (reqId !== fetchReqIdRef.current) return;
       console.error("Data fetch error:", error);
-      toast.error("শিক্ষার্থীদের তথ্য পেতে সমস্যা হয়েছে!");
+      toast.error(t("examResults.results.studentsFetchError"));
     } finally {
       if (reqId === fetchReqIdRef.current) {
         setLoading(false);
@@ -281,6 +287,7 @@ function TeacherMarkInputContent({ initialData = null }) {
     normalizedYear,
     currentPage,
     currentLimit,
+    t,
   ]);
 
   useEffect(() => {
@@ -312,12 +319,12 @@ function TeacherMarkInputContent({ initialData = null }) {
     if (studentsMarksList.length === 0) return;
 
     if (isLocked) {
-      toast.error("ফলাফল প্রকাশিত থাকায় আপনি নম্বর পরিবর্তন করতে পারবেন না।");
+      toast.error(t("examResults.results.lockedSubmitToast"));
       return;
     }
 
     if (!selectedClass || !activeSubject) {
-      toast.error("অনুগ্রহ করে শ্রেণি এবং বিষয় নির্বাচন করুন।");
+      toast.error(t("examResults.results.selectClassSubjectToast"));
       return;
     }
 
@@ -329,7 +336,17 @@ function TeacherMarkInputContent({ initialData = null }) {
         const normMt = normalizeMarkValue(st.modelTestMark);
         if (Number.isNaN(normMt)) {
           toast.error(
-            `শিক্ষার্থী "${st.studentName}" (রোল: ${st.roll}, আইডি: ${st.studentId})-এর জন্য সঠিক মডেল টেস্ট নম্বর অথবা অনুপস্থিত হলে 'A' লিখুন।`,
+            t("examResults.results.invalidMarkToast", {
+              name: st.studentName,
+              roll: ld(st.roll),
+              id: ld(st.studentId),
+            }),
+          );
+          return;
+        }
+        if (typeof normMt === "number" && (normMt < 0 || normMt > 20)) {
+          toast.error(
+            `${st.studentName} (আইডি: ${ld(st.studentId)}): মডেল টেস্ট নম্বর ০ থেকে ২০-এর মধ্যে হতে হবে (পাওয়া গেছে: ${ld(normMt)})।`,
           );
           return;
         }
@@ -344,7 +361,35 @@ function TeacherMarkInputContent({ initialData = null }) {
 
         if (Number.isNaN(normCt) || Number.isNaN(normExam)) {
           toast.error(
-            `শিক্ষার্থী "${st.studentName}" (রোল: ${st.roll}, আইডি: ${st.studentId})-এর জন্য সঠিক নম্বর অথবা অনুপস্থিত হলে 'A' লিখুন।`,
+            t("examResults.results.invalidMarkToast", {
+              name: st.studentName,
+              roll: ld(st.roll),
+              id: ld(st.studentId),
+            }),
+          );
+          return;
+        }
+        if (!isCtLocked && typeof normCt === "number" && (normCt < 0 || normCt > 20)) {
+          toast.error(
+            `${st.studentName} (আইডি: ${ld(st.studentId)}): সিটি (CT) নম্বর ০ থেকে ২০-এর মধ্যে হতে হবে (পাওয়া গেছে: ${ld(normCt)})।`,
+          );
+          return;
+        }
+        if (!isExamLocked && typeof normExam === "number" && (normExam < 0 || normExam > 100)) {
+          toast.error(
+            `${st.studentName} (আইডি: ${ld(st.studentId)}): মূল পরীক্ষার নম্বর ০ থেকে ১০০-এর মধ্যে হতে হবে (পাওয়া গেছে: ${ld(normExam)})।`,
+          );
+          return;
+        }
+        if (
+          !isCtLocked &&
+          !isExamLocked &&
+          typeof normCt === "number" &&
+          typeof normExam === "number" &&
+          Math.round((normCt + normExam) * 100) / 100 > 100
+        ) {
+          toast.error(
+            `${st.studentName} (আইডি: ${ld(st.studentId)}): সিটি (${ld(normCt)}) + মূল পরীক্ষা (${ld(normExam)}) সর্বোচ্চ ১০০-এর বেশি হতে পারবে না।`,
           );
           return;
         }
@@ -387,7 +432,7 @@ function TeacherMarkInputContent({ initialData = null }) {
       if (!response.ok || !result || result.success !== true) {
         toast.error(
           result?.message ||
-          `সংরক্ষণ করতে ব্যর্থ হয়েছে (স্ট্যাটাস: ${response.status})।`,
+            t("examResults.results.saveFailedToast", { status: response.status }),
         );
         return;
       }
@@ -395,77 +440,85 @@ function TeacherMarkInputContent({ initialData = null }) {
       // ডেটাবেজে সঠিকভাবে সংরক্ষিত হয়েছে কিনা তা নিশ্চিত করতে পুনরায় ডাটা ফেচ করা
       await fetchClassData();
       setIsDirty(false);
-      toast.success(result.message || "মার্কস সফলভাবে সংরক্ষণ করা হয়েছে!");
+      toast.success(result.message || t("examResults.results.marksSavedToast"));
     } catch (error) {
       console.error("Submit error:", error);
-      toast.error("সার্ভার কানেকশনে সমস্যা হয়েছে!");
+      toast.error(t("examResults.common.serverConnectionError"));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="p-4 sm:p-6 bg-slate-50 dark:bg-surface-dark min-h-screen">
-      <div className="w-full max-w-[1440px] mx-auto space-y-4 sm:space-y-6 font-bornomala text-slate-800 antialiased selection:bg-primary selection:text-white">
+    <div dir={dir} className="exam-result-page p-4 sm:p-6 bg-slate-50 dark:bg-surface-dark min-h-screen transition-colors">
+      <div className="w-full max-w-[1440px] mx-auto space-y-4 sm:space-y-6 font-bornomala text-slate-800 dark:text-text-body antialiased selection:bg-primary selection:text-white">
         {/* হেডার */}
-        <div className="border-b border-slate-100 dark:border-slate-800 pb-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="border-b border-slate-200 dark:border-border-soft pb-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-black text-primary-dark dark:text-emerald-450">
-                শ্রেণিভিত্তিক মার্কস ইনপুট ও আপডেট
+              <h1 className="text-xl sm:text-2xl font-black text-primary-dark dark:text-accent-soft">
+                {t("examResults.results.inputTitle")}
               </h1>
               {isModelTestMode ? (
                 <span
                   className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border ${isModelTestPublished
-                    ? "bg-indigo-50 text-indigo-700 border-indigo-300 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800"
-                    : "bg-slate-100 text-slate-600 border-slate-300 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700"
+                    ? "bg-mt-surface text-mt-primary border-mt-border-soft dark:text-amber-200"
+                    : "bg-slate-100 text-slate-600 border-slate-300 dark:bg-surface-card dark:text-text-muted dark:border-border-soft"
                     }`}
                 >
                   <span
-                    className={`w-2 h-2 rounded-full ${isModelTestPublished ? "bg-indigo-500" : "bg-slate-400"
+                    className={`w-2 h-2 rounded-full ${isModelTestPublished ? "bg-mt-primary dark:bg-amber-300" : "bg-slate-400"
                       }`}
                   ></span>
-                  মডেল টেস্ট: {isModelTestPublished ? "প্রকাশিত" : "অপ্রকাশিত"}
+                  {t("examResults.results.statusMTLabel")}{" "}
+                  {isModelTestPublished
+                    ? t("examResults.common.published")
+                    : t("examResults.common.unpublished")}
                 </span>
               ) : (
                 <>
                   <span
                     className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border ${isPublished
                       ? "bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800"
-                      : "bg-slate-100 text-slate-600 border-slate-300 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700"
+                      : "bg-slate-100 text-slate-600 border-slate-300 dark:bg-surface-card dark:text-text-muted dark:border-border-soft"
                       }`}
                   >
                     <span
                       className={`w-2 h-2 rounded-full ${isPublished ? "bg-emerald-500" : "bg-slate-400"
                         }`}
                     ></span>
-                    সাময়িক: {isPublished ? "প্রকাশিত" : "অপ্রকাশিত"}
+                    {t("examResults.results.statusSemesterLabel")}{" "}
+                    {isPublished
+                      ? t("examResults.common.published")
+                      : t("examResults.common.unpublished")}
                   </span>
                   <span
                     className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold border ${isCTPublished
-                      ? "bg-teal-50 text-teal-700 border-teal-300 dark:bg-teal-950/40 dark:text-teal-400 dark:border-teal-800"
-                      : "bg-slate-100 text-slate-600 border-slate-300 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700"
+                      ? "bg-surface-tint text-primary border-border-soft dark:text-accent-soft"
+                      : "bg-slate-100 text-slate-600 border-slate-300 dark:bg-surface-card dark:text-text-muted dark:border-border-soft"
                       }`}
                   >
                     <span
-                      className={`w-2 h-2 rounded-full ${isCTPublished ? "bg-teal-500" : "bg-slate-400"
+                      className={`w-2 h-2 rounded-full ${isCTPublished ? "bg-accent" : "bg-slate-400"
                         }`}
                     ></span>
-                    সিটি (CT): {isCTPublished ? "প্রকাশিত" : "অপ্রকাশিত"}
+                    {t("examResults.results.statusCTLabel")}{" "}
+                    {isCTPublished
+                      ? t("examResults.common.published")
+                      : t("examResults.common.unpublished")}
                   </span>
                 </>
               )}
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              শ্রেণি ও বিষয় নির্বাচন করুন। পূর্বে ইনপুট করা নম্বর থাকলে তা দেখা
-              যাবে, অন্যথায় খালি থাকবে।
+            <p className="text-xs text-slate-500 dark:text-text-muted mt-1">
+              {t("examResults.results.inputSubtitle")}
             </p>
           </div>
 
           {user?.email && (
-            <div className="text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/60 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-750 self-start sm:self-auto">
-              শিক্ষক/ব্যবহারকারী:{" "}
-              <span className="font-bold text-slate-700 dark:text-slate-200">
+            <div className="text-xs text-slate-500 dark:text-text-muted bg-slate-100 dark:bg-surface-card px-3 py-1.5 rounded-lg border border-slate-200 dark:border-border-soft self-start sm:self-auto">
+              {t("examResults.results.teacherUser")}{" "}
+              <span className="font-bold text-slate-700 dark:text-text-body">
                 {user.email}
               </span>
             </div>
@@ -479,21 +532,21 @@ function TeacherMarkInputContent({ initialData = null }) {
             <div>
               <p className="font-bold text-rose-900 dark:text-rose-200">
                 {isModelTestMode
-                  ? "মডেল টেস্ট ফলাফল ইতোমধ্যে প্রকাশিত হয়েছে"
+                  ? t("examResults.results.lockedMTTitle")
                   : isLocked
-                    ? "সিটি ও সাময়িক উভয় ফলাফল ইতোমধ্যে প্রকাশিত হয়েছে"
+                    ? t("examResults.results.lockedBothTitle")
                     : isCtLocked
-                      ? "সিটি (CT) ফলাফল ইতোমধ্যে প্রকাশিত হয়েছে"
-                      : "সাময়িক ফলাফল ইতোমধ্যে প্রকাশিত হয়েছে"}
+                      ? t("examResults.results.lockedCTTitle")
+                      : t("examResults.results.lockedExamTitle")}
               </p>
               <p className="text-xs text-rose-700 dark:text-rose-400 mt-0.5">
                 {isModelTestMode
-                  ? "মডেল টেস্ট ফলাফল প্রকাশিত থাকায় ইনপুট ফিল্ড লক করা হয়েছে। শুধুমাত্র অ্যাডমিন এটি সম্পাদনা করতে পারবেন।"
+                  ? t("examResults.results.lockedMTDesc")
                   : isLocked
-                    ? "তথ্যের নিরাপত্তা নিশ্চিত করতে সকল ইনপুট ফিল্ড ও সংরক্ষণ বাটন লক করা হয়েছে। শুধুমাত্র অ্যাডমিন এটি সম্পাদনা করতে পারবেন।"
+                    ? t("examResults.results.lockedBothDesc")
                     : isCtLocked
-                      ? "সিটি (CT) নম্বর ফিল্ড লক করা হয়েছে; তবে আপনি এখনো প্রধান (সাময়িক) পরীক্ষার নম্বর ইনপুট ও সংরক্ষণ করতে পারবেন।"
-                      : "প্রধান (সাময়িক) পরীক্ষার নম্বর ফিল্ড লক করা হয়েছে; তবে আপনি এখনো সিটি নম্বর ইনপুট ও সংরক্ষণ করতে পারবেন।"}
+                      ? t("examResults.results.lockedCTDesc")
+                      : t("examResults.results.lockedExamDesc")}
               </p>
             </div>
           </div>
@@ -508,22 +561,21 @@ function TeacherMarkInputContent({ initialData = null }) {
             <span className="text-2xl">🛡️</span>
             <div>
               <p className="font-bold text-emerald-900 dark:text-emerald-200">
-                অ্যাডমিন এডিট মোড সক্রিয়
+                {t("examResults.results.adminEditTitle")}
               </p>
               <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">
-                ফলাফল ইতোমধ্যে প্রকাশিত হওয়া সত্ত্বেও অ্যাডমিন প্রিভিলেজ থাকায়
-                আপনি শিক্ষার্থীদের মার্কস সংশোধন ও আপডেট করতে পারবেন।
+                {t("examResults.results.adminEditDesc")}
               </p>
             </div>
           </div>
         )}
 
         {/* ফিল্টার বক্স */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 bg-emerald-50/50 dark:bg-emerald-950/20 p-4 rounded-xl border border-emerald-100 dark:border-emerald-900/30 mb-6">
+        <div className="exam-result-panel grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 bg-surface-tint/60 dark:bg-surface-card p-4 rounded-xl border border-border-soft mb-6">
           {/* শ্রেণি সিলেক্ট */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-350 mb-1.5">
-              শ্রেণি নির্বাচন করুন *
+            <label className="block text-xs font-bold text-slate-700 dark:text-text-body mb-1.5">
+              {t("examResults.results.selectClassRequired")}
             </label>
             <select
               value={selectedClass}
@@ -535,52 +587,49 @@ function TeacherMarkInputContent({ initialData = null }) {
                 setSelectedSubject(subs[0] || "");
                 resetPageToFirst();
               }}
-              className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-750 text-slate-800 dark:text-slate-200 text-xs sm:text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-emerald-600 focus:outline-none"
+              className="exam-result-input w-full bg-white dark:bg-surface-subtle border border-slate-300 dark:border-border-soft text-slate-800 dark:text-text-body text-xs sm:text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-accent focus:outline-none"
             >
               {Object.keys(syllabusCategories).length > 0 ? (
                 Object.entries(syllabusCategories).map(([dept, classes]) => (
                   <optgroup
                     key={dept}
-                    label={`-- ${dept} --`}
-                    className="dark:bg-slate-900"
+                    label={`-- ${localizeDeptName(dept, language)} --`}
+                    className="dark:bg-surface-card"
                   >
                     {classes.map((cls) => (
                       <option key={cls} value={cls}>
-                        {cls}
+                        {localizeClassName(cls, language)}
                       </option>
                     ))}
                   </optgroup>
                 ))
               ) : (
                 <>
-                  <optgroup label="-- প্রি-হিফজ --" className="dark:bg-slate-900">
-                    <option value="কায়দা/আমপারা">কায়দা/আমপারা</option>
-                    <option value="নাজেরা">নাজেরা</option>
+                  <optgroup label={`-- ${localizeDeptName("প্রি-হিফজ", language)} --`} className="dark:bg-surface-card">
+                    <option value="কায়দা/আমপারা">{localizeClassName("কায়দা/আমপারা", language)}</option>
+                    <option value="নাজেরা">{localizeClassName("নাজেরা", language)}</option>
                   </optgroup>
-                  <optgroup label="-- হিফজ --" className="dark:bg-slate-900">
-                    <option value="সবক">সবক</option>
-                    <option value="শুনানি">শুনানি</option>
+                  <optgroup label={`-- ${localizeDeptName("হিফজ", language)} --`} className="dark:bg-surface-card">
+                    <option value="সবক">{localizeClassName("সবক", language)}</option>
+                    <option value="শুনানি">{localizeClassName("শুনানি", language)}</option>
                   </optgroup>
-                  <optgroup
-                    label="-- প্রাক-প্রাথমিক --"
-                    className="dark:bg-slate-900"
-                  >
-                    <option value="প্লে">প্লে</option>
-                    <option value="নার্সারি">নার্সারি</option>
+                  <optgroup label={`-- ${localizeDeptName("প্রাক-প্রাথমিক", language)} --`} className="dark:bg-surface-card">
+                    <option value="প্লে">{localizeClassName("প্লে", language)}</option>
+                    <option value="নার্সারি">{localizeClassName("নার্সারি", language)}</option>
                   </optgroup>
-                  <optgroup label="-- প্রাথমিক --" className="dark:bg-slate-900">
-                    <option value="প্রথম">প্রথম</option>
-                    <option value="দ্বিতীয়">দ্বিতীয়</option>
-                    <option value="তৃতীয়">তৃতীয়</option>
-                    <option value="চতুর্থ">চতুর্থ</option>
-                    <option value="পঞ্চম">পঞ্চম</option>
+                  <optgroup label={`-- ${localizeDeptName("প্রাথমিক", language)} --`} className="dark:bg-surface-card">
+                    <option value="প্রথম">{localizeClassName("প্রথম", language)}</option>
+                    <option value="দ্বিতীয়">{localizeClassName("দ্বিতীয়", language)}</option>
+                    <option value="তৃতীয়">{localizeClassName("তৃতীয়", language)}</option>
+                    <option value="চতুর্থ">{localizeClassName("চতুর্থ", language)}</option>
+                    <option value="পঞ্চম">{localizeClassName("পঞ্চম", language)}</option>
                   </optgroup>
-                  <optgroup label="-- মাধ্যমিক --" className="dark:bg-slate-900">
-                    <option value="ষষ্ঠ">ষষ্ঠ</option>
-                    <option value="সপ্তম">সপ্তম</option>
-                    <option value="অষ্টম">অষ্টম</option>
-                    <option value="নবম">নবম</option>
-                    <option value="দশম">দশম</option>
+                  <optgroup label={`-- ${localizeDeptName("মাধ্যমিক", language)} --`} className="dark:bg-surface-card">
+                    <option value="ষষ্ঠ">{localizeClassName("ষষ্ঠ", language)}</option>
+                    <option value="সপ্তম">{localizeClassName("সপ্তম", language)}</option>
+                    <option value="অষ্টম">{localizeClassName("অষ্টম", language)}</option>
+                    <option value="নবম">{localizeClassName("নবম", language)}</option>
+                    <option value="দশম">{localizeClassName("দশম", language)}</option>
                   </optgroup>
                 </>
               )}
@@ -589,8 +638,8 @@ function TeacherMarkInputContent({ initialData = null }) {
 
           {/* বিষয় সিলেক্ট */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-350 mb-1.5">
-              বিষয় নির্বাচন করুন *
+            <label className="block text-xs font-bold text-slate-700 dark:text-text-body mb-1.5">
+              {t("examResults.results.selectSubjectRequired")}
             </label>
             <select
               value={activeSubject}
@@ -600,10 +649,10 @@ function TeacherMarkInputContent({ initialData = null }) {
                 resetPageToFirst();
               }}
               disabled={!availableSubjects.length}
-              className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-750 text-slate-800 dark:text-slate-200 text-xs sm:text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-emerald-600 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800/40"
+              className="exam-result-input w-full bg-white dark:bg-surface-subtle border border-slate-300 dark:border-border-soft text-slate-800 dark:text-text-body text-xs sm:text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-accent focus:outline-none disabled:bg-slate-100 dark:disabled:bg-surface-dark/60"
             >
               {availableSubjects.length === 0 ? (
-                <option value="">বিষয় পাওয়া যায়নি</option>
+                <option value="">{t("examResults.results.noSubjectFound")}</option>
               ) : (
                 availableSubjects.map((sub) => (
                   <option key={sub} value={sub}>
@@ -616,8 +665,8 @@ function TeacherMarkInputContent({ initialData = null }) {
 
           {/* টার্ম/পরীক্ষা সিলেক্ট */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-350 mb-1.5">
-              পরীক্ষার ধরন *
+            <label className="block text-xs font-bold text-slate-700 dark:text-text-body mb-1.5">
+              {t("examResults.results.selectExamRequired")}
             </label>
             <select
               value={examType}
@@ -626,19 +675,19 @@ function TeacherMarkInputContent({ initialData = null }) {
                 setExamType(e.target.value);
                 resetPageToFirst();
               }}
-              className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-750 text-slate-800 dark:text-slate-200 text-xs sm:text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-emerald-600 focus:outline-none"
+              className="exam-result-input w-full bg-white dark:bg-surface-subtle border border-slate-300 dark:border-border-soft text-slate-800 dark:text-text-body text-xs sm:text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-accent focus:outline-none"
             >
-              <option value="term1">প্রথম সাময়িক পরীক্ষা</option>
-              <option value="term2">দ্বিতীয় সাময়িক পরীক্ষা</option>
-              <option value="annual">বার্ষিক পরীক্ষা</option>
-              <option value="modelTest">মডেল টেস্ট (স্বতন্ত্র)</option>
+              <option value="term1">{t("examResults.common.firstTerm")}</option>
+              <option value="term2">{t("examResults.common.secondTerm")}</option>
+              <option value="annual">{t("examResults.common.thirdTerm")}</option>
+              <option value="modelTest">{t("examResults.common.modelTestStandalone")}</option>
             </select>
           </div>
 
           {/* শিক্ষাবর্ষ */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-350 mb-1.5">
-              শিক্ষাবর্ষ *
+            <label className="block text-xs font-bold text-slate-700 dark:text-text-body mb-1.5">
+              {t("examResults.results.selectYearRequired")}
             </label>
             <select
               value={normalizedYear}
@@ -647,11 +696,11 @@ function TeacherMarkInputContent({ initialData = null }) {
                 setYear(toBengaliDigits(formatAcademicYear(e.target.value)));
                 resetPageToFirst();
               }}
-              className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-750 text-slate-800 dark:text-slate-200 text-xs sm:text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-emerald-600 focus:outline-none"
+              className="exam-result-input w-full bg-white dark:bg-surface-subtle border border-slate-300 dark:border-border-soft text-slate-800 dark:text-text-body text-xs sm:text-sm rounded-lg p-2.5 focus:ring-2 focus:ring-accent focus:outline-none"
             >
               {RECENT_SESSION_YEARS.map((yr) => (
                 <option key={yr} value={yr}>
-                  {yr}
+                  {ld(yr)}
                 </option>
               ))}
             </select>
@@ -660,69 +709,90 @@ function TeacherMarkInputContent({ initialData = null }) {
 
         {/* টেবিল লিস্ট */}
         {loading ? (
-          <div className="py-12 text-center text-slate-500 dark:text-slate-400 text-sm">
-            শিক্ষার্থীদের তথ্য লোড হচ্ছে...
+          <div className="py-12 text-center text-slate-500 dark:text-text-muted text-sm">
+            {t("examResults.results.loadingStudents")}
           </div>
         ) : studentsMarksList.length === 0 ? (
-          <div className="py-12 text-center bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-sm">
-            এই শ্রেণির কোনো অনুমোদিত (Approved) শিক্ষার্থীর তথ্য পাওয়া যায়নি।
+          <div className="py-12 text-center bg-slate-50 dark:bg-surface-card rounded-xl border border-dashed border-slate-200 dark:border-border-soft text-slate-500 dark:text-text-muted text-sm">
+            {t("examResults.results.noApprovedStudents")}
           </div>
         ) : (
           <form onSubmit={handleSubmitAllMarks}>
-            <div className="mb-6 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+            <div className="mb-6 rounded-xl border border-slate-200 dark:border-border-soft overflow-hidden shadow-sm">
+              <table className="w-full text-start border-collapse text-xs sm:text-sm">
                 <thead className="hidden sm:table-header-group">
-                  <tr className="bg-primary-dark dark:bg-emerald-950 text-amber-300 dark:text-amber-450">
-                    <th className="p-3 border border-emerald-800 dark:border-slate-850 font-bold w-16 text-center">
-                      রোল
+                  <tr
+                    className={
+                      isModelTestMode
+                        ? "bg-mt-primary text-mt-badge-text"
+                        : "bg-primary-dark text-amber-300"
+                    }
+                  >
+                    <th className="p-3 border border-primary/40 dark:border-border-soft font-bold w-16 text-center">
+                      {t("examResults.common.roll")}
                     </th>
-                    <th className="p-3 border border-emerald-800 dark:border-slate-850 font-bold w-28">
-                      আইডি
+                    <th className="p-3 border border-primary/40 dark:border-border-soft font-bold w-28 text-start">
+                      {t("examResults.common.id")}
                     </th>
-                    <th className="p-3 border border-emerald-800 dark:border-slate-850 font-bold">
-                      শিক্ষার্থীর নাম
+                    <th className="p-3 border border-primary/40 dark:border-border-soft font-bold text-start">
+                      {t("examResults.common.studentName")}
                     </th>
                     {isModelTestMode ? (
-                      <th className="p-3 border border-emerald-800 dark:border-slate-850 font-bold text-center w-44">
-                        মডেল টেস্ট নম্বর
+                      <th className="p-3 border border-primary/40 dark:border-border-soft font-bold text-center w-44">
+                        {t("examResults.results.mtMarkCol")}
                       </th>
                     ) : (
                       <>
-                        <th className="p-3 border border-emerald-800 dark:border-slate-850 font-bold text-center w-36">
-                          সিটি
+                        <th className="p-3 border border-primary/40 dark:border-border-soft font-bold text-center w-36">
+                          {t("examResults.results.ctCol")}
                         </th>
-                        <th className="p-3 border border-emerald-800 dark:border-slate-850 font-bold text-center w-36">
-                          প্রধান পরীক্ষা
+                        <th className="p-3 border border-primary/40 dark:border-border-soft font-bold text-center w-36">
+                          {t("examResults.results.mainExamCol")}
                         </th>
                       </>
                     )}
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-850 bg-white dark:bg-surface-dark-elevated sm:divide-slate-100 dark:sm:divide-slate-800">
+                <tbody className="divide-y divide-slate-200 dark:divide-border-soft bg-white dark:bg-surface-card sm:divide-slate-100">
                   {studentsMarksList.map((student, idx) => (
                     <tr
                       key={student.studentId || idx}
-                      className="flex flex-col p-4 border-b border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors sm:table-row sm:p-0 sm:border-none"
+                      className="flex flex-col p-4 border-b border-slate-200 dark:border-border-soft hover:bg-slate-50 dark:hover:bg-surface-tint/30 transition-colors sm:table-row sm:p-0 sm:border-none"
                     >
-                      <td className="p-1 sm:p-3 border-none sm:border sm:border-slate-100 dark:sm:border-slate-850 font-bold text-slate-600 dark:text-slate-350 text-left sm:text-center flex justify-between items-center sm:table-cell before:content-['রোল:'] before:font-bold before:text-slate-500 sm:before:content-none">
-                        <span>{student.roll}</span>
+                      <td className="p-1 sm:p-3 border-none sm:border sm:border-slate-100 dark:sm:border-border-soft/60 font-bold text-slate-600 dark:text-text-body text-start sm:text-center flex justify-between items-center sm:table-cell">
+                        <span className="sm:hidden font-bold text-slate-500 dark:text-text-muted">
+                          {t("examResults.common.roll")}:
+                        </span>
+                        <span>{ld(student.roll)}</span>
                       </td>
 
-                      <td className="p-1 sm:p-3 border-none sm:border sm:border-slate-100 dark:sm:border-slate-850 font-mono font-bold text-emerald-800 dark:text-emerald-350 flex justify-between items-center sm:table-cell before:content-['আইডি:'] before:font-bold before:text-slate-500 sm:before:content-none">
-                        <span>{student.studentId}</span>
+                      <td className="p-1 sm:p-3 border-none sm:border sm:border-slate-100 dark:sm:border-border-soft/60 font-mono font-bold text-primary dark:text-accent-soft flex justify-between items-center sm:table-cell">
+                        <span className="sm:hidden font-bold text-slate-500 dark:text-text-muted font-sans">
+                          {t("examResults.common.id")}:
+                        </span>
+                        <span>{ld(student.studentId)}</span>
                       </td>
 
-                      <td className="p-1 sm:p-3 border-none sm:border sm:border-slate-100 dark:sm:border-slate-850 font-bold text-slate-800 dark:text-slate-200 flex justify-between items-center sm:table-cell before:content-['শিক্ষার্থীর_নাম:'] before:font-bold before:text-slate-500 sm:before:content-none">
+                      <td className="p-1 sm:p-3 border-none sm:border sm:border-slate-100 dark:sm:border-border-soft/60 font-bold text-slate-800 dark:text-text-body flex justify-between items-center sm:table-cell">
+                        <span className="sm:hidden font-bold text-slate-500 dark:text-text-muted">
+                          {t("examResults.common.studentName")}:
+                        </span>
                         <span>{student.studentName}</span>
                       </td>
 
                       {isModelTestMode ? (
-                        <td className="p-1 sm:p-2 border-none sm:border sm:border-slate-100 dark:sm:border-slate-850 text-center flex justify-between items-center sm:table-cell before:content-['মডেল_টেস্ট:'] before:font-bold before:text-slate-500 sm:before:content-none mt-2 sm:mt-0">
+                        <td className="p-1 sm:p-2 border-none sm:border sm:border-slate-100 dark:sm:border-border-soft/60 text-center flex justify-between items-center sm:table-cell mt-2 sm:mt-0">
+                          <span className="sm:hidden font-bold text-slate-500 dark:text-text-muted">
+                            {t("examResults.common.modelTest")}:
+                          </span>
                           <input
                             type="text"
+                            inputMode="decimal"
+                            autoComplete="off"
                             step="any"
                             min="0"
+                            max="20"
                             value={student.modelTestMark}
                             onChange={(e) =>
                               handleMarkChange(
@@ -731,33 +801,45 @@ function TeacherMarkInputContent({ initialData = null }) {
                                 e.target.value,
                               )
                             }
-                            placeholder="ফাঁকা"
+                            placeholder={t("examResults.results.emptyPlaceholder")}
                             disabled={isModelTestLocked}
-                            className="w-28 sm:w-full p-2 text-center bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-750 text-slate-800 dark:text-slate-200 rounded-md focus:ring-2 focus:ring-emerald-600 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800/60 disabled:cursor-not-allowed"
+                            className="exam-result-input w-28 sm:w-full p-2 text-center bg-white dark:bg-surface-subtle border border-slate-300 dark:border-border-soft text-slate-800 dark:text-text-body rounded-md focus:ring-2 focus:ring-accent focus:outline-none disabled:bg-slate-100 dark:disabled:bg-surface-dark/60 disabled:cursor-not-allowed"
                           />
                         </td>
                       ) : (
                         <>
-                          <td className="p-1 sm:p-2 border-none sm:border sm:border-slate-100 dark:sm:border-slate-850 text-center flex justify-between items-center sm:table-cell before:content-['সিটি:'] before:font-bold before:text-slate-500 sm:before:content-none mt-2 sm:mt-0">
+                          <td className="p-1 sm:p-2 border-none sm:border sm:border-slate-100 dark:sm:border-border-soft/60 text-center flex justify-between items-center sm:table-cell mt-2 sm:mt-0">
+                            <span className="sm:hidden font-bold text-slate-500 dark:text-text-muted">
+                              {t("examResults.results.ctCol")}:
+                            </span>
                             <input
                               type="text"
+                              inputMode="decimal"
+                              autoComplete="off"
                               step="any"
                               min="0"
+                              max="20"
                               value={student.ctMark}
                               onChange={(e) =>
                                 handleMarkChange(idx, "ctMark", e.target.value)
                               }
-                              placeholder="ফাঁকা"
+                              placeholder={t("examResults.results.emptyPlaceholder")}
                               disabled={isCtLocked}
-                              className="w-28 sm:w-full p-2 text-center bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-750 text-slate-800 dark:text-slate-200 rounded-md focus:ring-2 focus:ring-emerald-600 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800/60 disabled:cursor-not-allowed"
+                              className="exam-result-input w-28 sm:w-full p-2 text-center bg-white dark:bg-surface-subtle border border-slate-300 dark:border-border-soft text-slate-800 dark:text-text-body rounded-md focus:ring-2 focus:ring-accent focus:outline-none disabled:bg-slate-100 dark:disabled:bg-surface-dark/60 disabled:cursor-not-allowed"
                             />
                           </td>
 
-                          <td className="p-1 sm:p-2 border-none sm:border sm:border-slate-100 dark:sm:border-slate-850 text-center flex justify-between items-center sm:table-cell before:content-['প্রধান_পরীক্ষা:'] before:font-bold before:text-slate-500 sm:before:content-none mt-2 sm:mt-0">
+                          <td className="p-1 sm:p-2 border-none sm:border sm:border-slate-100 dark:sm:border-border-soft/60 text-center flex justify-between items-center sm:table-cell mt-2 sm:mt-0">
+                            <span className="sm:hidden font-bold text-slate-500 dark:text-text-muted">
+                              {t("examResults.results.mainExamCol")}:
+                            </span>
                             <input
                               type="text"
+                              inputMode="decimal"
+                              autoComplete="off"
                               step="any"
                               min="0"
+                              max="100"
                               value={student.examMark}
                               onChange={(e) =>
                                 handleMarkChange(
@@ -766,9 +848,9 @@ function TeacherMarkInputContent({ initialData = null }) {
                                   e.target.value,
                                 )
                               }
-                              placeholder="ফাঁকা"
+                              placeholder={t("examResults.results.emptyPlaceholder")}
                               disabled={isExamLocked}
-                              className="w-28 sm:w-full p-2 text-center bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-750 text-slate-800 dark:text-slate-200 rounded-md focus:ring-2 focus:ring-emerald-600 focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800/60 disabled:cursor-not-allowed"
+                              className="exam-result-input w-28 sm:w-full p-2 text-center bg-white dark:bg-surface-subtle border border-slate-300 dark:border-border-soft text-slate-800 dark:text-text-body rounded-md focus:ring-2 focus:ring-accent focus:outline-none disabled:bg-slate-100 dark:disabled:bg-surface-dark/60 disabled:cursor-not-allowed"
                             />
                           </td>
                         </>
@@ -803,13 +885,13 @@ function TeacherMarkInputContent({ initialData = null }) {
               <button
                 type="submit"
                 disabled={saving || isLocked}
-                className="w-full sm:w-auto bg-primary-dark hover:bg-emerald-900 dark:bg-emerald-900 dark:hover:bg-emerald-800 text-amber-400 font-extrabold px-8 py-3 rounded-xl shadow-md transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto bg-primary hover:bg-primary-hover dark:bg-accent dark:hover:bg-accent-hover text-white font-extrabold px-8 py-3 rounded-xl shadow-md transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {saving
-                  ? "সংরক্ষণ হচ্ছে..."
+                  ? t("examResults.results.savingMarks")
                   : isLocked
-                    ? "🔒 ফলাফল প্রকাশিত (লক করা)"
-                    : "সকল মার্কস সংরক্ষণ করুন"}
+                    ? `🔒 ${t("examResults.common.published")}`
+                    : t("examResults.results.saveAllMarks")}
               </button>
             </div>
           </form>
@@ -820,11 +902,12 @@ function TeacherMarkInputContent({ initialData = null }) {
 }
 
 export default function TeacherMarkInput({ initialData = null }) {
+  const { t } = useLanguage();
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-center text-slate-500 font-medium">
-          লোড হচ্ছে...
+        <div className="p-8 text-center text-slate-500 dark:text-text-muted font-medium">
+          {t("examResults.common.loading")}
         </div>
       }
     >

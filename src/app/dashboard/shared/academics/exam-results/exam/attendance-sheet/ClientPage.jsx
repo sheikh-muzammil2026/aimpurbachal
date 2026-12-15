@@ -5,8 +5,13 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import siteConfig from '@/config/siteConfig';
 import PrintInstitutionalHeader from '@/components/shared/print/PrintInstitutionalHeader';
+import { useLanguage } from '@/context/LanguageContext';
+import { localizeClassName, localizeExamName } from '@/lib/resultCalculations';
+import { toLocalizedDigits } from '@/lib/studentUtils';
 
 export default function ExamAttendanceSheet() {
+    const { t, language, dir } = useLanguage();
+    const ld = (v) => toLocalizedDigits(v, language);
     const printAreaRef = useRef(null);
     const [isPrinting, setIsPrinting] = useState(false);
 
@@ -89,15 +94,15 @@ export default function ExamAttendanceSheet() {
                 );
                 setStudents(sortedStudents);
             } else {
-                setError(result.message || 'উপস্থিতি স্বাক্ষরপত্র শিটের তথ্য লোড করা যায়নি।');
+                setError(result.message || t('examResults.attendanceSheet.loadError'));
             }
         } catch (err) {
             console.error("Error fetching attendance data:", err);
-            setError('সার্ভারের সাথে সংযোগ স্থাপন করা সম্ভব হয়নি।');
+            setError(t('examResults.common.serverConnectionError'));
         } finally {
             setLoading(false);
         }
-    }, [selectedClass, selectedExam]);
+    }, [selectedClass, selectedExam, t]);
 
     useEffect(() => {
         if (selectedExam && selectedClass) {
@@ -248,7 +253,7 @@ export default function ExamAttendanceSheet() {
     const studentChunks = isSinglePageMode ? [students] : chunkArray(students, 13);
 
     return (
-        <div className="bg-slate-100 min-h-screen p-2 sm:p-6 flex flex-col items-center print:bg-white print:p-0 print:m-0 print:block print:min-h-0 print:w-full">
+        <div dir={dir} className="exam-result-page bg-slate-100 dark:bg-surface-dark min-h-screen p-2 sm:p-6 flex flex-col items-center print:bg-white print:p-0 print:m-0 print:block print:min-h-0 print:w-full transition-colors">
 
             {/* A4 Landscape Print Style Injector */}
             <style jsx global>{`
@@ -256,34 +261,34 @@ export default function ExamAttendanceSheet() {
             `}</style>
 
             {/* Action Buttons Bar */}
-            <div className="print:hidden w-full max-w-[1150px] mb-4 bg-white p-4 rounded-xl shadow-md flex flex-wrap justify-between items-center gap-4">
+            <div className="print:hidden exam-result-card w-full max-w-[1150px] mb-4 bg-white dark:bg-surface-card border border-slate-200 dark:border-border-soft p-4 rounded-xl shadow-md flex flex-wrap justify-between items-center gap-4">
                 <div className="flex flex-wrap items-center gap-4">
-                    <div className="text-sm font-semibold text-slate-700">
-                        উপস্থিতি স্বাক্ষরপত্র শিট
+                    <div className="text-sm font-bold text-primary-dark dark:text-accent-soft">
+                        {t('examResults.attendanceSheet.title')}
                     </div>
 
                     <div>
-                        <label className="text-xs text-slate-500 block">শ্রেণি:</label>
+                        <label className="text-xs text-slate-500 dark:text-text-muted block">{t('examResults.common.class')}:</label>
                         <select
                             value={selectedClass}
                             onChange={(e) => setSelectedClass(e.target.value)}
-                            className="bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-1.5 font-medium cursor-pointer"
+                            className="exam-result-input bg-slate-50 dark:bg-surface-subtle border border-slate-300 dark:border-border-soft text-slate-800 dark:text-text-body text-sm rounded-lg focus:ring-accent focus:border-accent block p-1.5 font-medium cursor-pointer"
                         >
                             {classes.map((cls) => (
-                                <option key={cls} value={cls}>{cls}</option>
+                                <option key={cls} value={cls}>{localizeClassName(cls, language)}</option>
                             ))}
                         </select>
                     </div>
 
                     <div>
-                        <label className="text-xs text-slate-500 block">পরীক্ষা:</label>
+                        <label className="text-xs text-slate-500 dark:text-text-muted block">{t('examResults.common.exam')}:</label>
                         <select
                             value={selectedExam}
                             onChange={(e) => setSelectedExam(e.target.value)}
-                            className="bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-1.5 font-medium cursor-pointer"
+                            className="exam-result-input bg-slate-50 dark:bg-surface-subtle border border-slate-300 dark:border-border-soft text-slate-800 dark:text-text-body text-sm rounded-lg focus:ring-accent focus:border-accent block p-1.5 font-medium cursor-pointer"
                         >
                             {exams.map((ex) => (
-                                <option key={ex} value={ex}>{ex}</option>
+                                <option key={ex} value={ex}>{localizeExamName(ex, language)}</option>
                             ))}
                         </select>
                     </div>
@@ -293,36 +298,37 @@ export default function ExamAttendanceSheet() {
                     <button
                         onClick={handlePrint}
                         disabled={students.length === 0 || isPrinting}
-                        className={`text-white px-5 py-2 rounded-lg text-sm font-medium transition shadow flex items-center gap-2 cursor-pointer ${students.length === 0 || isPrinting ? "bg-gray-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"
+                        className={`text-white px-5 py-2 rounded-lg text-sm font-medium transition shadow flex items-center gap-2 cursor-pointer ${students.length === 0 || isPrinting ? "bg-slate-400 dark:bg-slate-700 cursor-not-allowed" : "bg-primary hover:bg-primary-hover dark:bg-accent dark:hover:bg-accent-hover"
                             }`}
                     >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                         </svg>
-                        {isPrinting ? 'প্রিন্ট প্রস্তুত হচ্ছে...' : 'প্রিন্ট করুন'}
+                        {isPrinting ? t('examResults.common.preparingPrint') : t('examResults.common.print')}
                     </button>
                 </div>
             </div>
 
             {loading ? (
-                <div className="bg-white p-6 rounded-xl shadow-md w-full max-w-[1150px] border border-gray-200 flex justify-center items-center py-20 print:hidden">
-                    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-slate-900"></div>
-                    <span className="ml-3 text-slate-700 font-semibold">তথ্য লোড হচ্ছে...</span>
+                <div className="exam-result-card bg-white dark:bg-surface-card p-6 rounded-xl shadow-md w-full max-w-[1150px] border border-slate-200 dark:border-border-soft flex justify-center items-center py-20 print:hidden">
+                    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary dark:border-accent"></div>
+                    <span className="ms-3 text-slate-700 dark:text-text-body font-semibold">{t('examResults.common.loadingData')}</span>
                 </div>
             ) : error ? (
-                <div className="bg-white p-6 rounded-xl shadow-md w-full max-w-[1150px] border border-gray-200 text-center py-20 text-red-500 font-semibold print:hidden">
+                <div className="exam-result-card bg-white dark:bg-surface-card p-6 rounded-xl shadow-md w-full max-w-[1150px] border border-rose-200 dark:border-rose-800 text-center py-20 text-rose-600 dark:text-rose-400 font-semibold print:hidden">
                     ⚠️ {error}
                 </div>
             ) : students.length === 0 ? (
-                <div className="bg-white p-6 rounded-xl shadow-md w-full max-w-[1150px] border border-gray-200 text-center py-20 text-slate-500 font-semibold print:hidden">
-                    📭 এই শ্রেণিতে কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।
+                <div className="exam-result-card bg-white dark:bg-surface-card p-6 rounded-xl shadow-md w-full max-w-[1150px] border border-slate-200 dark:border-border-soft text-center py-20 text-slate-500 dark:text-text-muted font-semibold print:hidden">
+                    📭 {t('examResults.attendanceSheet.noStudents')}
                 </div>
             ) : (
                 <div ref={printAreaRef} className="w-full flex flex-col items-center print:block print:w-full">
                     {studentChunks.map((chunk, chunkIdx) => (
                         <div
                             key={chunkIdx}
-                            className={`print-page bg-white text-black rounded-sm shadow-xl w-full max-w-[1150px] border border-gray-300 print:shadow-none print:border-none print:p-0 print:m-0 print:w-full mb-6 ${isSinglePageMode ? 'p-2' : 'p-6'
+                            dir={dir}
+                            className={`print-page print-paper-sheet bg-white text-black rounded-sm shadow-xl w-full max-w-[1150px] border border-gray-300 print:shadow-none print:border-none print:p-0 print:m-0 print:w-full mb-6 ${isSinglePageMode ? 'p-2' : 'p-6'
                                 }`}
                         >
                             {/* Institutional Header with Logo (aimlogo1.png) & Routine Banner (banner_routine.png) */}
@@ -342,13 +348,13 @@ export default function ExamAttendanceSheet() {
                             {/* Sub Header Meta Info */}
                             <div className={`text-center font-semibold text-gray-900 ${isSinglePageMode ? 'text-xs mb-1' : 'text-[15px] sm:text-[16px] mb-2'
                                 }`}>
-                                শ্রেণি: <span className="font-bold">{metaData.className}</span> - {metaData.examName} {(metaData.englishYear || '').split(/[-–/]/)[0].trim()} ইং / {(metaData.hijriYear || '').split(/[-–/]/)[0].trim()} হি শিক্ষাবর্ষ
+                                {t('examResults.common.class')}: <span className="font-bold">{localizeClassName(metaData.className, language)}</span> - {localizeExamName(metaData.examName, language)} {ld((metaData.englishYear || '').split(/[-–/]/)[0].trim())} {t('examResults.attendanceSheet.gregorianShort')} / {ld((metaData.hijriYear || '').split(/[-–/]/)[0].trim())} {t('examResults.attendanceSheet.hijriShort')} {t('examResults.common.sessionYear')}
                             </div>
 
                             {/* Title */}
                             <h2 className={`text-center font-bold text-black underline underline-offset-4 decoration-1 ${isSinglePageMode ? 'text-lg mb-2' : 'text-xl sm:text-2xl mb-4'
                                 }`}>
-                                উপস্থিতি স্বাক্ষরপত্র
+                                {t('examResults.attendanceSheet.printTitle')}
                             </h2>
 
                             {/* Attendance Grid Table */}
@@ -356,20 +362,20 @@ export default function ExamAttendanceSheet() {
                                 <table className="w-full border-collapse border border-black text-xs text-black table-fixed">
                                     <thead>
                                         <tr className="bg-gray-200 print:bg-gray-200">
-                                            <th className="border border-black p-1 w-10 text-center font-bold">রোল</th>
-                                            <th className="border border-black p-1 w-12 sm:w-14 text-center font-bold">আইডি</th>
-                                            <th className="border border-black p-1 w-32 sm:w-40 text-center font-bold">পরীক্ষার্থীর নাম</th>
+                                            <th className="border border-black p-1 w-10 text-center font-bold">{t('examResults.common.roll')}</th>
+                                            <th className="border border-black p-1 w-12 sm:w-14 text-center font-bold">{t('examResults.common.id')}</th>
+                                            <th className="border border-black p-1 w-32 sm:w-40 text-center font-bold">{t('examResults.common.examineeName')}</th>
 
                                             {subjects.length > 0 ? (
                                                 subjects.map((sub) => (
                                                     <th key={sub.id} className={`border border-black ${paddingClass} text-center font-normal break-words`}>
                                                         <div className={`font-bold ${fontSizeClass}`}>{sub.name}</div>
-                                                        <div className={`${subTitleSizeClass} text-gray-800`}>{sub.date}</div>
+                                                        <div className={`${subTitleSizeClass} text-gray-800`}>{ld(sub.date)}</div>
                                                     </th>
                                                 ))
                                             ) : (
                                                 <th className="border border-black p-1 text-center font-bold">
-                                                    বিষয় ও তারিখ
+                                                    {t('examResults.attendanceSheet.subjectAndDate')}
                                                 </th>
                                             )}
                                         </tr>
@@ -379,14 +385,14 @@ export default function ExamAttendanceSheet() {
                                         {chunk.map((student, idx) => (
                                             <tr key={idx} className={isSinglePageMode ? 'h-6 sm:h-7' : 'h-9'}>
                                                 <td className="border border-black px-1 text-center font-medium">
-                                                    {student.roll}
+                                                    {ld(student.roll)}
                                                 </td>
 
                                                 <td className="border border-black px-1 text-center font-medium">
-                                                    {student.studentId}
+                                                    {ld(student.studentId)}
                                                 </td>
 
-                                                <td className="border border-black px-1 font-semibold text-left align-middle">
+                                                <td className="border border-black px-1 font-semibold text-start align-middle">
                                                     <div className={`${getStudentNameFontSize(student.studentName, isSinglePageMode)} break-words leading-tight`}>
                                                         {student.studentName}
                                                     </div>
@@ -413,7 +419,7 @@ export default function ExamAttendanceSheet() {
                                                     colSpan={3}
                                                     className="border border-black px-2 text-center font-bold text-xs sm:text-sm bg-gray-100 print:bg-gray-100 align-middle"
                                                 >
-                                                    হল পরিদর্শকের স্বাক্ষর
+                                                    {t('examResults.common.invigilatorSign')}
                                                 </td>
 
                                                 {subjects.length > 0 ? (

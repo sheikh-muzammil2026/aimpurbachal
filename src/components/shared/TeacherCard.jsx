@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Phone, Mail, BookOpen, Eye } from "lucide-react";
 
 export default function TeacherCard({
@@ -30,13 +31,14 @@ export default function TeacherCard({
           } rounded-full mx-auto p-1.5 border-4 border-primary bg-white flex items-center justify-center overflow-hidden shadow-md relative z-10 mb-4 transition-transform duration-300 group-hover:scale-105`}
         >
           {photo && !imageError ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <Image
               src={photo}
               alt={teacher.name || teacher.fullName || "Teacher"}
+              width={112}
+              height={112}
+              sizes="112px"
               onError={() => setImageError(true)}
               className="w-full h-full object-cover rounded-full"
-              loading="lazy"
             />
           ) : (
             <div className="w-full h-full rounded-full bg-primary flex flex-col items-center justify-center text-white select-none">

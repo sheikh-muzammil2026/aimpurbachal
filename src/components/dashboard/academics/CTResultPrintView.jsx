@@ -4,8 +4,16 @@ import React, { forwardRef } from "react";
 import Image from "next/image";
 import siteConfig from "@/config/siteConfig";
 import { formatSubjectName } from "@/lib/subjectFormatter";
-import { getCTMarkState, getModelTestMarkState } from "@/lib/resultCalculations";
-import { toBengaliDigits } from "@/lib/studentUtils";
+import {
+  calculateModelTestEarnedMark,
+  formatCleanDecimal,
+  formatOrdinalRank,
+  getCTMarkState,
+  getModelTestMarkState,
+  localizeClassName,
+} from "@/lib/resultCalculations";
+import { toLocalizedDigits } from "@/lib/studentUtils";
+import { useLanguage } from "@/context/LanguageContext";
 import PrintSignatures from "@/components/shared/print/PrintSignatures";
 import PrintSocialFooter from "@/components/shared/print/PrintSocialFooter";
 
@@ -81,11 +89,15 @@ export const CT_PAGE_STYLE = `
       vertical-align: middle !important;
     }
     .ct-result-table thead th {
-      background-color: var(--color-primary-dark) !important;
-      color: var(--color-highlight-yellow) !important;
+      background-color: var(--color-primary) !important;
+      color: var(--color-text-on-primary) !important;
       font-weight: 700 !important;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
+    }
+    .marksheet-theme-model-test .ct-result-table thead th {
+      background-color: var(--color-mt-primary) !important;
+      color: var(--color-mt-badge-text) !important;
     }
     .ct-tied-row,
     .ct-tied-row td {
@@ -93,9 +105,13 @@ export const CT_PAGE_STYLE = `
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
+    .marksheet-theme-model-test .ct-tied-row,
+    .marksheet-theme-model-test .ct-tied-row td {
+      background-color: var(--color-mt-surface) !important;
+    }
     .ct-absent-cell {
-      background-color: var(--color-surface-tint) !important;
-      color: var(--color-danger) !important;
+      background-color: #FEF3C7 !important;
+      color: #B45309 !important;
       font-weight: 700 !important;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
@@ -147,19 +163,21 @@ const CTResultPrintView = forwardRef(function CTResultPrintView(
   },
   ref,
 ) {
+  const { t, language, dir } = useLanguage();
   const isModelTest = mode === "modelTest";
+  const ld = (v) => toLocalizedDigits(v, language);
 
   const getExamLabel = (term) => {
-    if (isModelTest) return "মডেল টেস্ট";
+    if (isModelTest) return t("examResults.common.modelTest");
     switch (term) {
       case "term1":
-        return "১ম সাময়িক সিটি";
+        return t("examResults.results.ctExam1");
       case "term2":
-        return "২য় সাময়িক সিটি";
+        return t("examResults.results.ctExam2");
       case "annual":
-        return "বার্ষিক পরীক্ষা সিটি";
+        return t("examResults.results.ctExamAnnual");
       default:
-        return "ক্লাস টেস্ট (সিটি)";
+        return t("examResults.common.classTestFull");
     }
   };
 
@@ -168,7 +186,10 @@ const CTResultPrintView = forwardRef(function CTResultPrintView(
   return (
     <div
       ref={ref}
-      className="ct-print-container bg-white p-4 w-full relative min-h-[185mm] flex flex-col justify-between font-bornomala text-slate-900"
+      dir={dir}
+      className={`ct-print-container print-paper-sheet ${
+        isModelTest ? "marksheet-theme-model-test" : "marksheet-theme-ct"
+      } bg-white p-4 w-full relative min-h-[185mm] flex flex-col justify-between font-bornomala text-slate-900`}
     >
       {/* ওয়াটারমার্ক লোগো */}
       <div className="ct-watermark-wrapper absolute inset-0 m-auto flex items-center justify-center pointer-events-none z-0 opacity-[0.05] overflow-hidden">
@@ -212,41 +233,52 @@ const CTResultPrintView = forwardRef(function CTResultPrintView(
                 className="w-full h-auto max-h-24 object-fill mx-auto"
               />
 
-              <div className="inline-block bg-primary-dark text-amber-300 font-extrabold px-4 py-0.5 rounded-full text-xs mt-1 tracking-wide shadow-xs">
+              <div className="ms-title-badge text-xs mt-1 tracking-wide shadow-xs">
                 {isModelTest
-                  ? "শ্রেণিভিত্তিক মডেল টেস্ট ফলাফল শিট"
-                  : "শ্রেণিভিত্তিক ক্লাস টেস্ট (সিটি) ফলাফল শিট"}
+                  ? t("examResults.results.mtPrintSheetTitle")
+                  : t("examResults.results.ctPrintSheetTitle")}
               </div>
 
               <p className="text-[10px] font-bold text-slate-700 mt-1">
-                শ্রেণি:{" "}
+                {t("examResults.common.class")}:{" "}
                 <span className="font-extrabold text-slate-900">
-                  {selectedClass}
+                  {localizeClassName(selectedClass, language)}
                 </span>{" "}
-                | পরীক্ষা:{" "}
-                <span className="font-extrabold text-primary-dark">
+                | {t("examResults.common.exam")}:{" "}
+                <span className="font-extrabold ms-accent-text">
                   {getExamLabel(examType)}
                 </span>{" "}
-                | শিক্ষাবর্ষ:{" "}
+                | {t("examResults.common.sessionYear")}:{" "}
                 <span className="font-extrabold text-slate-900">
-                  {toBengaliDigits(cleanYear)}
+                  {ld(cleanYear)}
                 </span>{" "}
-                | মোট পরীক্ষার্থী:{" "}
+                | {t("examResults.results.totalExaminees")}{" "}
                 <span className="font-extrabold text-slate-900">
-                  {toBengaliDigits(results.length)}
+                  {ld(results.length)}
                 </span>{" "}
-                জন
+                {t("examResults.common.personUnit")}
               </p>
             </div>
 
             {/* ডানে পরিচ্ছন্ন ব্যালেন্সিং তথ্য বাক্স */}
-            <div className="w-24 flex-shrink-0 text-right text-[8.5px] font-semibold text-slate-700 leading-tight border border-slate-300 rounded p-1.5 bg-slate-50/70">
-              <div className="font-bold text-primary-dark border-b border-slate-300 pb-0.5 mb-0.5">
-                {isModelTest ? "মডেল টেস্ট বিবরণী" : "সিটি বিবরণী"}
+            <div className="w-24 flex-shrink-0 text-end text-[8.5px] font-semibold text-slate-700 leading-tight ms-summary-box rounded p-1.5">
+              <div className="font-bold ms-accent-text border-b border-slate-300 pb-0.5 mb-0.5">
+                {isModelTest
+                  ? t("examResults.results.mtDetailsBox")
+                  : t("examResults.results.ctDetailsBox")}
               </div>
-              <div>বিষয়: {toBengaliDigits(allSubjectsList.length)}টি</div>
-              <div>উপস্থিত: {toBengaliDigits(stats.presentStudents ?? results.length)}</div>
-              <div>অনুপস্থিত: {toBengaliDigits(stats.absentCount ?? 0)}</div>
+              <div>
+                {t("examResults.common.subject")}: {ld(allSubjectsList.length)}
+              </div>
+              <div>
+                {t("examResults.common.present")}: {ld(stats.presentStudents ?? results.length)}
+              </div>
+              <div>
+                {t("examResults.common.incomplete")}: {ld(stats.incompleteCount ?? 0)}
+              </div>
+              <div>
+                {t("examResults.common.absent")}: {ld(stats.absentCount ?? 0)}
+              </div>
             </div>
           </div>
         </div>
@@ -255,15 +287,15 @@ const CTResultPrintView = forwardRef(function CTResultPrintView(
         <div className="overflow-x-auto relative z-10 flex-1">
           <table className="ct-result-table w-full text-center border-collapse text-[9px] font-bornomala">
             <thead>
-              <tr className="bg-primary-dark text-amber-300">
+              <tr className="ms-grading-head">
                 <th className="p-1 border border-emerald-950 font-bold w-9">
-                  রোল
+                  {t("examResults.common.roll")}
                 </th>
                 <th className="p-1 border border-emerald-950 font-bold w-14 font-ubuntu">
-                  আইডি
+                  {t("examResults.common.id")}
                 </th>
-                <th className="p-1 border border-emerald-950 font-bold text-left min-w-[110px] px-2">
-                  শিক্ষার্থীর নাম
+                <th className="p-1 border border-emerald-950 font-bold text-start min-w-[110px] px-2">
+                  {t("examResults.common.studentName")}
                 </th>
 
                 {allSubjectsList.map((subjectName, i) => (
@@ -276,13 +308,22 @@ const CTResultPrintView = forwardRef(function CTResultPrintView(
                 ))}
 
                 <th className="p-1 border border-emerald-950 font-bold text-center whitespace-nowrap w-16">
-                  মোট নম্বর
+                  {isModelTest
+                    ? t("examResults.results.obtainedMarks")
+                    : t("examResults.results.totalMarksCol")}
                 </th>
+                {isModelTest && (
+                  <th className="p-1 border border-emerald-950 font-bold text-center whitespace-nowrap w-16">
+                    {t("examResults.results.earnedMarks")}
+                  </th>
+                )}
                 <th className="p-1 border border-emerald-950 font-bold text-center whitespace-nowrap w-12 font-ubuntu">
-                  গড়
+                  {t("examResults.common.average")}
                 </th>
                 <th className="p-1 border border-emerald-950 font-bold text-center whitespace-nowrap w-14">
-                  {isModelTest ? "মেধাস্থান" : "সিটি মেধা"}
+                  {isModelTest
+                    ? t("examResults.common.merit")
+                    : t("examResults.results.ctMeritShort")}
                 </th>
               </tr>
             </thead>
@@ -290,10 +331,12 @@ const CTResultPrintView = forwardRef(function CTResultPrintView(
               {results.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={allSubjectsList.length + 6}
+                    colSpan={allSubjectsList.length + (isModelTest ? 7 : 6)}
                     className="p-4 text-center text-slate-500 font-medium"
                   >
-                    কোনো শিক্ষার্থীর {isModelTest ? "মডেল টেস্ট" : "সিটি"} ফলাফলের তথ্য পাওয়া যায়নি।
+                    {isModelTest
+                      ? t("examResults.results.noStudentMTFound")
+                      : t("examResults.results.noStudentCTFound")}
                   </td>
                 </tr>
               ) : (
@@ -305,9 +348,12 @@ const CTResultPrintView = forwardRef(function CTResultPrintView(
                       isAbsentAll: true,
                     };
                   const merit =
-                    calc.isAbsentAll
-                      ? "-"
-                      : ctMeritRankMap.get(student.studentId) || "-";
+                    calc.isAbsentAll || calc.hasAnyAbsent
+                      ? ""
+                      : formatOrdinalRank(
+                          ctMeritRankMap.get(student.studentId),
+                          language,
+                        );
                   const isTied =
                     !calc.isAbsentAll &&
                     calc.totalCTMarks > 0 &&
@@ -321,15 +367,13 @@ const CTResultPrintView = forwardRef(function CTResultPrintView(
                       }`}
                     >
                       <td className="p-1 border border-slate-400 font-bold text-slate-800 text-center font-ubuntu">
-                        {student.roll
-                          ? toBengaliDigits(student.roll)
-                          : "-"}
+                        {student.roll ? ld(student.roll) : "-"}
                       </td>
                       <td className="p-1 border border-slate-400 font-bold text-slate-800 text-center font-ubuntu">
-                        {toBengaliDigits(student.studentId)}
+                        {ld(student.studentId)}
                       </td>
-                      <td className="p-1 border border-slate-400 font-bold text-slate-900 text-left px-2 whitespace-nowrap">
-                        {student.studentName || "প্রযোজ্য নয়"}
+                      <td className="p-1 border border-slate-400 font-bold text-slate-900 text-start px-2 whitespace-nowrap">
+                        {student.studentName || t("examResults.common.na")}
                       </td>
 
                       {allSubjectsList.map((subjName, idx) => {
@@ -355,9 +399,9 @@ const CTResultPrintView = forwardRef(function CTResultPrintView(
                           return (
                             <td
                               key={idx}
-                              className="p-1 border border-slate-400 text-center font-bold ct-absent-cell text-rose-600 bg-rose-50"
+                              className="p-1 border border-slate-400 text-center font-bold ct-absent-cell text-amber-800 bg-amber-50"
                             >
-                              অনুঃ
+                              {t("examResults.common.absentShort")}
                             </td>
                           );
                         }
@@ -378,23 +422,38 @@ const CTResultPrintView = forwardRef(function CTResultPrintView(
                             key={idx}
                             className="p-1 border border-slate-400 text-center font-bold text-slate-800 font-ubuntu"
                           >
-                            {toBengaliDigits(ctState.mark)}
+                            {ld(ctState.mark)}
                           </td>
                         );
                       })}
 
-                      <td className="p-1 border border-slate-400 font-extrabold text-center text-slate-900 font-ubuntu bg-slate-50/50">
+                      <td
+                        className={`p-1 border border-slate-400 font-extrabold text-center font-ubuntu bg-slate-50/50 ${
+                          calc.isAbsentAll ? "text-amber-700" : "text-slate-900"
+                        }`}
+                      >
                         {calc.isAbsentAll
-                          ? "অনুঃ"
-                          : toBengaliDigits(calc.totalCTMarks)}
+                          ? t("examResults.common.absentShort")
+                          : ld(formatCleanDecimal(calc.totalCTMarks))}
                       </td>
+                      {isModelTest && (
+                        <td className="p-1 border border-slate-400 font-extrabold text-center ms-accent-text font-ubuntu bg-slate-50/50">
+                          {calc.isAbsentAll
+                            ? "-"
+                            : ld(
+                                formatCleanDecimal(
+                                  calculateModelTestEarnedMark(
+                                    calc.totalCTMarks,
+                                  ),
+                                ),
+                              )}
+                        </td>
+                      )}
                       <td className="p-1 border border-slate-400 font-bold text-center text-slate-800 font-ubuntu">
-                        {calc.isAbsentAll
-                          ? "-"
-                          : toBengaliDigits(calc.averageCT)}
+                        {calc.isAbsentAll ? "-" : ld(calc.averageCT)}
                       </td>
-                      <td className="p-1 border border-slate-400 font-black text-center text-primary-dark font-ubuntu bg-emerald-50/40">
-                        {merit !== "-" ? toBengaliDigits(merit) : "-"}
+                      <td className="p-1 border border-slate-400 font-black text-center ms-accent-text font-ubuntu ms-merit-highlight">
+                        {merit}
                       </td>
                     </tr>
                   );
@@ -408,46 +467,54 @@ const CTResultPrintView = forwardRef(function CTResultPrintView(
         <div className="text-[9.5px] font-bold text-slate-800 bg-slate-100/80 rounded-md mt-1.5 py-1 px-3 flex flex-wrap items-center justify-between border border-slate-300 ct-print-page-break-avoid">
           <div className="flex items-center gap-3">
             <span>
-              মোট পরীক্ষার্থী:{" "}
+              {t("examResults.results.totalExaminees")}{" "}
               <strong className="text-slate-900 font-extrabold font-ubuntu">
-                {toBengaliDigits(results.length)}
+                {ld(results.length)}
               </strong>{" "}
-              জন
+              {t("examResults.common.personUnit")}
             </span>
             <span>•</span>
             <span>
-              উপস্থিত:{" "}
+              {t("examResults.common.present")}:{" "}
               <strong className="text-emerald-700 font-extrabold font-ubuntu">
-                {toBengaliDigits(stats.presentStudents ?? results.length)}
+                {ld(stats.presentStudents ?? results.length)}
               </strong>{" "}
-              জন
+              {t("examResults.common.personUnit")}
             </span>
             <span>•</span>
             <span>
-              অনুপস্থিত:{" "}
-              <strong className="text-rose-600 font-extrabold font-ubuntu">
-                {toBengaliDigits(stats.absentCount ?? 0)}
+              {t("examResults.common.incomplete")}:{" "}
+              <strong className="text-amber-600 font-extrabold font-ubuntu">
+                {ld(stats.incompleteCount ?? 0)}
               </strong>{" "}
-              জন
+              {t("examResults.common.personUnit")}
+            </span>
+            <span>•</span>
+            <span>
+              {t("examResults.common.absent")}:{" "}
+              <strong className="text-amber-700 font-extrabold font-ubuntu">
+                {ld(stats.absentCount ?? 0)}
+              </strong>{" "}
+              {t("examResults.common.personUnit")}
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             <span>
-              {isModelTest ? "সর্বোচ্চ মডেল টেস্ট মার্ক:" : "সর্বোচ্চ সিটি মার্ক:"}{" "}
-              <strong className="text-primary-dark font-black font-ubuntu">
+              {isModelTest
+                ? t("examResults.results.highestMTMark")
+                : t("examResults.results.highestCTMark")}{" "}
+              <strong className="ms-accent-text font-black font-ubuntu">
                 {stats.highestMarks !== undefined
-                  ? toBengaliDigits(stats.highestMarks)
+                  ? ld(formatCleanDecimal(stats.highestMarks))
                   : "-"}
               </strong>
             </span>
             <span>•</span>
             <span>
-              ক্লাস গড়:{" "}
+              {t("examResults.results.classAverage")}{" "}
               <strong className="text-slate-900 font-extrabold font-ubuntu">
-                {stats.classAverage !== undefined
-                  ? toBengaliDigits(stats.classAverage)
-                  : "-"}
+                {stats.classAverage !== undefined ? ld(stats.classAverage) : "-"}
               </strong>
             </span>
           </div>
@@ -460,12 +527,13 @@ const CTResultPrintView = forwardRef(function CTResultPrintView(
           variant="large"
           controllerSignatureSrc={controllerSignatureSrc}
           principalSignatureSrc={principalSignatureSrc}
-          controllerLabel="পরীক্ষা নিয়ন্ত্রক"
-          principalLabel="প্রিন্সিপাল"
+          controllerLabel={t("examResults.common.controller")}
+          principalLabel={t("examResults.common.principal")}
           className="flex justify-between items-end px-8 mb-4"
         />
 
         <PrintSocialFooter
+          language={language}
           className="relative z-10 pt-2 border-t border-slate-300 ct-print-social-info"
           innerClassName="flex flex-wrap justify-center items-center gap-x-3 gap-y-0.5 text-[8px] font-semibold text-slate-800"
         />

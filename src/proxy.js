@@ -138,7 +138,33 @@ export async function proxy(request) {
 
   // Check /dashboard/accountant routes
   if (pathname.startsWith("/dashboard/accountant")) {
-    if (userRole === "accountant" || hasPerm("manage_finance")) {
+    // Strictly isolated finance sub-pages (Admin/SuperAdmin already passed above;
+    // accountants / manage_finance do NOT automatically inherit access)
+    if (pathname.startsWith("/dashboard/accountant/finance/salary-deduction")) {
+      if (hasPerm("finance_salary_deduction")) {
+        return NextResponse.next();
+      }
+      return NextResponse.redirect(
+        new URL("/dashboard/unauthorized", request.url),
+      );
+    }
+
+    if (pathname.startsWith("/dashboard/accountant/finance/pending-vouchers")) {
+      if (hasPerm("finance_pending_vouchers")) {
+        return NextResponse.next();
+      }
+      return NextResponse.redirect(
+        new URL("/dashboard/unauthorized", request.url),
+      );
+    }
+
+    if (
+      userRole === "accountant" ||
+      hasPerm("manage_finance") ||
+      hasPerm("accountant") ||
+      hasPerm("accounts") ||
+      hasPerm("finance")
+    ) {
       return NextResponse.next();
     }
     return NextResponse.redirect(

@@ -72,7 +72,7 @@ export const auth = betterAuth({
   session: {
     cookieCache: {
       enabled: true,
-      maxAge: 60 * 5, // 5-minute signed cookie cache avoids repeated MongoDB lookups in proxy.js & RSC
+      maxAge: 5 * 60, // 5-minute signed cookie cache to avoid redundant MongoDB lookups per navigation
     },
   },
   user: {

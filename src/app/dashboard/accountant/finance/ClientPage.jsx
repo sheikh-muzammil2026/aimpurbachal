@@ -1,8 +1,6 @@
 "use client";
 import { serverRequest } from "@/lib/serverActionClient";
-import { primeClientCache } from "@/lib/clientDataCache";
 import siteConfig from "@/config/siteConfig";
-import { useDashboardUser } from "@/context/DashboardUserContext";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Printer,
@@ -10,9 +8,6 @@ import {
   RefreshCw,
   CheckCircle,
   AlertCircle,
-  Loader2,
-  Eye,
-  Lock,
   Phone,
   Globe,
   Mail,
@@ -25,6 +20,8 @@ import { FaFacebook } from "react-icons/fa";
 import Overview from "@/components/dashboard/finance/Overview";
 import IncomeEntry from "@/components/dashboard/finance/IncomeEntry";
 import ExpenseEntry from "@/components/dashboard/finance/ExpenseEntry";
+import AdvanceManagementTab from "@/components/dashboard/finance/AdvanceManagementTab";
+import DueVoucherTab from "@/components/dashboard/finance/DueVoucherTab";
 import MonthlyReport from "@/components/dashboard/finance/MonthlyReport";
 import IncomeVoucherHtmlLayout from "@/components/dashboard/finance/IncomeVoucherHtmlLayout";
 import ExpenseVoucherHtmlLayout from "@/components/dashboard/finance/ExpenseVoucherHtmlLayout";
@@ -107,7 +104,7 @@ const INCOME_HEADS = [
   "ডে-কেয়ার",
   "কোর্স/কোচিং",
   "পরীক্ষা ফি",
-  "জরিমানা",
+  "বিলম্ব ফি",
   "স্লিপিং বেড/ড্রেস",
   "খাতা/ডায়েরী/কিতাব/বেইজ/আইডি কার্ড",
   "শিক্ষা সফর",
@@ -181,50 +178,25 @@ const parsePayerName = (payerName = "") => {
   };
 };
 
-export default function FinanceDashboard({ initialData = {}, initialUser = null }) {
+export default function FinanceDashboard({
+  initialData = {},
+  initialUser = null,
+  initialSearchParams = {},
+}) {
   const { data: session } = authClient.useSession();
-  const { user: contextUser } = useDashboardUser();
-  const sharedUser = contextUser || initialUser || session?.user;
-
-  // Seed client SWR cache from SSR initialData before fetch effects execute
-  useEffect(() => {
-    if (initialData?.funds?.success) {
-      primeClientCache("/api/finance/funds", initialData.funds);
-    }
-    if (initialData?.categories?.success) {
-      primeClientCache("/api/finance/categories", initialData.categories);
-    }
-    if (initialData?.pendingTransactions?.success) {
-      primeClientCache(
-        "/api/finance/transactions?limit=1000&status=pending",
-        initialData.pendingTransactions,
-      );
-    }
-    if (initialData?.transactions?.success) {
-      primeClientCache(
-        "/api/finance/transactions?page=1&limit=10&type=all",
-        initialData.transactions,
-      );
-    }
-  }, [
-    initialData?.funds,
-    initialData?.categories,
-    initialData?.pendingTransactions,
-    initialData?.transactions,
-  ]);
-
   const [liveUserRole, setLiveUserRole] = useState(
-    sharedUser?.role ? String(sharedUser.role).toLowerCase() : "",
+    () => (initialUser?.role ? String(initialUser.role).toLowerCase() : ""),
   );
   const [activeTab, setActiveTab] = useState("overview"); // overview, income, expense, report
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
-  const currentUserEmail = sharedUser?.email || "";
+  const currentUserEmail = initialUser?.email || session?.user?.email || "";
   const resolvedRole = (
     liveUserRole ||
-    sharedUser?.role ||
+    initialUser?.role ||
+    session?.user?.role ||
     ""
   ).toLowerCase();
   const isAdmin =
@@ -242,12 +214,9 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
     [currentUserEmail],
   );
 
-  // Sync live user role from DB only if layout context did not supply one
+  // Sync live user role from DB only when SSR did not supply initialUser.role
   useEffect(() => {
-    if (sharedUser?.role) {
-      return;
-    }
-    if (!currentUserEmail) {
+    if (initialUser?.role || !currentUserEmail) {
       return;
     }
     let active = true;
@@ -263,11 +232,11 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
           setLiveUserRole(String(data.user.role).toLowerCase());
         }
       })
-      .catch(() => { });
+      .catch(() => {});
     return () => {
       active = false;
     };
-  }, [currentUserEmail, sharedUser?.role]);
+  }, [currentUserEmail, initialUser?.role]);
 
   // Date states
   const today = new Date();
@@ -275,38 +244,68 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
   const currentMonthNum = String(today.getMonth() + 1).padStart(2, "0");
 
   // Filter States for Overview & Reports (Default to current month/year for active rolling balance view)
-  const [reportYear, setReportYear] = useState(currentYear);
-  const [reportMonth, setReportMonth] = useState(currentMonthNum);
-  const [reportAccount, setReportAccount] = useState("all");
-  const [summaryData, setSummaryData] = useState({
-    totalIncome: 0,
-    totalExpense: 0,
-    netBalance: 0,
-    openingBalance: 0,
-    totalUsableFund: 0,
-    overallOpeningBalance: 0,
-    overallIncome: 0,
-    overallExpense: 0,
-    overallBalance: 0,
-    activeMonths: [],
-    funds: FUND_ACCOUNTS,
-    fundBreakdown: [],
-    incomeBreakdown: [],
-    expenseBreakdown: [],
-  });
+  const [reportYear, setReportYear] = useState(
+    () => initialSearchParams?.year || currentYear,
+  );
+  const [reportMonth, setReportMonth] = useState(
+    () => initialSearchParams?.month || currentMonthNum,
+  );
+  const [reportAccount, setReportAccount] = useState(
+    () => initialSearchParams?.accountNumber || "all",
+  );
+  const hasInitialSummary = Boolean(initialData?.summary?.success && initialData?.summary?.data);
+  const [summaryData, setSummaryData] = useState(() =>
+    hasInitialSummary
+      ? initialData.summary.data
+      : {
+          totalIncome: 0,
+          totalExpense: 0,
+          netBalance: 0,
+          openingBalance: 0,
+          totalUsableFund: 0,
+          overallOpeningBalance: 0,
+          overallIncome: 0,
+          overallExpense: 0,
+          overallBalance: 0,
+          activeMonths: [],
+          funds: FUND_ACCOUNTS,
+          fundBreakdown: [],
+          incomeBreakdown: [],
+          expenseBreakdown: [],
+        },
+  );
 
-  // Overview transactions states
-  const [transactions, setTransactions] = useState([]);
-  const [txPage, setTxPage] = useState(1);
-  const [txTotalPages, setTxTotalPages] = useState(1);
-  const [txFilterType, setTxFilterType] = useState("all");
+  // Overview transactions states (hydrated from SSR)
+  const hasInitialTx = Boolean(initialData?.transactions?.success);
+  const [transactions, setTransactions] = useState(() =>
+    hasInitialTx && Array.isArray(initialData.transactions.data)
+      ? initialData.transactions.data
+      : [],
+  );
+  const [txPage, setTxPage] = useState(
+    () => Number(initialSearchParams?.page) || 1,
+  );
+  const [txTotalPages, setTxTotalPages] = useState(
+    () => initialData?.transactions?.totalPages || 1,
+  );
+  const [txFilterType, setTxFilterType] = useState(
+    () => initialSearchParams?.type || "all",
+  );
   const [txSearch, setTxSearch] = useState("");
   const [txStartDate, setTxStartDate] = useState("");
   const [txEndDate, setTxEndDate] = useState("");
 
-  // Pending transactions states
-  const [pendingTransactions, setPendingTransactions] = useState([]);
-  const [pendingLoading, setPendingLoading] = useState(false);
+  // Advances state (hydrated from SSR)
+  const hasInitialAdvances = Boolean(initialData?.advances?.success);
+  const [advances, setAdvances] = useState(() =>
+    hasInitialAdvances && Array.isArray(initialData.advances.data)
+      ? initialData.advances.data
+      : [],
+  );
+  const [advancesLoading, setAdvancesLoading] = useState(false);
+
+  const skipInitialSummaryRef = useRef(hasInitialSummary);
+  const skipInitialTxRef = useRef(hasInitialTx);
 
   // Edit states
   const [editingId, setEditingId] = useState(null);
@@ -322,6 +321,10 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
     studentName: "",
     className: "",
     discount: "",
+    lateFee: 0,
+    paidMonths: [],
+    dueVoucherId: "",
+    dueVoucherNo: "",
     date: today.toISOString().split("T")[0],
     month: `${currentYear}-${currentMonthNum}`,
     paymentMethod: "Cash",
@@ -329,11 +332,14 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
     items: [{ head: INCOME_HEADS[0], amount: "" }],
   });
 
-  // Expense Form States (Renamed Recipient placeholder to Spender + fund accountNumber)
+  // Expense Form States (Renamed Recipient placeholder to Spender + fund accountNumber + optional Advance link)
   const [expenseForm, setExpenseForm] = useState({
     voucherNo: "",
     accountNumber: "19071310000015",
     receiverName: "", // Maps to Spender Name
+    paymentMode: "direct", // "direct" | "advance"
+    advanceId: "",
+    advanceNo: "",
     advanceAmount: "",
     chequeNo: "",
     date: today.toISOString().split("T")[0],
@@ -344,6 +350,7 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
 
   // Print Preview / Media Print State
   const [printData, setPrintData] = useState(null);
+  const incomeVoucherRef = useRef(null);
   const expenseVoucherRef = useRef(null);
 
   // Alert Handler Helper
@@ -444,90 +451,22 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
     setTxTotalPages,
   ]);
 
-  const fetchPendingTransactions = useCallback(async () => {
+  const fetchAdvances = useCallback(async () => {
     try {
-      setPendingLoading(true);
+      setAdvancesLoading(true);
       const res = await serverRequest(
-        API_BASE_URL + "/api/finance/transactions?limit=1000&status=pending",
+        API_BASE_URL + "/api/finance/advances?status=all",
       );
       const data = await res.json();
-      if (data.success) {
-        setPendingTransactions(data.data || []);
+      if (data?.success) {
+        setAdvances(Array.isArray(data.data) ? data.data : []);
       }
     } catch (err) {
-      console.error("Error fetching pending transactions:", err);
+      console.error("Error fetching advances:", err);
     } finally {
-      setPendingLoading(false);
+      setAdvancesLoading(false);
     }
-  }, [setPendingLoading, setPendingTransactions]);
-
-  const handleApprove = async (txId, type) => {
-    if (!isAdmin) {
-      triggerNotification(
-        "error",
-        "পেন্ডিং ভাউচার অনুমোদনের অনুমতি শুধুমাত্র অ্যাডমিনদের রয়েছে।",
-      );
-      return;
-    }
-    if (!window.confirm("আপনি কি নিশ্চিত যে এই লেনদেনটি অনুমোদন করতে চান?"))
-      return;
-    try {
-      setLoading(true);
-      const res = await serverRequest(API_BASE_URL + "/api/finance/approve", {
-        method: "PUT",
-        headers: getAuthHeaders(true),
-        body: JSON.stringify({ id: txId, type }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        triggerNotification("success", "লেনদেনটি সফলভাবে অনুমোদন করা হয়েছে!");
-        fetchSummary();
-        fetchTransactions();
-        fetchPendingTransactions();
-      } else {
-        triggerNotification("error", data.message || "অনুমোদন করা যায়নি।");
-      }
-    } catch (err) {
-      console.error(err);
-      triggerNotification("error", "সার্ভারে রিকোয়েস্ট পাঠাতে সমস্যা হয়েছে।");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDelete = async (txId, type) => {
-    if (!isAdmin) {
-      triggerNotification(
-        "error",
-        "পেন্ডিং ভাউচার মুছে ফেলার অনুমতি শুধুমাত্র অ্যাডমিনদের রয়েছে।",
-      );
-      return;
-    }
-    if (!window.confirm("আপনি কি নিশ্চিত যে এই লেনদেনটি মুছে ফেলতে চান?"))
-      return;
-    try {
-      setLoading(true);
-      const res = await serverRequest(API_BASE_URL + "/api/finance/delete", {
-        method: "DELETE",
-        headers: getAuthHeaders(true),
-        body: JSON.stringify({ id: txId, type }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        triggerNotification("success", "লেনদেনটি সফলভাবে মুছে ফেলা হয়েছে!");
-        fetchSummary();
-        fetchTransactions();
-        fetchPendingTransactions();
-      } else {
-        triggerNotification("error", data.message || "মুছে ফেলা যায়নি।");
-      }
-    } catch (err) {
-      console.error(err);
-      triggerNotification("error", "সার্ভারে রিকোয়েস্ট পাঠাতে সমস্যা হয়েছে।");
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [setAdvancesLoading, setAdvances]);
 
   const handleEdit = (tx) => {
     if (tx?.status === "pending" && !isAdmin) {
@@ -569,6 +508,9 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
         voucherNo: tx.voucherNo || "",
         accountNumber: tx.accountNumber || "19071310000015",
         receiverName: tx.receiverName || "",
+        paymentMode: tx.advanceId ? "advance" : "direct",
+        advanceId: tx.advanceId || "",
+        advanceNo: tx.advanceNo || "",
         advanceAmount:
           tx.advanceAmount !== undefined ? tx.advanceAmount.toString() : "",
         chequeNo: tx.chequeNo || "",
@@ -601,19 +543,26 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
     }
   };
 
-  // Fetch Summary and Transactions on load or filter change
+  // Fetch Summary and Transactions on filter change (skip redundant mount fetch when SSR hydrated)
   useEffect(() => {
+    if (skipInitialSummaryRef.current) {
+      skipInitialSummaryRef.current = false;
+      return;
+    }
     Promise.resolve().then(() => {
       fetchSummary();
     });
   }, [fetchSummary]);
 
   useEffect(() => {
+    if (skipInitialTxRef.current) {
+      skipInitialTxRef.current = false;
+      return;
+    }
     Promise.resolve().then(() => {
       fetchTransactions();
-      fetchPendingTransactions();
     });
-  }, [fetchTransactions, fetchPendingTransactions]);
+  }, [fetchTransactions]);
 
   // Submit Handlers
   const handleIncomeSubmit = async (e) => {
@@ -672,6 +621,12 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
           studentName: incomeForm.studentName,
           className: incomeForm.className,
           discount: incomeForm.discount,
+          lateFee: incomeForm.lateFee || 0,
+          paidMonths: Array.isArray(incomeForm.paidMonths)
+            ? incomeForm.paidMonths
+            : [],
+          dueVoucherId: incomeForm.dueVoucherId || "",
+          dueVoucherNo: incomeForm.dueVoucherNo || "",
           date: incomeForm.date,
           month: incomeForm.month,
           paymentMethod: incomeForm.paymentMethod,
@@ -698,6 +653,10 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
           studentName: "",
           className: "",
           discount: "",
+          lateFee: 0,
+          paidMonths: [],
+          dueVoucherId: "",
+          dueVoucherNo: "",
           date: today.toISOString().split("T")[0],
           month: currentYear + "-" + currentMonthNum,
           paymentMethod: "Cash",
@@ -708,7 +667,6 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
         setEditingType(null);
         fetchSummary();
         fetchTransactions();
-        fetchPendingTransactions();
         setActiveTab("overview");
       } else {
         triggerNotification("error", data.message || "ডাটা সেভ করা যায়নি।");
@@ -759,7 +717,6 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
         );
         fetchSummary();
         fetchTransactions();
-        fetchPendingTransactions();
         return true;
       } catch (err) {
         console.error(err);
@@ -796,6 +753,14 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
       return;
     }
 
+    if (expenseForm.paymentMode === "advance" && !expenseForm.advanceId) {
+      triggerNotification(
+        "error",
+        "অগ্রিম থেকে সমন্বয় করার জন্য একটি চলমান অগ্রিম ভাউচার নির্বাচন করুন।",
+      );
+      return;
+    }
+
     try {
       setLoading(true);
       const url =
@@ -804,11 +769,16 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
           : API_BASE_URL + "/api/finance/expense";
       const method = editingId && editingType === "expense" ? "PUT" : "POST";
 
+      const isAdvanceMode =
+        expenseForm.paymentMode === "advance" && Boolean(expenseForm.advanceId);
+
       const res = await serverRequest(url, {
         method: method,
         headers: getAuthHeaders(true),
         body: JSON.stringify({
           ...expenseForm,
+          advanceId: isAdvanceMode ? expenseForm.advanceId : "",
+          advanceAmount: isAdvanceMode ? 0 : expenseForm.advanceAmount,
           accountNumber: expenseForm.accountNumber || "19071310000015",
           items: validItems,
         }),
@@ -820,13 +790,18 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
           "success",
           editingId
             ? "ব্যয় ভাউচার সফলভাবে আপডেট করা হয়েছে!"
-            : `ব্যয় ভাউচার সফলভাবে সংরক্ষণ করা হয়েছে! (ভাউচার নং: ${savedVoucherNo})`,
+            : isAdvanceMode
+              ? `ব্যয় ভাউচার (${savedVoucherNo}) অগ্রিম (${data.data?.advanceNo || expenseForm.advanceNo}) এর সাথে সমন্বয় করা হয়েছে!`
+              : `ব্যয় ভাউচার সফলভাবে সংরক্ষণ করা হয়েছে! (ভাউচার নং: ${savedVoucherNo})`,
         );
         // Reset form
         setExpenseForm({
           voucherNo: "",
           accountNumber: "19071310000015",
           receiverName: "",
+          paymentMode: "direct",
+          advanceId: "",
+          advanceNo: "",
           advanceAmount: "",
           chequeNo: "",
           date: today.toISOString().split("T")[0],
@@ -850,7 +825,7 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
         setEditingType(null);
         fetchSummary();
         fetchTransactions();
-        fetchPendingTransactions();
+        fetchAdvances();
         setActiveTab("overview");
       } else {
         triggerNotification("error", data.message || "ভাউচার সেভ করা যায়নি।");
@@ -894,7 +869,7 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
         @media print {
           @page {
             size: ${printData?.type === "income" ? "A4 landscape" : "A4 portrait"};
-            margin: ${printData?.type === "income" ? "5mm" : "10mm"};
+            margin: ${printData?.type === "income" ? "0mm" : "10mm"};
           }
           body {
             background-color: white !important;
@@ -1005,8 +980,9 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
             { id: "overview", label: "📊 সকল রসিদ" },
             { id: "income", label: "📥 আয় এন্ট্রি" },
             { id: "expense", label: "📤 ব্যয় এন্ট্রি" },
+            { id: "advance", label: "💳 অগ্রিম হিসাব" },
+            { id: "due", label: "📄 বকেয়া ভাউচার" },
             { id: "report", label: "📋 আর্থিক বিবরণী" },
-            { id: "pending", label: "⏳ পেন্ডিং রসিদ" },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -1058,11 +1034,103 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
             setIncomeForm={setIncomeForm}
             INCOME_HEADS={INCOME_HEADS}
             FUND_ACCOUNTS={FUND_ACCOUNTS}
+            initialCategories={initialData?.categories?.data || []}
             loading={loading}
             onSubmit={handleIncomeSubmit}
             setActiveTab={setActiveTab}
             formatBanglaNumber={formatBanglaNumber}
             isEditing={Boolean(editingId && editingType === "income")}
+          />
+        )}
+
+        {activeTab === "due" && (
+          <DueVoucherTab
+            formatBanglaNumber={formatBanglaNumber}
+            getAuthHeaders={getAuthHeaders}
+            showToast={(msg, type = "success") =>
+              triggerNotification(type, msg)
+            }
+            onCollectInIncome={(stu, dueVoucher) => {
+              const mappedItems = [];
+              if (dueVoucher && Array.isArray(dueVoucher.items)) {
+                let tuitionSum = 0;
+                let boardingSum = 0;
+                for (const it of dueVoucher.items) {
+                  const amt = Math.max(0, Number(it.amount) || 0);
+                  if (amt <= 0) continue;
+                  if (it.category === "monthly") {
+                    const bFee = Number(it.boardingFee) || 0;
+                    const tFee = Number(it.tuitionFee) || 0;
+                    if (bFee > 0 && tFee > 0) {
+                      const tPart = Math.min(amt, tFee);
+                      const bPart = Math.max(0, amt - tPart);
+                      tuitionSum += tPart;
+                      boardingSum += bPart;
+                    } else {
+                      tuitionSum += amt;
+                    }
+                  } else if (it.category === "session") {
+                    mappedItems.push({
+                      head: "সেশন ভর্তি ফি",
+                      amount: String(amt),
+                    });
+                  } else {
+                    mappedItems.push({
+                      head: it.head || it.label || "অন্যান্য",
+                      amount: String(amt),
+                    });
+                  }
+                }
+                if (boardingSum > 0) {
+                  mappedItems.unshift({
+                    head: "বোর্ডিং ফি (থাকা+খাওয়া)",
+                    amount: String(Math.round((boardingSum + Number.EPSILON) * 100) / 100),
+                  });
+                }
+                if (tuitionSum > 0) {
+                  mappedItems.unshift({
+                    head: "মাসিক টিউশন",
+                    amount: String(Math.round((tuitionSum + Number.EPSILON) * 100) / 100),
+                  });
+                }
+                if ((Number(dueVoucher.lateFee) || 0) > 0) {
+                  mappedItems.push({
+                    head: "বিলম্ব ফি",
+                    amount: String(dueVoucher.lateFee),
+                  });
+                }
+              }
+
+              setIncomeForm((prev) => ({
+                ...prev,
+                payerType: "student",
+                donorName: "",
+                studentId: stu.studentId,
+                studentName: stu.name,
+                className: stu.className,
+                ...(dueVoucher
+                  ? {
+                      accountNumber: "19071310000015",
+                      discount:
+                        (Number(dueVoucher.discountAmount) || 0) > 0
+                          ? String(dueVoucher.discountAmount)
+                          : "",
+                      lateFee: Number(dueVoucher.lateFee) || 0,
+                      paidMonths: Array.isArray(dueVoucher.selectedMonths)
+                        ? dueVoucher.selectedMonths
+                        : [],
+                      dueVoucherId: dueVoucher._id || "",
+                      dueVoucherNo: dueVoucher.voucherNo || "",
+                      description: dueVoucher.voucherNo
+                        ? `বকেয়া ভাউচার: ${dueVoucher.voucherNo}`
+                        : prev.description,
+                      items:
+                        mappedItems.length > 0 ? mappedItems : prev.items,
+                    }
+                  : {}),
+              }));
+              setActiveTab("income");
+            }}
           />
         )}
 
@@ -1072,12 +1140,55 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
             setExpenseForm={setExpenseForm}
             EXPENSE_HEADS={EXPENSE_HEADS}
             FUND_ACCOUNTS={FUND_ACCOUNTS}
+            activeAdvances={advances.filter(
+              (a) =>
+                a.status === "active" ||
+                (editingId &&
+                  editingType === "expense" &&
+                  String(a._id) === String(expenseForm.advanceId)),
+            )}
             loading={loading}
             onSubmit={handleExpenseSubmit}
             onReimbursementStatusUpdate={handleReimbursementStatusUpdate}
             setActiveTab={setActiveTab}
             formatBanglaNumber={formatBanglaNumber}
             isEditing={Boolean(editingId && editingType === "expense")}
+          />
+        )}
+
+        {activeTab === "advance" && (
+          <AdvanceManagementTab
+            advances={advances}
+            funds={summaryData?.funds || FUND_ACCOUNTS}
+            loading={advancesLoading}
+            apiBaseUrl={API_BASE_URL}
+            getAuthHeaders={getAuthHeaders}
+            formatBanglaNumber={formatBanglaNumber}
+            onAdvancesUpdated={async () => {
+              await Promise.all([
+                fetchAdvances(),
+                fetchSummary(),
+                fetchTransactions(),
+              ]);
+            }}
+            onCreateLinkedExpense={(adv) => {
+              setEditingId(null);
+              setEditingType(null);
+              setExpenseForm((prev) => ({
+                ...prev,
+                voucherNo: "",
+                paymentMode: "advance",
+                advanceId: String(adv._id),
+                advanceNo: adv.advanceNo,
+                accountNumber: adv.accountNumber || prev.accountNumber,
+                receiverName: adv.recipientName || "",
+                advanceAmount: "",
+              }));
+              setActiveTab("expense");
+            }}
+            showToast={(msg, type = "success") =>
+              triggerNotification(type, msg)
+            }
           />
         )}
 
@@ -1099,148 +1210,6 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
             onPrintReport={(reportJob) => setPrintData(reportJob)}
           />
         )}
-
-        {activeTab === "pending" && (
-          <div className="bg-white rounded-2xl border border-emerald-900/10 shadow-xs p-4 sm:p-6 space-y-4 font-sans">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="text-base sm:text-lg font-bold text-emerald-955">
-                  পেন্ডিং ভাউচার/রসিদ তালিকা
-                </h3>
-                <p className="text-xs text-slate-400 font-medium">
-                  অনুমোদনের জন্য অপেক্ষারত আয় ও ব্যয়ের সাম্প্রতিক এন্ট্রিসমূহ
-                </p>
-              </div>
-              {!isAdmin && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-auto shrink-0">
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>শুধুমাত্র দেখার অনুমতি (Read-Only)</span>
-                </span>
-              )}
-            </div>
-
-            {pendingLoading ? (
-              <div className="flex flex-col items-center py-12 gap-2">
-                <Loader2 className="w-8 h-8 text-emerald-800 animate-spin" />
-                <span className="text-xs text-slate-500 font-bold">
-                  লোড হচ্ছে...
-                </span>
-              </div>
-            ) : pendingTransactions.length === 0 ? (
-              <div className="text-center py-12 text-xs text-slate-400 font-medium">
-                কোনো পেন্ডিং লেনদেন পাওয়া যায়নি।
-              </div>
-            ) : (
-              <div className="overflow-x-auto rounded-xl border border-slate-100">
-                <table className="min-w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="bg-slate-50 border-b border-slate-100 text-slate-650 font-bold">
-                      <th className="p-3 text-center w-12">প্রকার</th>
-                      <th className="p-3">তারিখ</th>
-                      <th className="p-3">রসিদ/ভাউচার নং</th>
-                      <th className="p-3">নাম (দাতা/গ্রহীতা)</th>
-                      <th className="p-3">খাত ও বিবরণ</th>
-                      <th className="p-3 text-right">টাকার পরিমাণ</th>
-                      <th
-                        className={`p-3 text-center ${isAdmin ? "w-48" : "w-28"}`}
-                      >
-                        অ্যাকশন
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 font-semibold text-slate-700">
-                    {pendingTransactions.map((tx) => (
-                      <tr
-                        key={tx._id}
-                        className="hover:bg-slate-50/50 transition-colors"
-                      >
-                        <td className="p-3 text-center font-bold">
-                          {tx.type === "income" ? (
-                            <span className="px-2.5 py-1 bg-emerald-50 text-emerald-850 border border-emerald-100 rounded-full font-bold inline-block">
-                              আয়
-                            </span>
-                          ) : (
-                            <span className="px-2.5 py-1 bg-rose-50 text-rose-850 border border-rose-100 rounded-full font-bold inline-block">
-                              ব্যয়
-                            </span>
-                          )}
-                        </td>
-                        <td className="p-3">{formatBanglaNumber(tx.date)}</td>
-                        <td className="p-3 font-mono font-bold text-emerald-955">
-                          {tx.type === "income" ? tx.receiptNo : tx.voucherNo}
-                        </td>
-                        <td className="p-3 font-semibold text-slate-800">
-                          {tx.type === "income"
-                            ? tx.payerName
-                            : tx.receiverName}
-                        </td>
-                        <td className="p-3">
-                          <div className="text-slate-800 font-bold">
-                            {tx.items.map((it) => it.head).join(", ")}
-                          </div>
-                          {tx.accountNumber && (
-                            <span className="inline-block text-[10px] font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100 mt-1">
-                              🏦{" "}
-                              {tx.fundNameBn || tx.fundName || tx.accountNumber}{" "}
-                              ({tx.accountNumber.slice(-4)})
-                            </span>
-                          )}
-                          {tx.description && (
-                            <span className="text-[10px] text-slate-400 block font-normal mt-0.5">
-                              {tx.description}
-                            </span>
-                          )}
-                        </td>
-                        <td className="p-3 text-right font-black text-slate-900">
-                          ৳{" "}
-                          {formatBanglaNumber(
-                            (
-                              tx.totalIncome ||
-                              tx.totalExpense ||
-                              0
-                            ).toLocaleString("bn-BD"),
-                          )}
-                        </td>
-                        <td className="p-3 text-center flex justify-center gap-1.5">
-                          <button
-                            onClick={() => setPrintData(tx)}
-                            className="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-900 text-white rounded-lg text-[10px] font-black transition-colors flex items-center gap-1"
-                            title="ভাউচার দেখুন"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                            <span>দেখুন</span>
-                          </button>
-                          {isAdmin && (
-                            <>
-                              <button
-                                onClick={() => handleApprove(tx._id, tx.type)}
-                                className="px-2.5 py-1.5 bg-emerald-800 hover:bg-emerald-950 text-white rounded-lg text-[10px] font-black transition-colors"
-                              >
-                                এপ্রুভ
-                              </button>
-                              <button
-                                onClick={() => handleEdit(tx)}
-                                className="px-2.5 py-1.5 bg-blue-800 hover:bg-blue-950 text-white rounded-lg text-[10px] font-black transition-colors"
-                              >
-                                ইডিট
-                              </button>
-                              <button
-                                onClick={() => handleDelete(tx._id, tx.type)}
-                                className="px-2.5 py-1.5 bg-rose-700 hover:bg-rose-900 text-white rounded-lg text-[10px] font-black transition-colors"
-                              >
-                                ডিলিট
-                              </button>
-                            </>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
       {/* 2. On-Screen Print Preview Modal (Hidden when printing) */}
@@ -1258,7 +1227,7 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
                   {printData.type === "report"
                     ? "রিপোর্ট প্রিন্ট প্রিভিউ"
                     : printData.type === "income"
-                      ? "আদায় রসিদ প্রিন্ট প্রিভিউ (A4 Landscape - অফিস ও গ্রাহক কপি)"
+                      ? "আদায় রসিদ প্রিন্ট প্রিভিউ (A4 Landscape ৯০° সাদা-কালো — হেডার ডানে, ফুটার বামে)"
                       : "ব্যয় ভাউচার প্রিন্ট প্রিভিউ"}
                 </span>
               </h3>
@@ -1274,12 +1243,17 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
             {/* Modal Body (Scrollable preview) */}
             <div className="p-4 sm:p-6 overflow-y-auto flex-1 bg-slate-100/60">
               {printData.type === "income" ? (
-                <div className="bg-white border border-slate-300 p-4 sm:p-6 shadow-sm rounded-xl w-full mx-auto">
-                  <IncomeVoucherHtmlLayout
-                    tx={printData}
-                    formatBanglaNumber={formatBanglaNumber}
-                    parsePayerName={parsePayerName}
-                  />
+                <div className="overflow-x-auto flex justify-center">
+                  <div
+                    ref={incomeVoucherRef}
+                    className="bg-white border border-slate-300 shadow-md inline-block"
+                  >
+                    <IncomeVoucherHtmlLayout
+                      tx={printData}
+                      formatBanglaNumber={formatBanglaNumber}
+                      parsePayerName={parsePayerName}
+                    />
+                  </div>
                 </div>
               ) : (
                 <div className="bg-white border border-slate-250 p-6 sm:p-8 shadow-sm rounded-xl max-w-xl mx-auto">
@@ -1317,7 +1291,10 @@ export default function FinanceDashboard({ initialData = {}, initialUser = null 
               </button>
 
               {printData.type === "income" ? (
-                <IncomeVoucherPdfActions tx={printData} />
+                <IncomeVoucherPdfActions
+                  tx={printData}
+                  contentRef={incomeVoucherRef}
+                />
               ) : printData.type === "report" ? (
                 <button
                   onClick={() => window.print()}

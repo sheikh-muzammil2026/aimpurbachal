@@ -8,48 +8,90 @@
    ============================================================================== */
 :root {
   /* Core Brand Palette */
-  --color-primary: #0D47A1;           /* Deep Primary – Headers, footers, H1/H2, base identity */
-  --color-primary-dark: #082C66;      /* Darker Primary – Deep headers, gradients, shadows */
-  --color-primary-hover: #0A3880;     /* Primary hover state */
-  --color-accent: #2196F3;            /* Vibrant Accent – High-priority CTAs, active states, badges */
-  --color-accent-hover: #1976D2;      /* Deeper accent on interactive hover */
-  --color-accent-soft: #64B5F6;       /* Soft accent highlight */
-  --color-border-soft: #90CAF9;       /* Soft structural borders, input focus, dividers */
-  --color-surface-tint: #E3F2FD;      /* Light tinted section backgrounds, soft cards */
-  --color-surface-subtle: #F5FAFF;    /* Very light alternating background */
-  --color-surface-card: #FFFFFF;      /* Card surface */
-  --color-surface-dark: #06152B;      /* Dark mode base canvas */
-  --color-surface-dark-elevated: #0F172A; /* Dark mode elevated panel */
-  --color-text-body: #1E293B;         /* High-contrast accessible body copy */
-  --color-text-muted: #475569;        /* Secondary/caption copy */
-  --color-text-on-primary: #FFFFFF;   /* Text on primary/accent surfaces */
+  --color-primary: #0D47A1;
+  /* Deep Primary – Headers, footers, H1/H2, base identity */
+  --color-primary-dark: #082C66;
+  /* Darker Primary – Deep headers, gradients, shadows */
+  --color-primary-hover: #0A3880;
+  /* Primary hover state */
+  --color-accent: #2196F3;
+  /* Vibrant Accent – High-priority CTAs, active states, badges */
+  --color-accent-hover: #1976D2;
+  /* Deeper accent on interactive hover */
+  --color-accent-soft: #64B5F6;
+  /* Soft accent highlight */
+  --color-border-soft: #90CAF9;
+  /* Soft structural borders, input focus, dividers */
+  --color-surface-tint: #E3F2FD;
+  /* Light tinted section backgrounds, soft cards */
+  --color-surface-subtle: #F5FAFF;
+  /* Very light alternating background */
+  --color-surface-card: #FFFFFF;
+  /* Card surface */
+  --color-surface-dark: #06152B;
+  /* Dark mode base canvas */
+  --color-surface-dark-elevated: #0F172A;
+  /* Dark mode elevated panel */
+  --color-text-body: #1E293B;
+  /* High-contrast accessible body copy */
+  --color-text-muted: #475569;
+  /* Secondary/caption copy */
+  --color-text-on-primary: #FFFFFF;
+  /* Text on primary/accent surfaces */
 
   /* Secondary / Document / Status Tokens */
-  --color-brand-secondary: #0D7E75;       /* Secondary institutional accent (ID cards, badges) */
-  --color-brand-secondary-dark: #064E3B;  /* Deep secondary accent */
-  --color-gold-accent: #C5A059;           /* Formal voucher / certificate gold accent */
-  --color-voucher-bg: #FDFBF7;            /* Formal voucher warm paper surface */
-  --color-voucher-tint: #F5EEDC;          /* Formal voucher header tint */
-  --color-whatsapp: #25D366;              /* WhatsApp floating action button */
-  --color-whatsapp-hover: #20BA59;        /* WhatsApp button hover */
+  --color-brand-secondary: #0D7E75;
+  /* Secondary institutional accent (ID cards, badges) */
+  --color-brand-secondary-dark: #064E3B;
+  /* Deep secondary accent */
+  --color-gold-accent: #C5A059;
+  /* Formal voucher / certificate gold accent */
+  --color-voucher-bg: #FDFBF7;
+  /* Formal voucher warm paper surface */
+  --color-voucher-tint: #F5EEDC;
+  /* Formal voucher header tint */
+  --color-whatsapp: #25D366;
+  /* WhatsApp floating action button */
+  --color-whatsapp-hover: #20BA59;
+  /* WhatsApp button hover */
   --color-success: #047857;
   --color-warning: #D97706;
   --color-danger: #DC2626;
-  --color-highlight-yellow: #FEF08A;      /* Print/result merit highlight */
+  --color-highlight-yellow: #FEF08A;
+  /* Print/result merit highlight */
+
+  /* Model Test Distinct Marksheet Palette (Warm Royal Burgundy & Antique Gold) */
+  --color-mt-primary: #6D1B3B;
+  --color-mt-dark: #4A1027;
+  --color-mt-accent: #AD3B63;
+  --color-mt-border-soft: #E2B8C7;
+  --color-mt-surface: #FCF2F5;
+  --color-mt-surface-subtle: #FDF8FA;
+  --color-mt-badge-text: #FEF3C7;
 
   /* Typography Tokens */
   --font-family-bn: "Bornomala", "Ubuntu Sans", sans-serif;
   --font-family-en: "Ubuntu Sans", "Bornomala", sans-serif;
+  --font-family-ar: "Noto Sans Arabic", "Amiri", "Segoe UI", "Tahoma", "Ubuntu Sans", sans-serif;
 
   /* Layout */
   --container-max-width: 1380px;
 }
 
 .dark {
-  --color-surface-card: #0F172A;
-  --color-surface-subtle: #0B1B34;
+  /* Madrasah Brand-Anchored Dark Palette */
+  --color-surface-card: #0D1F3C;
+  --color-surface-subtle: #09172E;
+  --color-surface-tint: #102648;
+  --color-surface-dark: #051022;
+  --color-surface-dark-elevated: #0D1F3C;
+  --color-border-soft: #1E3F73;
   --color-text-body: #F1F5F9;
   --color-text-muted: #94A3B8;
+  --color-accent-soft: #60A5FA;
+  --color-mt-surface: #2B101C;
+  --color-mt-surface-subtle: #200C15;
+  --color-mt-border-soft: #6D2944;
 }
 
 /* Tailwind v4 @theme bindings (generates bg-primary, text-accent, border-border-soft, etc.) */
@@ -80,6 +122,13 @@
   --color-warning: var(--color-warning);
   --color-danger: var(--color-danger);
   --color-highlight-yellow: var(--color-highlight-yellow);
+  --color-mt-primary: var(--color-mt-primary);
+  --color-mt-dark: var(--color-mt-dark);
+  --color-mt-accent: var(--color-mt-accent);
+  --color-mt-border-soft: var(--color-mt-border-soft);
+  --color-mt-surface: var(--color-mt-surface);
+  --color-mt-surface-subtle: var(--color-mt-surface-subtle);
+  --color-mt-badge-text: var(--color-mt-badge-text);
 
   --font-sans: var(--font-family-en);
   --font-bornomala: var(--font-family-bn);
@@ -114,17 +163,23 @@
   font-display: swap;
 }
 
-/* Primary Base UI / English / Arabic Font Stack */
+/* Primary Base UI / English Font Stack */
 html,
 body,
 .font-sans,
 :lang(en),
 html[lang="en"],
-html[lang="en"] body,
+html[lang="en"] body {
+  font-family: var(--font-family-en);
+}
+
+/* Primary Arabic Font Stack & RTL Typography */
 :lang(ar),
 html[lang="ar"],
-html[lang="ar"] body {
-  font-family: var(--font-family-en);
+html[lang="ar"] body,
+html[lang="ar"] .font-sans,
+html[lang="ar"] .font-bornomala {
+  font-family: var(--font-family-ar);
 }
 
 /* Primary Bengali Font Configuration */
@@ -179,6 +234,7 @@ html {
   0% {
     transform: translate3d(0, 0, 0);
   }
+
   100% {
     transform: translate3d(-100%, 0, 0);
   }
@@ -200,6 +256,7 @@ html {
   from {
     transform: translateX(0);
   }
+
   to {
     transform: translateX(calc(-100% - 1.5rem));
   }
@@ -221,6 +278,7 @@ html {
   from {
     transform: translateX(calc(-100% - 1.5rem));
   }
+
   to {
     transform: translateX(0);
   }
@@ -242,60 +300,46 @@ html {
    WHITE-LABEL BRAND GRADIENT & SURFACE UTILITIES (Zero Hardcoded Gradients in JSX)
    ============================================================================== */
 .bg-brand-gradient {
-  background-image: linear-gradient(
-    135deg,
-    var(--color-primary) 0%,
-    var(--color-primary-dark) 100%
-  );
+  background-image: linear-gradient(135deg,
+      var(--color-primary) 0%,
+      var(--color-primary-dark) 100%);
 }
 
 .bg-brand-gradient-accent {
-  background-image: linear-gradient(
-    135deg,
-    var(--color-primary) 0%,
-    var(--color-accent) 100%
-  );
+  background-image: linear-gradient(135deg,
+      var(--color-primary) 0%,
+      var(--color-accent) 100%);
 }
 
 .bg-brand-gradient-soft {
-  background-image: linear-gradient(
-    180deg,
-    var(--color-surface-tint) 0%,
-    var(--color-surface-subtle) 100%
-  );
+  background-image: linear-gradient(180deg,
+      var(--color-surface-tint) 0%,
+      var(--color-surface-subtle) 100%);
 }
 
 .bg-brand-gradient-dark {
-  background-image: linear-gradient(
-    135deg,
-    var(--color-primary-dark) 0%,
-    var(--color-surface-dark) 100%
-  );
+  background-image: linear-gradient(135deg,
+      var(--color-primary-dark) 0%,
+      var(--color-surface-dark) 100%);
 }
 
 .bg-brand-gradient-secondary {
-  background-image: linear-gradient(
-    135deg,
-    var(--color-brand-secondary-dark) 0%,
-    var(--color-brand-secondary) 100%
-  );
+  background-image: linear-gradient(135deg,
+      var(--color-brand-secondary-dark) 0%,
+      var(--color-brand-secondary) 100%);
 }
 
 .bg-voucher-gradient {
-  background-image: linear-gradient(
-    180deg,
-    var(--color-voucher-bg) 0%,
-    var(--color-voucher-tint) 100%
-  );
+  background-image: linear-gradient(180deg,
+      var(--color-voucher-bg) 0%,
+      var(--color-voucher-tint) 100%);
 }
 
 .border-brand-divider {
-  background-image: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--color-border-soft) 50%, transparent),
-    transparent
-  );
+  background-image: linear-gradient(90deg,
+      transparent,
+      color-mix(in srgb, var(--color-border-soft) 50%, transparent),
+      transparent);
 }
 
 /* ==============================================================================
@@ -308,12 +352,14 @@ html {
   padding-left: 1.25rem;
   padding-right: 1.25rem;
 }
+
 @media (min-width: 640px) {
   .site-container {
     padding-left: 2rem;
     padding-right: 2rem;
   }
 }
+
 @media (min-width: 1024px) {
   .site-container {
     padding-left: 2.5rem;
@@ -323,16 +369,18 @@ html {
 
 .page-wrapper {
   min-height: 820px;
-  padding-top: 7rem;
+  /* padding-top: 1rem; */
   padding-bottom: 4rem;
   background-color: var(--color-surface-tint);
   transition: background-color 0.3s ease;
 }
+
 @media (min-width: 640px) {
   .page-wrapper {
-    padding-top: 8rem;
+    padding-top: 1rem;
   }
 }
+
 @media (min-width: 1024px) {
   .page-wrapper {
     padding-top: 9rem;
@@ -348,11 +396,13 @@ html {
   padding-top: 7rem;
   padding-bottom: 4rem;
 }
+
 @media (min-width: 640px) {
   .auth-container {
     padding-top: 8rem;
   }
 }
+
 @media (min-width: 1024px) {
   .auth-container {
     padding-top: 9rem;
@@ -364,11 +414,13 @@ html {
   background-color: color-mix(in srgb, var(--color-surface-tint) 40%, transparent);
   padding: 1.5rem 1.25rem 2rem 1.25rem;
 }
+
 @media (min-width: 640px) {
   .dashboard-container {
     padding: 2rem 2rem 2.5rem 2rem;
   }
 }
+
 @media (min-width: 1024px) {
   .dashboard-container {
     padding-left: 2.5rem;
@@ -380,6 +432,7 @@ html {
   padding-top: 3.5rem;
   padding-bottom: 3.5rem;
 }
+
 @media (min-width: 640px) {
   .section-padding {
     padding-top: 5rem;
@@ -394,14 +447,23 @@ html {
   line-height: 1.25;
   letter-spacing: -0.025em;
 }
+
 @media (min-width: 640px) {
-  .heading-primary { font-size: 1.875rem; }
+  .heading-primary {
+    font-size: 1.875rem;
+  }
 }
+
 @media (min-width: 768px) {
-  .heading-primary { font-size: 2.25rem; }
+  .heading-primary {
+    font-size: 2.25rem;
+  }
 }
+
 @media (min-width: 1024px) {
-  .heading-primary { font-size: 2.625rem; }
+  .heading-primary {
+    font-size: 2.625rem;
+  }
 }
 
 .heading-secondary {
@@ -410,11 +472,17 @@ html {
   color: var(--color-primary);
   letter-spacing: -0.02em;
 }
+
 @media (min-width: 640px) {
-  .heading-secondary { font-size: 1.5rem; }
+  .heading-secondary {
+    font-size: 1.5rem;
+  }
 }
+
 @media (min-width: 768px) {
-  .heading-secondary { font-size: 1.875rem; }
+  .heading-secondary {
+    font-size: 1.875rem;
+  }
 }
 
 .btn-primary {
@@ -435,6 +503,7 @@ html {
   cursor: pointer;
   user-select: none;
 }
+
 .btn-primary:hover {
   background-color: var(--color-accent-hover);
   transform: translateY(-2px);
@@ -442,6 +511,7 @@ html {
     0 10px 15px -3px color-mix(in srgb, var(--color-accent) 35%, transparent),
     0 4px 6px -4px color-mix(in srgb, var(--color-accent) 25%, transparent);
 }
+
 .btn-primary:active {
   transform: scale(0.97);
 }
@@ -462,11 +532,13 @@ html {
   cursor: pointer;
   user-select: none;
 }
+
 .btn-secondary:hover {
   background-color: var(--color-surface-tint);
   transform: translateY(-2px);
   box-shadow: 0 4px 6px -1px color-mix(in srgb, var(--color-primary) 10%, transparent);
 }
+
 .btn-secondary:active {
   transform: scale(0.97);
 }
@@ -487,11 +559,13 @@ html {
   cursor: pointer;
   user-select: none;
 }
+
 .btn-navy:hover {
   background-color: var(--color-primary-hover);
   transform: translateY(-2px);
   box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--color-primary) 35%, transparent);
 }
+
 .btn-navy:active {
   transform: scale(0.97);
 }
@@ -504,6 +578,7 @@ html {
   box-shadow: 0 1px 3px 0 color-mix(in srgb, var(--color-primary) 5%, transparent);
   transition: all 0.3s ease;
 }
+
 .card-institutional:hover {
   box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--color-primary) 10%, transparent);
   transform: translateY(-2px);
@@ -536,6 +611,7 @@ html {
   transition: all 0.2s ease;
   font-weight: 500;
 }
+
 .input-institutional:focus {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent);
@@ -548,6 +624,7 @@ html {
   font-size: 0.875rem;
   color: var(--color-text-body);
 }
+
 .table-institutional th {
   background-color: var(--color-primary);
   color: var(--color-text-on-primary);
@@ -556,118 +633,232 @@ html {
   font-weight: 700;
   border: 1px solid color-mix(in srgb, var(--color-border-soft) 40%, transparent);
 }
+
 .table-institutional td {
   padding: 0.65rem 1rem;
   border: 1px solid color-mix(in srgb, var(--color-border-soft) 30%, transparent);
 }
+
 .table-institutional tbody tr:nth-child(even) {
   background-color: color-mix(in srgb, var(--color-surface-tint) 40%, transparent);
 }
+
 .table-institutional tbody tr:hover {
   background-color: color-mix(in srgb, var(--color-surface-tint) 70%, transparent);
 }
 
 /* ==============================================================================
-   ROUTE TRANSITION PROGRESS BAR, LINK PENDING HINTS & SKELETON LOADERS
-   (100% Theme-Token Driven — Inherits automatically from :root / .dark palette)
+   MARKSHEET THEME SYSTEM (Semester = Classic Gold/Navy, CT = Brand Primary Blue,
+   Model Test = Distinct Warm Royal Burgundy)
    ============================================================================== */
-.route-progress-track {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  z-index: 9999;
-  pointer-events: none;
-  overflow: hidden;
-  background-color: transparent;
-}
-
-.route-progress-bar {
-  height: 100%;
-  background-image: linear-gradient(
-    90deg,
-    var(--color-primary) 0%,
-    var(--color-accent) 60%,
-    var(--color-accent-soft) 100%
-  );
+.marksheet-semester-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-image: linear-gradient(135deg,
+      var(--color-primary-dark) 0%,
+      var(--color-primary) 100%);
+  color: #fffdf7;
+  border: 2px solid var(--color-gold-accent);
   box-shadow:
-    0 0 10px color-mix(in srgb, var(--color-accent) 65%, transparent),
-    0 0 4px color-mix(in srgb, var(--color-accent-soft) 80%, transparent);
-  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
-  will-change: width, opacity;
-}
-
-@keyframes skeleton-shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-.skeleton-shimmer {
-  background-color: color-mix(in srgb, var(--color-surface-tint) 85%, var(--color-surface-card));
-  background-image: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-surface-tint) 75%, var(--color-surface-card)) 25%,
-    color-mix(in srgb, var(--color-border-soft) 38%, var(--color-surface-card)) 50%,
-    color-mix(in srgb, var(--color-surface-tint) 75%, var(--color-surface-card)) 75%
-  );
-  background-size: 200% 100%;
-  animation: skeleton-shimmer 1.6s ease-in-out infinite;
-}
-
-.dark .skeleton-shimmer {
-  background-color: color-mix(in srgb, var(--color-surface-dark-elevated) 85%, var(--color-primary-dark));
-  background-image: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-surface-dark-elevated) 90%, var(--color-primary-dark)) 25%,
-    color-mix(in srgb, var(--color-primary) 30%, var(--color-surface-dark-elevated)) 50%,
-    color-mix(in srgb, var(--color-surface-dark-elevated) 90%, var(--color-primary-dark)) 75%
-  );
-}
-
-.skeleton-surface {
-  background-color: var(--color-surface-card);
-  border: 1px solid color-mix(in srgb, var(--color-border-soft) 45%, transparent);
-}
-
-.link-pending-dot {
-  display: inline-block;
-  width: 0.45rem;
-  height: 0.45rem;
+    0 3px 10px color-mix(in srgb, var(--color-primary-dark) 26%, transparent),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--color-highlight-yellow) 35%, transparent);
   border-radius: 9999px;
-  background-color: var(--color-accent-soft);
-  flex-shrink: 0;
-  opacity: 0;
-  transform: scale(0.6);
-  pointer-events: none;
+  padding: 0.4rem 1.35rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
-.link-pending-dot.is-pending {
-  animation:
-    link-pending-fade 160ms ease 100ms forwards,
-    link-pending-pulse 0.9s ease-in-out 100ms infinite;
+.marksheet-theme-ct {
+  --ms-border-outer: var(--color-primary);
+  --ms-border-inner: var(--color-accent);
+  --ms-border-table: var(--color-border-soft);
+  --ms-surface: var(--color-surface-tint);
+  --ms-row-even: var(--color-surface-subtle);
+  --ms-badge-bg: var(--color-primary);
+  --ms-badge-bg-end: var(--color-accent);
+  --ms-badge-text: var(--color-text-on-primary);
+  --ms-badge-border: var(--color-accent-soft);
+  --ms-grading-bg: var(--color-primary);
+  --ms-grading-text: var(--color-text-on-primary);
+  --ms-accent: var(--color-primary);
+  --ms-highlight-bg: var(--color-surface-tint);
+  --ms-highlight-border: var(--color-border-soft);
 }
 
-@keyframes link-pending-fade {
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+.marksheet-theme-model-test {
+  --ms-border-outer: var(--color-mt-primary);
+  --ms-border-inner: var(--color-mt-accent);
+  --ms-border-table: var(--color-mt-border-soft);
+  --ms-surface: var(--color-mt-surface);
+  --ms-row-even: var(--color-mt-surface-subtle);
+  --ms-badge-bg: var(--color-mt-dark);
+  --ms-badge-bg-end: var(--color-mt-primary);
+  --ms-badge-text: var(--color-mt-badge-text);
+  --ms-badge-border: var(--color-gold-accent);
+  --ms-grading-bg: var(--color-mt-primary);
+  --ms-grading-text: var(--color-mt-badge-text);
+  --ms-accent: var(--color-mt-primary);
+  --ms-highlight-bg: var(--color-mt-surface);
+  --ms-highlight-border: var(--color-mt-border-soft);
 }
 
-@keyframes link-pending-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.35;
-    transform: scale(0.75);
+.ms-outer-frame {
+  border: 3px solid var(--ms-border-outer);
+}
+
+.ms-inner-frame {
+  border: 1px solid var(--ms-border-inner);
+}
+
+.ms-divider {
+  border-top: 2px solid var(--ms-border-outer);
+  border-bottom: 1px solid var(--ms-border-inner);
+}
+
+.ms-photo-box {
+  border: 2px solid var(--ms-border-inner);
+  background-color: var(--ms-surface);
+}
+
+.ms-title-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-image: linear-gradient(135deg,
+      var(--ms-badge-bg) 0%,
+      var(--ms-badge-bg-end) 100%);
+  color: var(--ms-badge-text);
+  border: 1.5px solid var(--ms-badge-border);
+  border-radius: 9999px;
+  padding: 0.35rem 1.25rem;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.ms-grading-head {
+  background-color: var(--ms-grading-bg);
+  color: var(--ms-grading-text);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.ms-accent-text {
+  color: var(--ms-accent);
+}
+
+.ms-table {
+  border: 1px solid var(--ms-border-table);
+}
+
+.ms-table th,
+.ms-table td {
+  border: 1px solid var(--ms-border-table);
+}
+
+.ms-table thead tr {
+  background-color: var(--ms-surface);
+  color: var(--ms-accent);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.ms-table tbody tr:nth-child(odd) {
+  background-color: #ffffff;
+}
+
+.ms-table tbody tr:nth-child(even) {
+  background-color: var(--ms-row-even);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.ms-summary-box {
+  border: 1px solid var(--ms-border-table);
+  background-color: var(--ms-surface);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.ms-merit-highlight {
+  background-color: var(--ms-highlight-bg);
+  border: 1px solid var(--ms-highlight-border);
+  color: var(--ms-accent);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* ==============================================================================
+   EXAM & RESULT ROUTES DARK MODE & PRINT CONTRAST GUARD (Scoped strictly)
+   ============================================================================== */
+.dark .exam-result-page {
+  background-color: var(--color-surface-dark);
+  color: var(--color-text-body);
+}
+
+.dark .exam-result-card {
+  background-color: var(--color-surface-card);
+  border-color: var(--color-border-soft);
+  color: var(--color-text-body);
+}
+
+.dark .exam-result-panel {
+  background-color: var(--color-surface-subtle);
+  border-color: var(--color-border-soft);
+  color: var(--color-text-body);
+}
+
+.dark .exam-result-input {
+  background-color: #081529;
+  border-color: var(--color-border-soft);
+  color: var(--color-text-body);
+}
+
+.dark .exam-result-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Keep printable marksheets & sheets crisp light paper even when UI is in dark mode */
+.dark .print-paper-sheet,
+.print-paper-sheet {
+  --color-surface-card: #ffffff;
+  --color-surface-subtle: #f5faff;
+  --color-surface-tint: #e3f2fd;
+  --color-border-soft: #90caf9;
+  --color-text-body: #1e293b;
+  --color-text-muted: #475569;
+  --color-mt-surface: #fcf2f5;
+  --color-mt-surface-subtle: #fdf8fa;
+  --color-mt-border-soft: #e2b8c7;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+@media print {
+
+  .dark,
+  .dark body,
+  .dark .exam-result-page,
+  .dark .exam-result-card,
+  .dark .print-paper-sheet {
+    --color-surface-card: #ffffff;
+    --color-surface-subtle: #f5faff;
+    --color-surface-tint: #e3f2fd;
+    --color-border-soft: #90caf9;
+    --color-text-body: #1e293b;
+    --color-text-muted: #475569;
+    --color-mt-surface: #fcf2f5;
+    --color-mt-surface-subtle: #fdf8fa;
+    --color-mt-border-soft: #e2b8c7;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
   }
 }
 
@@ -681,13 +872,55 @@ html {
 }
 
 @media print {
-  .route-progress-track {
-    display: none !important;
-  }
   body {
     font-family: var(--font-family-bn);
     background-color: #ffffff !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+}
+
+/* ==============================================================================
+   INSTANT LINK NAVIGATION FEEDBACK (Next.js 16 useLinkStatus)
+   ============================================================================== */
+@keyframes linkHintFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+}
+
+@keyframes linkHintPulse {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.link-pending-hint {
+  display: inline-block;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 9999px;
+  background-color: currentColor;
+  opacity: 0;
+  visibility: hidden;
+  flex-shrink: 0;
+}
+
+.link-pending-hint.is-pending {
+  visibility: visible;
+  animation-name: linkHintFadeIn, linkHintPulse;
+  animation-duration: 180ms, 900ms;
+  animation-delay: 100ms, 100ms;
+  animation-timing-function: ease, ease-in-out;
+  animation-iteration-count: 1, infinite;
+  animation-fill-mode: forwards, none;
 }

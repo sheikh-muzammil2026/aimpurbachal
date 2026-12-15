@@ -2,12 +2,11 @@
 
 import { serverRequest } from "@/lib/serverActionClient";
 import React, { useState, useEffect, useCallback, useMemo, useRef, Suspense } from "react";
-import Image from "next/image";
 import siteConfig from "@/config/siteConfig";
-import { useReactToPrint } from "react-to-print";
-import { QRCodeSVG } from "qrcode.react";
 import Pagination from "@/components/dashboard/Pagination";
 import useUrlPagination from "@/hooks/useUrlPagination";
+import BilingualCertificateLayout from "@/components/dashboard/certificates/BilingualCertificateLayout";
+import { useReliablePrint } from "@/components/dashboard/finance/VoucherSharedParts";
 import {
   getClassOptions,
   getStudentClassDetails as getBaseStudentClassDetails,
@@ -17,66 +16,97 @@ import {
   Award,
   Search,
   Printer,
-  Calendar,
   User,
   GraduationCap,
   Sparkles,
-  FileText,
-  CheckCircle2,
   RefreshCw,
-  Eye,
   Sliders,
   ChevronRight,
   BookOpen,
-  Compass,
-  Building,
   RotateCcw,
   Check,
   AlertCircle,
-  FileCheck,
 } from "lucide-react";
 
-// Certificate Types Definitions
+// Bilingual Certificate Types Definitions (Preserving all 5 existing IDs + Completion)
 const CERTIFICATE_TYPES = [
   {
-    id: "character",
-    name: "চারিত্রিক সনদপত্র (Character Certificate)",
-    badge: "চারিত্রিক সনদ",
-    color: "from-emerald-700 to-teal-800",
-    defaultNote:
-      "আমার জানামতে সে সৎ, বিনয়ী, চরিত্রবান এবং নিয়মিত শিক্ষার্থী। অত্র প্রতিষ্ঠানে অধ্যয়নকালীন সময়ে সে মাদরাসার সকল নিয়মকানুন নিষ্ঠার সাথে পালন করেছে এবং কোনো প্রকার শৃঙ্খলাবিরোধী কাজে জড়িত ছিল না।",
-  },
-  {
-    id: "testimonial",
-    name: "প্রশংসাপত্র (Testimonial / Appreciation)",
-    badge: "প্রশংসাপত্র",
-    color: "from-teal-700 to-cyan-800",
-    defaultNote:
-      "অত্র প্রতিষ্ঠানে অধ্যয়নকালে তাহার পাঠোন্নতি, স্বভাব-চরিত্র, শৃঙ্খলাবোধ এবং শিষ্টাচার অত্যন্ত প্রশংসনীয় ও সন্তোষজনক ছিল। সে সহপাঠী ও শিক্ষকদের প্রতি অত্যন্ত শ্রদ্ধাশীল।",
-  },
-  {
-    id: "transfer",
-    name: "ছাড়পত্র / টিসি (Transfer Certificate)",
-    badge: "ছাড়পত্র (TC)",
-    color: "from-amber-700 to-orange-800",
-    defaultNote:
-      "অভিভাবকের ইচ্ছানুযায়ী ও সম্মতিতে শিক্ষার্থীকে অত্র মাদরাসা হইতে ছাড়পত্র প্রদান করা হইল। অত্র প্রতিষ্ঠান বরাবর তাহার যাবতীয় প্রদেয় পাওনাদি পরিশোধিত রহিয়াছে। তাহার পূর্ববর্তী আচরণ সন্তোষজনক ছিল।",
+    id: "completion",
+    name: "সমাপনী সনদপত্র (Certificate of Completion)",
+    badge: "সমাপনী সনদ",
+    titleEn: "Certificate of Completion",
+    titleBn: "সনদপত্র / কৃতিত্বের সনদ",
+    defaultGrade: "A+",
+    defaultScore: "GPA 5.00",
+    defaultNoteBn:
+      "প্রশাসন তাহাকে এই সনদপত্র প্রদানের পাশাপাশি আল্লাহভীতি অর্জন, অর্জিত জ্ঞানের ওপর আমল এবং দ্বীন ও সমাজের কল্যাণে নিবেদিত থাকার উপদেশ প্রদান করিতেছে।",
+    defaultNoteEn:
+      "The Administration, in addition to awarding this certificate, advises the student to remain steadfast in faith, apply acquired knowledge with integrity, and serve humanity.",
   },
   {
     id: "hifz",
     name: "হিফজুল কুরআন সনদ (Hifz Completion)",
     badge: "হিফজ সমাপন",
-    color: "from-emerald-800 to-green-950",
-    defaultNote:
-      "আল্লাহ তাআলার অশেষ মেহেরবানিতে অত্র মাদরাসার হিফজুল কুরআন বিভাগ হইতে পবিত্র কালামুল্লাহিল কারীম সম্পূর্ণ হিফজ (মুখস্থ) সম্পন্ন করিয়াছে। মাশাআল্লাহ তাহার তাজবিদ ও কুরআন তিলাওয়াত প্রশংসনীয়।",
+    titleEn: "Certificate of Memorization",
+    titleBn: "হিফজুল কুরআন সমাপনী সনদ",
+    defaultGrade: "Mumtaz",
+    defaultScore: "98%",
+    defaultNoteBn:
+      "আল্লাহ তাআলার অশেষ মেহেরবানিতে অত্র মাদরাসার হিফজুল কুরআন বিভাগ হইতে পবিত্র কালামুল্লাহিল কারীম সম্পূর্ণ হিফজ সম্পন্ন করিয়াছে। প্রশাসন তাহাকে কুরআনের ওপর আমল ও দ্বীনের খেদমতে নিবেদিত থাকার উপদেশ প্রদান করিতেছে।",
+    defaultNoteEn:
+      "By the grace of Almighty Allah, the student has completed the memorization of the Noble Quran with commendable Tajweed. The Administration advises the student to uphold the Quran and serve humanity.",
   },
   {
     id: "merit",
     name: "মেধা ও কৃতিত্ব সনদ (Academic Merit)",
     badge: "কৃতিত্ব সনদ",
-    color: "from-blue-700 to-indigo-800",
-    defaultNote:
-      "বার্ষিক মেধা মূল্যায়ন ও একাডেমিক কার্যক্রমে অনন্য সাধারণ মেধার স্বাক্ষর রাখায় শিক্ষার্থীকে এই সম্মানসূচক কৃতিত্ব সনদ প্রদান করা হইল।",
+    titleEn: "Certificate of Academic Merit",
+    titleBn: "মেধা ও কৃতিত্বের সনদপত্র",
+    defaultGrade: "A+",
+    defaultScore: "GPA 5.00",
+    defaultNoteBn:
+      "বার্ষিক মেধা মূল্যায়ন ও একাডেমিক কার্যক্রমে অনন্য মেধার স্বাক্ষর রাখায় শিক্ষার্থীকে এই সম্মানসূচক কৃতিত্ব সনদ প্রদান করা হইল এবং উত্তরোত্তর সাফল্য কামনা করা হইল।",
+    defaultNoteEn:
+      "In recognition of outstanding academic excellence and dedication throughout the academic session, the Administration awards this Certificate of Merit and wishes continued success.",
+  },
+  {
+    id: "character",
+    name: "চারিত্রিক সনদপত্র (Character Certificate)",
+    badge: "চারিত্রিক সনদ",
+    titleEn: "Character Certificate",
+    titleBn: "চারিত্রিক সনদপত্র",
+    defaultGrade: "",
+    defaultScore: "",
+    defaultNoteBn:
+      "আমাদের জানামতে শিক্ষার্থী সৎ, বিনয়ী, চরিত্রবান ও নিয়মিত। অত্র প্রতিষ্ঠানে অধ্যয়নকালে সে মাদরাসার সকল নিয়মকানুন নিষ্ঠার সাথে পালন করিয়াছে এবং কোনো শৃঙ্খলাবিরোধী কাজে জড়িত ছিল না।",
+    defaultNoteEn:
+      "To the best of our knowledge, the student bears a commendable moral character, observed institutional discipline faithfully, and was never involved in any act against the rules of the institution.",
+  },
+  {
+    id: "testimonial",
+    name: "প্রশংসাপত্র (Testimonial / Appreciation)",
+    badge: "প্রশংসাপত্র",
+    titleEn: "Certificate of Testimonial",
+    titleBn: "প্রশংসাপত্র",
+    defaultGrade: "",
+    defaultScore: "",
+    defaultNoteBn:
+      "অত্র প্রতিষ্ঠানে অধ্যয়নকালে তাহার পাঠোন্নতি, স্বভাব-চরিত্র, শৃঙ্খলাবোধ এবং শিষ্টাচার অত্যন্ত প্রশংসনীয় ও সন্তোষজনক ছিল। আমরা তাহার উজ্জ্বল ভবিষ্যৎ কামনা করি।",
+    defaultNoteEn:
+      "During the period of study, the student demonstrated admirable academic progress, exemplary conduct, and sincere respect for teachers and peers. We wish the student every success in life.",
+  },
+  {
+    id: "transfer",
+    name: "ছাড়পত্র / টিসি (Transfer Certificate)",
+    badge: "ছাড়পত্র (TC)",
+    titleEn: "Transfer Certificate",
+    titleBn: "ছাড়পত্র / টিসি",
+    defaultGrade: "",
+    defaultScore: "",
+    defaultNoteBn:
+      "অভিভাবকের আবেদনের প্রেক্ষিতে শিক্ষার্থীকে অত্র মাদরাসা হইতে ছাড়পত্র প্রদান করা হইল। প্রতিষ্ঠান বরাবর তাহার সকল পাওনাদি পরিশোধিত রহিয়াছে এবং তাহার আচরণ সন্তোষজনক ছিল।",
+    defaultNoteEn:
+      "Upon the guardian's request, this Transfer Certificate is hereby issued. All institutional dues have been duly cleared and the student's conduct during tenure remained satisfactory.",
   },
 ];
 
@@ -103,14 +133,18 @@ function CertificatesContent() {
 
   // Certificate Customization State
   const [selectedStudent, setSelectedStudent] = useState(null);
-  const [certType, setCertType] = useState("character");
+  const [certType, setCertType] = useState("completion");
   const [issueDate, setIssueDate] = useState(() => {
     const today = new Date();
     return today.toISOString().split("T")[0];
   });
   const [refNumber, setRefNumber] = useState("");
-  const [customRemarks, setCustomRemarks] = useState("");
-  const [certificateOrientation, setCertificateOrientation] = useState("landscape"); // landscape | portrait
+  const [grade, setGrade] = useState("A+");
+  const [score, setScore] = useState("GPA 5.00");
+  const [courseEn, setCourseEn] = useState("");
+  const [courseBn, setCourseBn] = useState("");
+  const [customRemarksBn, setCustomRemarksBn] = useState("");
+  const [customRemarksEn, setCustomRemarksEn] = useState("");
   const [mobileActiveTab, setMobileActiveTab] = useState("list"); // 'list' | 'preview'
 
   const certificateRef = useRef(null);
@@ -183,18 +217,33 @@ function CertificatesContent() {
     return () => clearTimeout(timer);
   }, [fetchStudents]);
 
-  // Update default reference number and note when student or certType changes
+  // Update default reference number, course, grade & bilingual notes when student or certType changes
   useEffect(() => {
     if (selectedStudent) {
-      const year = selectedStudent.sessionYear?.split(/[-–/]/)[0] || new Date().getFullYear();
+      const year =
+        selectedStudent.sessionYear?.split(/[-–/]/)[0] ||
+        new Date().getFullYear();
       const stId = selectedStudent.studentId || selectedStudent.roll || "001";
       const certCode = certType.toUpperCase().slice(0, 3);
+      const clsDetails = getBaseStudentClassDetails(selectedStudent, {
+        hifzLabel: "হিফজুল কুরআন",
+        fallbackLabel: "সাধারণ",
+      });
       const timer = setTimeout(() => {
-        setRefNumber(`AIM/${year}/${certCode}-${stId}`);
+        setRefNumber(`${siteConfig.name.short}/${year}/${certCode}-${stId}`);
         const foundType = CERTIFICATE_TYPES.find((c) => c.id === certType);
         if (foundType) {
-          setCustomRemarks(foundType.defaultNote);
+          setGrade(foundType.defaultGrade ?? "");
+          setScore(foundType.defaultScore ?? "");
+          setCustomRemarksBn(foundType.defaultNoteBn || "");
+          setCustomRemarksEn(foundType.defaultNoteEn || "");
         }
+        setCourseBn(
+          `${clsDetails.divisionName} বিভাগের ${clsDetails.className} শ্রেণি`,
+        );
+        setCourseEn(
+          `${clsDetails.className} (${clsDetails.divisionName} Division)`,
+        );
       }, 0);
       return () => clearTimeout(timer);
     }
@@ -207,52 +256,35 @@ function CertificatesContent() {
       fallbackLabel: "সাধারণ",
     });
 
-  // Format Bangladesh Date string
-  const formatBanglaDate = (dateStr) => {
-    if (!dateStr) return "";
-    try {
-      const date = new Date(dateStr);
-      return new Intl.DateTimeFormat("bn-BD", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      }).format(date);
-    } catch {
-      return dateStr;
-    }
-  };
-
-  // react-to-print setup for certificates
-  const certificatePageStyle = `
-    @media print {
-      @page {
-        size: ${certificateOrientation === "landscape" ? "A4 landscape" : "A4 portrait"};
-        margin: 6mm !important;
-      }
+  // Reliable react-to-print setup strictly for single-page A4 Landscape (297mm × 210mm) with Bornomala font
+  const reactToPrintFn = useReliablePrint({
+    contentRef: certificateRef,
+    documentTitle: `Certificate-${selectedStudent?.studentNameEnglish || selectedStudent?.studentNameBangla || "Student"}-${certType}`,
+    size: "A4 landscape",
+    margin: "0mm",
+    extraCss: `
       html, body {
-        background: var(--color-surface-card) !important;
+        width: 297mm !important;
+        height: 210mm !important;
         margin: 0 !important;
         padding: 0 !important;
-        width: 100% !important;
-        height: 100% !important;
+        background: #FDF9F0 !important;
+        overflow: hidden !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
-        font-family: var(--font-family-bn) !important;
       }
-      .printable-certificate-wrapper {
+      .bilingual-certificate-a4-landscape {
+        width: 297mm !important;
+        max-width: 297mm !important;
+        height: 210mm !important;
+        max-height: 210mm !important;
+        margin: 0 !important;
         box-shadow: none !important;
-        border-width: 5px !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 0 auto !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
-    }
-  `;
-
-  const reactToPrintFn = useReactToPrint({
-    contentRef: certificateRef,
-    documentTitle: `Certificate-${selectedStudent?.studentNameBangla || selectedStudent?.studentNameEnglish || "Student"}-${certType}`,
-    pageStyle: certificatePageStyle,
+    `,
   });
 
   // Trigger print via react-to-print
@@ -633,34 +665,13 @@ function CertificatesContent() {
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-amber-500" />
                     <h3 className="font-bold text-slate-800 dark:text-white text-xs sm:text-sm">
-                      সনদ কাস্টমাইজেশন ও বিন্যাস
+                      দ্বিভাষিক সনদ কাস্টমাইজেশন (ইংরেজি ও বাংলা)
                     </h3>
                   </div>
 
-                  {/* Print Orientation Selector */}
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="text-slate-400">লেআউট:</span>
-                    <button
-                      onClick={() => setCertificateOrientation("landscape")}
-                      className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
-                        certificateOrientation === "landscape"
-                          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
-                      }`}
-                    >
-                      Landscape (ল্যান্ডস্কেপ)
-                    </button>
-                    <button
-                      onClick={() => setCertificateOrientation("portrait")}
-                      className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
-                        certificateOrientation === "portrait"
-                          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
-                      }`}
-                    >
-                      Portrait (পোর্ট্রেট)
-                    </button>
-                  </div>
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-300 text-[11px] font-bold">
+                    A4 Landscape (297mm × 210mm)
+                  </span>
                 </div>
 
                 {/* Certificate Type Selection Tabs */}
@@ -675,7 +686,7 @@ function CertificatesContent() {
                         <button
                           key={type.id}
                           onClick={() => setCertType(type.id)}
-                          className={`p-2.5 rounded-2xl text-left transition-all border ${
+                          className={`p-2.5 rounded-2xl text-left transition-all border cursor-pointer ${
                             isActive
                               ? "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-600 text-emerald-800 dark:text-emerald-300 font-bold shadow-xs"
                               : "bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-medium hover:border-slate-300"
@@ -688,24 +699,24 @@ function CertificatesContent() {
                   </div>
                 </div>
 
-                {/* Date & Ref Number Controls */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                {/* Ref No, Issue Date, Grade & GPA/Score */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                      স্মারক নং (Ref No):
+                      নিবন্ধন নং (Reg. No):
                     </label>
                     <input
                       type="text"
                       value={refNumber}
                       onChange={(e) => setRefNumber(e.target.value)}
                       className="w-full px-3 py-1.5 text-xs font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-emerald-600 dark:text-white"
-                      placeholder="AIM/2026/CRT-001"
+                      placeholder="AIM/2026/COM-001"
                     />
                   </div>
 
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                      ইস্যুর তারিখ (Issue Date):
+                      ইস্যুর তারিখ (Date):
                     </label>
                     <input
                       type="date"
@@ -714,218 +725,105 @@ function CertificatesContent() {
                       className="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-emerald-600 dark:text-white font-medium"
                     />
                   </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                      গ্রেড (Grade — ঐচ্ছিক):
+                    </label>
+                    <input
+                      type="text"
+                      value={grade}
+                      onChange={(e) => setGrade(e.target.value)}
+                      className="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-emerald-600 dark:text-white font-semibold"
+                      placeholder="A+ / Mumtaz"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                      জিপিএ / নম্বর % (GPA / %):
+                    </label>
+                    <input
+                      type="text"
+                      value={score}
+                      onChange={(e) => setScore(e.target.value)}
+                      className="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-emerald-600 dark:text-white font-semibold"
+                      placeholder="GPA 5.00 / 95%"
+                    />
+                  </div>
                 </div>
 
-                {/* Custom Note or Evaluation */}
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                    সনদের বিশেষ মন্তব্য / বিবরণী:
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={customRemarks}
-                    onChange={(e) => setCustomRemarks(e.target.value)}
-                    className="w-full p-2.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-emerald-600 dark:text-white leading-relaxed resize-none"
-                    placeholder="সনদের মূল বিবরণ বা মন্তব্য..."
-                  />
+                {/* Course / Class Level (Bilingual) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                      কোর্স / শ্রেণি ও বিষয় (English):
+                    </label>
+                    <input
+                      type="text"
+                      value={courseEn}
+                      onChange={(e) => setCourseEn(e.target.value)}
+                      className="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-emerald-600 dark:text-white"
+                      placeholder="Class Five (Academic Division)"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                      কোর্স / শ্রেণি ও বিষয় (বাংলা):
+                    </label>
+                    <input
+                      type="text"
+                      value={courseBn}
+                      onChange={(e) => setCourseBn(e.target.value)}
+                      className="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-emerald-600 dark:text-white"
+                      placeholder="একাডেমিক বিভাগের পঞ্চম শ্রেণি"
+                    />
+                  </div>
+                </div>
+
+                {/* Custom Bilingual Closing Note */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                      বিশেষ উপদেশ / মন্তব্য (English):
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={customRemarksEn}
+                      onChange={(e) => setCustomRemarksEn(e.target.value)}
+                      className="w-full p-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-emerald-600 dark:text-white leading-relaxed resize-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                      বিশেষ উপদেশ / মন্তব্য (বাংলা):
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={customRemarksBn}
+                      onChange={(e) => setCustomRemarksBn(e.target.value)}
+                      className="w-full p-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-emerald-600 dark:text-white leading-relaxed resize-none"
+                    />
+                  </div>
                 </div>
               </div>
 
-              {/* ---------------- THE CERTIFICATE ITSELF (PREVIEW & PRINT) ---------------- */}
-              <div className="overflow-x-auto pb-4">
-                <div
-                  ref={certificateRef}
-                  className={`printable-certificate-wrapper bg-white text-slate-900 shadow-xl mx-auto relative rounded-sm p-6 sm:p-10 border-[6px] border-double border-emerald-900 transition-all ${
-                    certificateOrientation === "landscape"
-                      ? "min-w-[780px] max-w-[950px] aspect-[1.414/1]"
-                      : "min-w-[650px] max-w-[780px] aspect-[1/1.414]"
-                  }`}
-                  style={{
-                    backgroundImage:
-                      "radial-gradient(color-mix(in srgb, var(--color-primary) 4%, transparent) 1px, transparent 1px), radial-gradient(color-mix(in srgb, var(--color-primary) 4%, transparent) 1px, var(--color-surface-card) 1px)",
-                    backgroundSize: "20px 20px",
-                    backgroundPosition: "0 0, 10px 10px",
-                  }}
-                >
-                  {/* Decorative Corner Ornaments */}
-                  <div className="absolute top-2 left-2 w-12 h-12 border-t-4 border-l-4 border-emerald-800 pointer-events-none" />
-                  <div className="absolute top-2 right-2 w-12 h-12 border-t-4 border-r-4 border-emerald-800 pointer-events-none" />
-                  <div className="absolute bottom-2 left-2 w-12 h-12 border-b-4 border-l-4 border-emerald-800 pointer-events-none" />
-                  <div className="absolute bottom-2 right-2 w-12 h-12 border-b-4 border-r-4 border-emerald-800 pointer-events-none" />
-
-                  {/* Inner Golden Hairline Frame */}
-                  <div className="border border-amber-600/40 p-5 sm:p-7 h-full flex flex-col justify-between relative z-10">
-                    {/* Watermark Crest in Center */}
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.04]">
-                      <div className="w-80 h-80 rounded-full border-8 border-emerald-950 flex items-center justify-center">
-                        <span className="text-7xl font-black font-serif">AIM</span>
-                      </div>
-                    </div>
-
-                    {/* TOP: Islamic Header, Madrasa Branding & Logos */}
-                    <div className="text-center space-y-2">
-                      {/* Bismillah Calligraphy */}
-                      <p className="text-sm sm:text-base font-serif text-emerald-950 font-bold tracking-widest">
-                        بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
-                      </p>
-
-                      <div className="flex items-center justify-between gap-4 border-b-2 border-emerald-900/30 pb-3">
-                        {/* Left: Madrasa Official Logo */}
-                        <div className="w-16 h-16 sm:w-20 sm:h-20 relative shrink-0">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={siteConfig.assets.logo}
-                            alt={`${siteConfig.name.short} Logo`}
-                            className="w-full h-full object-contain"
-                          />
-                        </div>
-
-                        {/* Center: Madrasa Name & Titles */}
-                        <div className="space-y-0.5 flex-1">
-                          <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-emerald-950 tracking-tight font-serif">
-                            {siteConfig.name.bn}
-                          </h2>
-                          <h3 className="text-xs sm:text-sm font-bold text-emerald-900 tracking-wider font-sans uppercase">
-                            {siteConfig.name.upperEn}
-                          </h3>
-                          <p className="text-[11px] text-slate-600 font-medium">
-                            দ্বীনি ও আধুনিক শিক্ষার এক অনন্য সমন্বিত বিদ্যাপীঠ
-                          </p>
-                          <p className="text-[10px] text-slate-500 font-mono">
-                            {siteConfig.address.bn} • {siteConfig.registrationNo.bn} • ফোন: {siteConfig.contacts.primaryPhoneBn}
-                          </p>
-                        </div>
-
-                        {/* Right: Student Photo / QR Code */}
-                        <div className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center bg-slate-50 border border-emerald-200 rounded-lg p-1">
-                          <QRCodeSVG
-                            value={`https://aimpurbachal.com/verify-certificate?id=${selectedStudent.studentId || selectedStudent._id}&ref=${encodeURIComponent(refNumber)}`}
-                            size={64}
-                            level="M"
-                          />
-                        </div>
-                      </div>
-
-                      {/* Reference No & Date Line */}
-                      <div className="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-700 pt-1">
-                        <span className="font-mono">
-                          স্মারক নং: <strong className="text-emerald-950">{refNumber}</strong>
-                        </span>
-                        <span>
-                          তারিখ: <strong className="text-emerald-950">{formatBanglaDate(issueDate)}</strong>
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* MIDDLE: Certificate Title Banner & Formal Body */}
-                    <div className="my-auto py-4 space-y-5 text-center">
-                      {/* Certificate Heading Ribbon */}
-                      <div className="inline-block relative">
-                        <div className="px-6 sm:px-8 py-1.5 sm:py-2 bg-brand-gradient text-white rounded-full shadow-md border-2 border-amber-400">
-                          <h4 className="text-base sm:text-xl font-black tracking-wide font-serif">
-                            {currentCertConfig.name.split("(")[0].trim()}
-                          </h4>
-                        </div>
-                        <p className="text-[10px] font-bold text-amber-700 tracking-widest uppercase mt-0.5">
-                          {currentCertConfig.badge}
-                        </p>
-                      </div>
-
-                      {/* Dynamic Certificate Text in Formal Bengali */}
-                      <div className="text-justify sm:text-center text-xs sm:text-sm md:text-base leading-relaxed text-slate-800 space-y-3 font-serif px-2 sm:px-6">
-                        <p>
-                          এই মর্মে প্রত্যয়ন করা যাচ্ছে যে,{" "}
-                          <strong className="text-emerald-950 text-sm sm:text-base border-b border-emerald-950 font-bold px-1.5">
-                            {selectedStudent.studentNameBangla || selectedStudent.studentNameEnglish}
-                          </strong>
-                          , পিতা:{" "}
-                          <strong className="text-slate-900 font-bold px-1">
-                            {selectedStudent.fatherNameBangla || selectedStudent.fatherNameEnglish || "—"}
-                          </strong>
-                          , মাতা:{" "}
-                          <strong className="text-slate-900 font-bold px-1">
-                            {selectedStudent.motherNameBangla || selectedStudent.motherNameEnglish || "—"}
-                          </strong>
-                          , ঠিকানা:{" "}
-                          <span className="text-slate-800">
-                            {selectedStudent.permanentAddress?.village || selectedStudent.currentAddress?.village || "গ্রাম/মহল্লা"}
-                            , ডাকঘর: {selectedStudent.permanentAddress?.postOffice || selectedStudent.currentAddress?.postOffice || "—"}
-                            , উপজেলা/থানা: {selectedStudent.permanentAddress?.thana || selectedStudent.currentAddress?.thana || "—"}
-                            , জেলা: {selectedStudent.permanentAddress?.district || selectedStudent.currentAddress?.district || "—"}।
-                          </span>
-                        </p>
-
-                        <p>
-                          সে অত্র মাদরাসার{" "}
-                          <strong className="text-emerald-900 font-bold">
-                            {currentClassDetails?.divisionName}
-                          </strong>{" "}
-                          বিভাগের{" "}
-                          <strong className="text-emerald-900 font-bold">
-                            {currentClassDetails?.className}
-                          </strong>{" "}
-                          শ্রেণির একজন নিয়মিত শিক্ষার্থী ছিল/আছে। তাহার শ্রেণি রোল নম্বর{" "}
-                          <strong className="font-mono text-emerald-950 font-bold px-1">
-                            {selectedStudent.roll || "—"}
-                          </strong>
-                          , শিক্ষার্থী আইডি:{" "}
-                          <strong className="font-mono text-emerald-950 font-bold px-1">
-                            {selectedStudent.studentId || "—"}
-                          </strong>{" "}
-                          এবং শিক্ষাবর্ষ:{" "}
-                          <strong className="font-bold text-slate-900 px-1">
-                            {selectedStudent.sessionYear || "২০২৬"}
-                          </strong>
-                          ।
-                        </p>
-
-                        <p className="italic text-slate-700 bg-amber-50/50 p-2 rounded-lg border border-amber-200/50">
-                          &quot;{customRemarks}&quot;
-                        </p>
-
-                        <p className="font-medium text-slate-700 pt-1">
-                          আমি তাহার ইহকালীন শান্তি, পরকালীন মুক্তি এবং জীবনের সর্বাঙ্গীন উন্নতি ও উজ্জ্বল ভবিষ্যৎ কামনা করি।
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* BOTTOM: Signatures & Official Seals */}
-                    <div className="pt-6 border-t border-slate-200 flex items-end justify-between text-center text-xs font-semibold text-slate-800">
-                      {/* Left: Prepared By / Class Teacher */}
-                      <div className="space-y-1">
-                        <div className="w-32 sm:w-40 border-b border-slate-800 mx-auto" />
-                        <p className="font-bold text-slate-800">যাচাইকারী / শ্রেণি শিক্ষক</p>
-                        <p className="text-[10px] text-slate-500 font-medium">AIM একাডেমিক শাখা</p>
-                      </div>
-
-                      {/* Center: Official Seal / Stamp */}
-                      <div className="hidden sm:flex flex-col items-center justify-center">
-                        <div className="w-16 h-16 rounded-full border-2 border-dashed border-emerald-900/50 flex items-center justify-center text-[10px] text-emerald-950 font-black tracking-widest text-center uppercase p-1">
-                          মাদরাসা সিলমোহর
-                        </div>
-                      </div>
-
-                      {/* Right: Principal / Muhtamim Signature */}
-                      <div className="space-y-1">
-                        <div className="h-10 flex items-center justify-center">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={siteConfig.assets.principalSignature}
-                            alt="Principal Signature"
-                            className="max-h-9 object-contain"
-                            onError={(e) => {
-                              e.currentTarget.style.display = "none";
-                            }}
-                          />
-                        </div>
-                        <div className="w-36 sm:w-44 border-b border-slate-800 mx-auto" />
-                        <p className="font-bold text-emerald-950">অধ্যক্ষ / মুহতামিম</p>
-                        <p className="text-[10px] text-slate-500 font-medium">
-                          {siteConfig.name.headerBn}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+              {/* ---------------- ORNATE BILINGUAL A4 LANDSCAPE CERTIFICATE (PREVIEW & PRINT) ---------------- */}
+              <div className="overflow-x-auto pb-4 rounded-2xl bg-slate-200/70 dark:bg-slate-900/60 p-3 border border-slate-300/60 dark:border-slate-800">
+                <div ref={certificateRef} className="inline-block shadow-2xl">
+                  <BilingualCertificateLayout
+                    student={selectedStudent}
+                    classDetails={currentClassDetails || {}}
+                    certConfig={currentCertConfig}
+                    refNumber={refNumber}
+                    issueDate={issueDate}
+                    grade={grade}
+                    score={score}
+                    courseEn={courseEn}
+                    courseBn={courseBn}
+                    customRemarksBn={customRemarksBn}
+                    customRemarksEn={customRemarksEn}
+                  />
                 </div>
               </div>
             </>
