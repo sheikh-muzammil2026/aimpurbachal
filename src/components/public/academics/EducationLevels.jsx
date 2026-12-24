@@ -45,7 +45,7 @@ export default function EducationLevels() {
           {departments.titleBn}
         </h1>
         <p className="text-sm text-text-muted mt-2 max-w-2xl mx-auto">
-          কুরআন-সুন্নাহর বিশুদ্ধ শিক্ষা ও সমকালীন আধুনিক কারিকুলামের সমন্বয়ে পরিচালিত ৬টি সুসংগঠিত বিভাগ।
+          {siteConfig.home?.departmentsSummaryBn}
         </p>
         <div className="w-24 h-1 bg-accent mx-auto mt-4 rounded-full relative">
           <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-3 h-3 bg-primary rotate-45 border border-border-soft" />

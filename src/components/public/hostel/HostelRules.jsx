@@ -89,7 +89,7 @@ export default function HostelRules() {
 
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-tint border border-border-soft text-xs font-extrabold text-primary dark:text-accent-soft mb-4">
                 <Clock className="w-3.5 h-3.5 text-accent" />
-                <span>সাক্ষাতের সময়: শুধু আসর থেকে মাগরিব পর্যন্ত</span>
+                <span>{siteConfig.hostel?.visitingHoursBn}</span>
               </div>
 
               <p className="text-sm text-text-body leading-relaxed font-medium">

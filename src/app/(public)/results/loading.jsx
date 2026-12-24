@@ -1,4 +1,4 @@
-import { ResultsPageSkeleton } from "@/components/shared/RouteSkeletons";
+import { ResultsPageSkeleton } from "@/components/common/RouteSkeletons";
 
 export default function ResultsLoading() {
   return <ResultsPageSkeleton />;

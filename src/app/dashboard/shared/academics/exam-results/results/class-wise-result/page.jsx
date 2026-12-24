@@ -1,23 +1,25 @@
-import ClientPage from "./ClientPage";
-import { expressGet, getServerAuthUser } from "@/lib/expressApi";
+import ClientPage from "@/components/dashboard/shared/academics/ClassWiseResultClient";
+import { expressGet } from "@/lib/expressApi";
+import { getLiveUserProfile } from "@/lib/serverData";
 
 export const dynamic = "force-dynamic";
 
 export default async function Page({ searchParams }) {
   const resolvedSearchParams = (await searchParams) || {};
-  const user = await getServerAuthUser();
+  const user = await getLiveUserProfile();
+  const userRole = String(user?.role || "").toLowerCase();
+  const isAdmin =
+    userRole === "admin" ||
+    userRole === "superadmin" ||
+    userRole === "super_admin";
+
   const selectedClass = resolvedSearchParams.class || "";
 
-  // Parallelized: selectedClass comes from URL searchParams, no need to await syllabus first
-  const [syllabus, classSummary] = await Promise.all([
+  const [syllabus, myClassesRes] = await Promise.all([
     expressGet("/api/syllabus", { user, cache: "no-store", fallback: null }),
-    selectedClass
-      ? expressGet("/api/results/class-summary", {
-          params: {
-            class: selectedClass,
-            year: resolvedSearchParams.year,
-            examType: resolvedSearchParams.examType || "term1",
-          },
+    !isAdmin
+      ? expressGet("/api/teacher/my-classes", {
+          params: { includeStudents: "false" },
           user,
           cache: "no-store",
           fallback: null,
@@ -25,9 +27,33 @@ export default async function Page({ searchParams }) {
       : Promise.resolve(null),
   ]);
 
+  const assignedClasses = Array.isArray(myClassesRes?.assignedClasses)
+    ? myClassesRes.assignedClasses
+    : [];
+
+  const effectiveClass = isAdmin
+    ? selectedClass
+    : selectedClass &&
+        assignedClasses.some((c) => c.className === selectedClass)
+      ? selectedClass
+      : assignedClasses[0]?.className || "";
+
+  const classSummary = effectiveClass
+    ? await expressGet("/api/results/class-summary", {
+        params: {
+          class: effectiveClass,
+          year: resolvedSearchParams.year,
+          examType: resolvedSearchParams.examType || "term1",
+        },
+        user,
+        cache: "no-store",
+        fallback: null,
+      })
+    : null;
+
   return (
     <ClientPage
-      initialData={{ syllabus, classSummary }}
+      initialData={{ syllabus, classSummary, assignedClasses }}
       initialUser={user}
       initialSearchParams={resolvedSearchParams}
     />

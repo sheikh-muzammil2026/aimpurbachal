@@ -59,10 +59,11 @@ import {
   toLocalizedDigits,
 } from "@/lib/studentUtils";
 import { useLanguage } from "@/context/LanguageContext";
-import PrintInstitutionalHeader from "@/components/shared/print/PrintInstitutionalHeader";
-import PrintSignatures from "@/components/shared/print/PrintSignatures";
-import PrintSocialFooter from "@/components/shared/print/PrintSocialFooter";
+import PrintInstitutionalHeader from "@/components/print/PrintInstitutionalHeader";
+import PrintSignatures from "@/components/print/PrintSignatures";
+import PrintSocialFooter from "@/components/print/PrintSocialFooter";
 import siteConfig from "@/config/siteConfig";
+import { getAcademicYearOptions } from "@/lib/academicYear";
 
 const RESULT_SHEET_PAGE_STYLE = `
   @page {
@@ -576,7 +577,7 @@ function ResultSheetGeneratorContent({ initialSyllabus = null }) {
   const [targetYear, setTargetYear] = useState(
     () =>
       (searchParams.get("year") || searchParams.get("session") || "").trim() ||
-      "২০২৬",
+      siteConfig.academicSession.currentBn,
   );
   const [examType, setExamType] = useState(
     () =>
@@ -609,12 +610,12 @@ function ResultSheetGeneratorContent({ initialSyllabus = null }) {
   const [activeExamType, setActiveExamType] = useState(
     () =>
       (searchParams.get("exam") || searchParams.get("examType") || "").trim() ||
-      "২য় সাময়িক পরীক্ষা",
+      siteConfig.academics.defaultExamLabelBn,
   );
   const [activeYear, setActiveYear] = useState(
     () =>
       (searchParams.get("year") || searchParams.get("session") || "").trim() ||
-      "২০২৬",
+      siteConfig.academicSession.currentBn,
   );
   const [activeClass, setActiveClass] = useState(
     () => (searchParams.get("class") || "").trim() || "all",
@@ -643,7 +644,7 @@ function ResultSheetGeneratorContent({ initialSyllabus = null }) {
     () => initialSyllabus?.classSubjects || {},
   );
 
-  const sessionYears = ["২০২৬", "২০২৫", "২০২৪", "২০২৩", "২০২২"];
+  const sessionYears = getAcademicYearOptions();
 
   // ০. ডায়নামিক সিলেবাস ফেচ (শুধুমাত্র SSR থেকে না এলে)
   const hasInitialSyllabus = Boolean(
@@ -678,8 +679,8 @@ function ResultSheetGeneratorContent({ initialSyllabus = null }) {
     async ({
       term = "",
       cls = "all",
-      yr = "২০২৬",
-      exam = "২য় সাময়িক পরীক্ষা",
+      yr = siteConfig.academicSession.currentBn,
+      exam = siteConfig.academics.defaultExamLabelBn,
       mode = "term",
       syncUrl = true,
     }) => {
@@ -982,8 +983,8 @@ function ResultSheetGeneratorContent({ initialSyllabus = null }) {
       return;
     }
 
-    const effectiveYear = urlYear || "২০২৬";
-    const effectiveExam = urlExam || "২য় সাময়িক পরীক্ষা";
+    const effectiveYear = urlYear || siteConfig.academicSession.currentBn;
+    const effectiveExam = urlExam || siteConfig.academics.defaultExamLabelBn;
     const effectiveClass = urlClass || "all";
     const queryKey = `${toEnglishDigits(urlRoll)}|${effectiveYear}|${effectiveExam}|${effectiveClass}|${effectiveMode}`;
 

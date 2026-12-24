@@ -1,4 +1,4 @@
-import ClientPage from "./ClientPage";
+import ClientPage from "@/components/dashboard/admin/staff/AdminStaffIdCardClient";
 import { expressGet, getServerAuthUser } from "@/lib/expressApi";
 
 export const dynamic = "force-dynamic";

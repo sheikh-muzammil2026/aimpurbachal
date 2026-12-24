@@ -1,4 +1,4 @@
-import ClientPage from "./ClientPage";
+import ClientPage from "@/components/public/teachers/PublicTeachersClient";
 import { getSiteMetadata } from "@/config/siteConfig";
 import { getPublicTeachers } from "@/lib/serverData";
 

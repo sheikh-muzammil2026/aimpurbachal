@@ -1,4 +1,4 @@
-import AdminTeacherAttendanceClient from "@/components/dashboard/teachers/attendance/AdminTeacherAttendanceClient";
+import AdminTeacherAttendanceClient from "@/components/dashboard/teacher/attendance/AdminTeacherAttendanceClient";
 import { getDhakaTime } from "@/lib/attendance-config";
 import { expressGet, getServerAuthUser } from "@/lib/expressApi";
 

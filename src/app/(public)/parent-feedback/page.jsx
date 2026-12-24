@@ -1,4 +1,4 @@
-import ClientPage from "./ClientPage";
+import ClientPage from "@/components/public/parent-feedback/PublicParentFeedbackClient";
 import { getSiteMetadata } from "@/config/siteConfig";
 import { getPublicParentFeedbackMeta } from "@/lib/serverData";
 

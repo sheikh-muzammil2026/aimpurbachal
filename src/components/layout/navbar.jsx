@@ -1,0 +1,454 @@
+"use client";
+
+import { useState, useEffect, useRef, useCallback } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  LogOut,
+  ChevronDown,
+  ChevronRight,
+  User,
+  LogIn,
+} from "lucide-react";
+import { authClient } from "@/lib/auth-client";
+import { getRoleDashboardPath } from "@/lib/roleRouting";
+import { performHardLogout } from "@/lib/logoutClient";
+import { useLanguage } from "@/context/LanguageContext";
+import siteConfig from "@/config/siteConfig";
+import NavbarTicker from "@/components/layout/NavbarTicker";
+import LanguageSwitcher from "@/components/common/LanguageSwitcher";
+import LinkPendingHint from "@/components/common/LinkPendingHint";
+
+const FIRST_SECTION_HASHES = new Set([
+  "profile",
+  "teachers",
+  "timeline",
+  "about",
+  "hifz",
+]);
+
+export default function Navbar({ initialTickerNotices = [] }) {
+  const { language, t } = useLanguage();
+  const pathname = usePathname();
+  const router = useRouter();
+  const headerRef = useRef(null);
+
+  const [darkMode, setDarkMode] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState(null);
+  const [mobileOpenGroup, setMobileOpenGroup] = useState(null);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const { data: session } = authClient.useSession();
+  const isLoggedIn = mounted && !!session?.user;
+  const userRole = session?.user?.role;
+  const isArabic = language === "ar";
+
+  useEffect(() => {
+    const isDark =
+      localStorage.getItem("theme") === "dark" ||
+      (!("theme" in localStorage) &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.classList.toggle("dark", isDark);
+    window.__isDarkModeActive = isDark;
+    const frameId = requestAnimationFrame(() => {
+      setMounted(true);
+      setDarkMode(isDark);
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, []);
+
+  useEffect(() => {
+    let ticking = false;
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const y = window.scrollY;
+          setIsScrolled((prev) => (prev ? y > 12 : y > 36));
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setActiveDropdown(null);
+      setIsMobileMenuOpen(false);
+      setMobileOpenGroup(null);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [pathname]);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setActiveDropdown(null);
+        setIsMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setActiveDropdown(null);
+        setIsMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const toggleDarkMode = () => {
+    const newMode = !darkMode;
+    setDarkMode(newMode);
+    localStorage.setItem("theme", newMode ? "dark" : "light");
+    document.documentElement.classList.toggle("dark", newMode);
+    if (typeof window !== "undefined") {
+      window.__isDarkModeActive = newMode;
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.__toggleMobileDarkMode = toggleDarkMode;
+      window.__isDarkModeActive = darkMode;
+    }
+  });
+
+  const handleLogout = async () => {
+    setIsMobileMenuOpen(false);
+    await performHardLogout();
+  };
+
+  const getDashboardPath = () => {
+    if (!userRole) return "/";
+    return getRoleDashboardPath(userRole);
+  };
+
+  const scrollToElementCleanly = useCallback((hash) => {
+    if (typeof window === "undefined" || !hash) return false;
+
+    if (FIRST_SECTION_HASHES.has(hash)) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return true;
+    }
+
+    const element = document.getElementById(hash);
+    if (!element) return false;
+
+    const header =
+      typeof document !== "undefined" ? document.querySelector("header") : null;
+    const headerHeight = header ? header.offsetHeight : 120;
+    const elementTop = element.getBoundingClientRect().top + window.scrollY;
+
+    const targetY = Math.max(0, elementTop - headerHeight - 16);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+    return true;
+  }, []);
+
+  const handleSubmenuClick = (e, href) => {
+    setActiveDropdown(null);
+    setIsMobileMenuOpen(false);
+
+    if (!href) return;
+
+    const currentPath =
+      typeof window !== "undefined" ? window.location.pathname : pathname;
+
+    if (!href.includes("#")) {
+      if (currentPath === href) {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      return;
+    }
+
+    const [targetPath, hash] = href.split("#");
+    const normalizedTarget = targetPath || "/";
+
+    if (currentPath === normalizedTarget) {
+      const didScroll = scrollToElementCleanly(hash);
+      if (didScroll) {
+        e.preventDefault();
+        window.history.pushState(null, "", href);
+      }
+    }
+  };
+
+  const menuItems = [
+    { id: "home", name: t("menu.home"), href: "/" },
+    {
+      id: "about",
+      name: t("menu.about"),
+      href: "/about",
+      basePath: "/about",
+      dropdown: [
+        { name: t("menu.profile"), href: "/about#profile" },
+        { name: t("menu.vision"), href: "/about#vision" },
+        { name: t("menu.features"), href: "/about#features" },
+        { name: t("menu.committee"), href: "/about#committee" },
+        { name: t("menu.faculty"), href: "/about#faculty" },
+        { name: t("menu.staff"), href: "/about#staff" },
+      ],
+    },
+    {
+      id: "academics",
+      name: t("menu.academics"),
+      href: "/academics",
+      basePath: "/academics",
+      dropdown: [
+        { name: t("menu.levels"), href: "/academics#departments" },
+        { name: t("menu.co_curricular"), href: "/academics#methodology" },
+        { name: t("menu.syllabus"), href: "/academics#syllabus" },
+        { name: t("menu.teachers"), href: "/academics#teachers" },
+        { name: t("menu.exam_routine"), href: "/academics/routine/class-wise" },
+      ],
+    },
+    {
+      id: "departments",
+      name: t("menu.departments"),
+      href: "/#hifz",
+      dropdown: [
+        { name: t("menu.hifz"), href: "/#hifz" },
+        { name: t("menu.academic_dept"), href: "/#academic" },
+      ],
+    },
+    {
+      id: "admission",
+      name: t("menu.admission"),
+      href: "/admission",
+      basePath: "/admission",
+      isAdmission: true,
+      dropdown: [
+        { name: t("menu.fees"), href: "/admission#fees" },
+        { name: t("menu.process"), href: "/admission#process" },
+        { name: t("menu.terms"), href: "/admission#terms" },
+        { name: t("menu.online_form"), href: "/admission/form" },
+      ],
+    },
+    {
+      id: "hostel",
+      name: t("menu.hostel"),
+      href: "/hostel",
+      basePath: "/hostel",
+      dropdown: [
+        { name: t("menu.hostel_about"), href: "/hostel#about" },
+        { name: t("menu.hostel_rules"), href: "/hostel#rules" },
+      ],
+    },
+    {
+      id: "contact",
+      name: t("menu.contact"),
+      href: "/contact",
+      basePath: "/contact",
+      dropdown: [
+        { name: t("menu.contact_info"), href: "/contact" },
+        { name: t("menu.donation"), href: "/contact#donation" },
+        { name: t("menu.feedback"), href: "/contact#feedback" },
+      ],
+    },
+  ];
+
+  const isMenuActive = (item) => {
+    if (item.basePath) {
+      return pathname?.startsWith(item.basePath);
+    }
+    if (item.href && !item.href.includes("#")) {
+      return pathname === item.href;
+    }
+    return false;
+  };
+
+  const renderNavItems = () =>
+    menuItems.map((item) => {
+      const active = isMenuActive(item);
+      const isOpen = activeDropdown === item.id;
+
+      const linkColorClass = active
+        ? "text-white border-accent font-bold"
+        : "text-surface-tint/90 hover:text-white hover:border-border-soft/70 border-transparent font-medium";
+
+      const chevronColorClass = isOpen
+        ? "rotate-180 text-accent"
+        : "text-border-soft/80 group-hover:text-white group-hover:rotate-180";
+
+      return (
+        <div
+          key={item.id}
+          className="relative group"
+          onMouseEnter={() => item.dropdown && setActiveDropdown(item.id)}
+          onMouseLeave={() => item.dropdown && setActiveDropdown(null)}
+        >
+          {item.dropdown ? (
+            <>
+              <div className="flex items-center gap-1 select-none">
+                <Link
+                  href={item.href}
+                  prefetch={true}
+                  onClick={(e) => handleSubmenuClick(e, item.href)}
+                  className={`inline-flex items-center gap-1.5 text-[15px] xl:text-[16px] tracking-wide transition-all cursor-pointer py-2 border-b-2 whitespace-nowrap ${linkColorClass}`}
+                >
+                  <span>{item.name}</span>
+                  <LinkPendingHint />
+                </Link>
+                <button
+                  type="button"
+                  aria-label={`${item.name} menu`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveDropdown(isOpen ? null : item.id);
+                  }}
+                  className="p-1 focus:outline-none cursor-pointer"
+                >
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform duration-200 ${chevronColorClass}`}
+                  />
+                </button>
+              </div>
+
+              {/* Glass Dropdown Popover */}
+              <div
+                className={`absolute ltr:left-0 rtl:right-0 top-full pt-3 w-64 z-[90] transition-all duration-200 ${isOpen
+                  ? "opacity-100 visible translate-y-0 pointer-events-auto"
+                  : "opacity-0 invisible translate-y-1.5 pointer-events-none group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:pointer-events-auto"
+                  }`}
+              >
+                <div className="bg-primary text-white rounded-2xl shadow-2xl border border-border-soft/40 p-2 space-y-1 backdrop-blur-xl">
+                  {item.dropdown.map((sub, i) => (
+                    <Link
+                      key={i}
+                      href={sub.href}
+                      prefetch={isOpen ? true : false}
+                      onClick={(e) => handleSubmenuClick(e, sub.href)}
+                      className="group/sub flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[14px] font-medium text-surface-tint hover:bg-accent hover:text-white transition-all"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <span>{sub.name}</span>
+                        <LinkPendingHint />
+                      </span>
+                      <ChevronRight className="w-4 h-4 text-border-soft group-hover/sub:text-white rtl:rotate-180 transition-colors" />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </>
+          ) : (
+            <Link
+              href={item.href}
+              prefetch={true}
+              onClick={(e) => handleSubmenuClick(e, item.href)}
+              className={`inline-flex items-center gap-1.5 text-[15px] xl:text-[16px] tracking-wide transition-all py-2 border-b-2 whitespace-nowrap ${linkColorClass}`}
+            >
+              <span>{item.name}</span>
+              <LinkPendingHint />
+            </Link>
+          )}
+        </div>
+      );
+    });
+
+  return (
+    <header
+      ref={headerRef}
+      dir={isArabic ? "rtl" : "ltr"}
+      className={`sticky top-0 z-50 w-full font-bornomala print:hidden transition-all duration-300 ${isScrolled
+        ? "bg-primary/95 shadow-xl shadow-primary/30 backdrop-blur-xl"
+        : "bg-primary border-b border-border-soft/30"
+        }`}
+    >
+      {/* Full-Width Main Bar Wrapper */}
+      <div className="w-full text-white">
+        {/* Inner Container constrained to max-w-7xl */}
+        <div
+          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 lg:gap-6 transition-all duration-300 ${isScrolled ? "h-20" : "h-20 sm:h-24"
+            }`}
+        >
+          {/* 1. Left: Larger Institutional Emblem */}
+          <Link
+            href="/"
+            onClick={(e) => handleSubmenuClick(e, "/")}
+            className="flex items-center gap-3 flex-shrink-0 group cursor-pointer"
+          >
+            <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden flex-shrink-0 ring-2 ring-border-soft/80 bg-white shadow-md transition-transform duration-300 group-hover:scale-105">
+              <Image
+                src={siteConfig.assets.logo}
+                alt={`${siteConfig.name.short} Logo`}
+                fill
+                sizes="56px"
+                className="object-cover"
+                priority
+              />
+            </div>
+          </Link>
+
+          {/* 2. Center: Desktop Navigation Links */}
+          <nav
+            aria-label="Main Navigation"
+            className="hidden lg:flex items-center justify-center gap-5 xl:gap-7 flex-1 px-2"
+          >
+            {renderNavItems()}
+          </nav>
+
+          {/* 3. Right Actions: Language & Auth */}
+          <div className="flex items-center gap-3 flex-shrink-0">
+            <LanguageSwitcher />
+
+            {/* Desktop Auth Action */}
+            <div className="hidden md:flex items-center">
+              {isLoggedIn ? (
+                <div className="flex items-center gap-2">
+                  <Link
+                    href={getDashboardPath()}
+                    prefetch={false}
+                    onMouseEnter={() => router.prefetch(getDashboardPath())}
+                    title={t("menu.dashboard")}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white border border-border-soft/40 text-sm font-semibold shadow-md transition-all cursor-pointer"
+                  >
+                    <User className="w-4 h-4 text-surface-tint" />
+                    <span className="hidden xl:inline">
+                      {t("menu.dashboard")}
+                    </span>
+                    <LinkPendingHint />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    title={t("menu.logout")}
+                    aria-label={t("menu.logout")}
+                    className="inline-flex items-center justify-center p-2.5 rounded-xl text-rose-200 hover:bg-rose-500/25 hover:text-white border border-transparent hover:border-rose-400/30 transition-all cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  href="/login"
+                  title={t("menu.login")}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-sm shadow-md transition-all cursor-pointer"
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span className="hidden xl:inline">{t("menu.login")}</span>
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Full-Width Matching Notice Ticker */}
+      {/* <div className="w-full">
+        <NavbarTicker initialTickerNotices={initialTickerNotices} />
+      </div> */}
+    </header>
+  );
+}

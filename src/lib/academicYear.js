@@ -1,3 +1,5 @@
+import siteConfig from "@/config/siteConfig";
+
 /**
  * Utility functions for academic year / session handling.
  * Enforces single-year format (e.g., "2026" or "২০২৬") instead of ranged years (e.g., "2026-2027", "২০২৬-২০২৭").
@@ -24,11 +26,14 @@ export const formatBanglaYear = formatAcademicYear;
 /**
  * Generates single-year dropdown options in Bengali numerals.
  *
- * @param {number} startYear e.g. 2018
- * @param {number} endYear e.g. 2026
- * @returns {string[]} e.g. ["২০২৬", "২০২৫", ..., "২০১৮"]
+ * @param {number} [startYear] defaults to siteConfig.establishedYear.en
+ * @param {number} [endYear] defaults to siteConfig.academicSession.currentEn
+ * @returns {string[]}
  */
-export function getAcademicYearOptions(startYear = 2018, endYear = 2026) {
+export function getAcademicYearOptions(
+  startYear = Number(siteConfig.establishedYear?.en) || 2018,
+  endYear = Number(siteConfig.academicSession?.currentEn) || new Date().getFullYear(),
+) {
   const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
   const toBn = (num) => String(num).replace(/\d/g, (d) => bnDigits[d]);
 

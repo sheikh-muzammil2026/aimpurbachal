@@ -1,9 +1,9 @@
-import FeaturedSections from "@/components/public/home/featuredSection";
-import HeroSection from "@/components/public/home/hero";
-import WhyChooseUs from "@/components/public/home/whyChooseUs";
-import GallerySection from "@/components/public/home/GallerySection";
-import HomeCtaBanner from "@/components/public/home/ctaBanner";
-import Faculty from "@/components/public/home/Faculty";
+import FeaturedSections from "@/components/home/featuredSection";
+import HeroSection from "@/components/home/hero";
+import WhyChooseUs from "@/components/home/whyChooseUs";
+import GallerySection from "@/components/home/GallerySection";
+import HomeCtaBanner from "@/components/home/ctaBanner";
+import Faculty from "@/components/home/Faculty";
 import { getPublicFaculty, getPublicGallery } from "@/lib/serverData";
 
 export default async function HomePage() {

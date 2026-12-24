@@ -1,4 +1,4 @@
-import ClientPage from "./ClientPage";
+import ClientPage from "@/components/dashboard/shared/ProfileSettingsClient";
 import { getLiveUserProfile } from "@/lib/serverData";
 
 export const dynamic = "force-dynamic";

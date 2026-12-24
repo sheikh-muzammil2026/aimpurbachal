@@ -1,4 +1,4 @@
-import StudentAdmissionEditor from "@/components/shared/admission/StudentAdmissionEditor";
+import StudentAdmissionEditor from "@/components/dashboard/shared/admission/StudentAdmissionEditor";
 import { expressGet, getServerAuthUser } from "@/lib/expressApi";
 
 export const dynamic = "force-dynamic";

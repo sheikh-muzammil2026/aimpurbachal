@@ -1,4 +1,4 @@
-import ClientPage from "./ClientPage";
+import ClientPage from "@/components/public/fatwa/PublicFatwaClient";
 import { getSiteMetadata } from "@/config/siteConfig";
 import { getPublicFatwaSources } from "@/lib/serverData";
 

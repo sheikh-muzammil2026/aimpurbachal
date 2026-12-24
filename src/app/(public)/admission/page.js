@@ -4,7 +4,7 @@ import siteConfig, { getSiteMetadata } from "@/config/siteConfig";
 import FeeStructure from "@/components/public/admission/FeeStructure";
 import AdmissionRequirements from "@/components/public/admission/AdmissionRequirements";
 import AdmissionRules from "@/components/public/admission/AdmissionRules";
-import HashScrollHandler from "@/components/shared/HashScrollHandler";
+import HashScrollHandler from "@/components/layout/HashScrollHandler";
 
 export const metadata = getSiteMetadata({ title: "ভর্তি তথ্য | Admission" });
 
@@ -26,11 +26,14 @@ export default function AdmissionPage() {
           <div className="rounded-3xl bg-brand-gradient text-white p-7 sm:p-10 shadow-lg border border-border-soft/30 text-center max-w-5xl mx-auto">
             <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-bold text-surface-tint mb-4">
               <GraduationCap className="w-4 h-4 text-accent-soft" />
-              <span>ভর্তি নির্দেশিকা • আবাসিক, অনাবাসিক ও ডে-কেয়ার</span>
+              <span>
+                ভর্তি নির্দেশিকা •{" "}
+                {siteConfig.prospectus.departments.programModes.join(", ")}
+              </span>
             </span>
 
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-white leading-snug">
-              আস-সালাম আইডিয়াল মাদ্রাসা (এইম) — ভর্তি তথ্য ও ফি কাঠামো
+              {siteConfig.name.headerBn} — ভর্তি তথ্য ও ফি কাঠামো
             </h1>
             <p className="text-sm sm:text-base text-surface-tint/90 mt-3 max-w-2xl mx-auto leading-relaxed">
               শ্রেণিভিত্তিক বয়সসীমা, একাডেমিক ও আবাসিক ফি, আবেদনের প্রয়োজনীয় কাগজপত্র, প্রাতিষ্ঠানিক ইউনিফর্ম এবং অভিভাবকদের জ্ঞাতব্য নিয়মাবলী।

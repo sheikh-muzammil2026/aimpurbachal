@@ -4,7 +4,7 @@ import Features from "@/components/public/about/Features";
 import Committee from "@/components/public/about/Committee";
 import Faculty from "@/components/public/about/Faculty";
 import Staff from "@/components/public/about/Staff";
-import HashScrollHandler from "@/components/shared/HashScrollHandler";
+import HashScrollHandler from "@/components/layout/HashScrollHandler";
 import { getSiteMetadata } from "@/config/siteConfig";
 import { getPublicFaculty, getPublicStaffs } from "@/lib/serverData";
 

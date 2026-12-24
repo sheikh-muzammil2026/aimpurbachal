@@ -28,7 +28,7 @@ async function authorizeRevalidateRequest(request) {
   try {
     const session = await auth.api.getSession({ headers: request.headers });
     const role = String(session?.user?.role || "").toLowerCase();
-    if (role === "admin" || role === "superadmin") {
+    if (role === "admin" || role === "superadmin" || role === "super_admin") {
       return { authorized: true, source: "admin-session" };
     }
   } catch (_) {}

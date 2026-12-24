@@ -14,50 +14,15 @@ import {
 } from "lucide-react";
 import siteConfig from "@/config/siteConfig";
 
-const RESIDENTIAL_HIGHLIGHTS = [
-  {
-    icon: UtensilsCrossed,
-    titleBn: "আবাসিক খাবার ব্যবস্থা",
-    badgeBn: "মাসিক ৪০০০/-",
-    descriptionBn:
-      "আবাসিক ছাত্রদের জন্য সুশৃঙ্খল ও স্বাস্থ্যসম্মত খাবারের ব্যবস্থা। আবাসিক খাবার বাবদ মাসিক ৪০০০/- টাকা নির্ধারিত।",
-  },
-  {
-    icon: Stethoscope,
-    titleBn: "সার্বক্ষণিক প্রাথমিক চিকিৎসা",
-    badgeBn: "২৪/৭ স্বাস্থ্যসেবা",
-    descriptionBn:
-      "আবাসিক ছাত্রদের সার্বক্ষণিক প্রাথমিক চিকিৎসার সু-ব্যবস্থা ও নিবিড় তদারকি।",
-  },
-  {
-    icon: ShieldCheck,
-    titleBn: "সিসি ক্যামেরা ও নিরাপত্তা প্রহরী",
-    badgeBn: "নিরাপদ ক্যাম্পাস",
-    descriptionBn:
-      "সার্বক্ষণিক সিসি ক্যামেরা দ্বারা পর্যবেক্ষণ এবং সার্বক্ষণিক নিরাপত্তা প্রহরীর সু-ব্যবস্থা।",
-  },
-  {
-    icon: Bus,
-    titleBn: "আইপিএস / জেনারেটর ও পরিবহন",
-    badgeBn: "নিরবচ্ছিন্ন সুবিধা",
-    descriptionBn:
-      "বিদ্যুৎ বিভ্রাটে নিরবচ্ছিন্ন পড়াশোনার জন্য আইপিএস / জেনারেটর সুবিধা এবং নিজস্ব পরিবহনের ব্যবস্থা।",
-  },
-  {
-    icon: MapPin,
-    titleBn: "নিরিবিলি ও স্বাস্থ্যকর পরিবেশ",
-    badgeBn: "দক্ষিণ শ্যামলী, হবিগঞ্জ",
-    descriptionBn:
-      "কোলাহলমুক্ত, মনোরম ও প্রাকৃতিক পরিবেশে ঘেরা দক্ষিণ শ্যামলী আবাসিক এলাকায় অবস্থিত ক্যাম্পাস।",
-  },
-  {
-    icon: HandHeart,
-    titleBn: "এতিমদের জন্য সম্পূর্ণ ফ্রি",
-    badgeBn: "স্পন্সর সহায়তা",
-    descriptionBn:
-      "বিভিন্ন স্পন্সরের মাধ্যমে এতিম শিক্ষার্থীদের জন্য সম্পূর্ণ ফ্রি পড়ালেখা ও আবাসনের ব্যবস্থা।",
-  },
-];
+const HOSTEL_ICON_MAP = {
+  UtensilsCrossed,
+  Stethoscope,
+  ShieldCheck,
+  Bus,
+  MapPin,
+  HandHeart,
+  Home,
+};
 
 export function HostelAbout() {
   const { guardianAndVision, feeStructure } = siteConfig.prospectus;
@@ -75,7 +40,7 @@ export function HostelAbout() {
           </span>
 
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-white leading-snug">
-            আস-সালাম আইডিয়াল মাদ্রাসা (এইম) — আবাসন ব্যবস্থা
+            {siteConfig.name.headerBn} — আবাসন ব্যবস্থা
           </h1>
 
           <p className="text-sm sm:text-base text-slate-100 leading-relaxed max-w-3xl mx-auto">
@@ -103,8 +68,8 @@ export function HostelAbout() {
 
       {/* Residential Facilities Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {RESIDENTIAL_HIGHLIGHTS.map((item) => {
-          const IconComponent = item.icon;
+        {(siteConfig.hostel?.highlights || []).map((item) => {
+          const IconComponent = HOSTEL_ICON_MAP[item.iconName] || Home;
           return (
             <div
               key={item.titleBn}
@@ -137,7 +102,7 @@ export function HostelAbout() {
         <div>
           <p className="text-xs sm:text-sm font-extrabold text-amber-900 dark:text-amber-300 mb-1 flex items-center gap-1.5">
             <Banknote className="w-4 h-4" />
-            <span>আবাসিক খাবার বাবদ: ৪০০০/- (মাসিক ফি পরিশোধের নিয়ম)</span>
+            <span>{siteConfig.hostel?.mealFeeBannerBn}</span>
           </p>
           <p className="text-xs sm:text-sm font-semibold text-amber-950 dark:text-amber-100 leading-relaxed">
             {feeStructure.lateFeeNote}

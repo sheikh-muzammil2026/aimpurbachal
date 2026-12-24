@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import { auth } from "./lib/auth";
+import {
+  isSuperAdminRole,
+  isAdminOrSuperRole,
+  getRoleDashboardPath,
+} from "./lib/roleRouting";
 
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
@@ -14,17 +19,54 @@ export async function proxy(request) {
     request.cookies.get("better-auth.session_token") ||
     request.cookies.get("__Secure-better-auth.session_token");
 
-  if (!sessionToken) {
+  const redirectToLogin = (clearInvalidCookies = false) => {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("callbackUrl", pathname);
-    return NextResponse.redirect(loginUrl);
+    const res = NextResponse.redirect(loginUrl);
+    res.headers.set(
+      "Cache-Control",
+      "no-store, no-cache, must-revalidate, proxy-revalidate",
+    );
+    if (clearInvalidCookies) {
+      const isHttps =
+        request.nextUrl?.protocol === "https:" ||
+        (request.headers.get("x-forwarded-proto") || "")
+          .split(",")[0]
+          .trim()
+          .toLowerCase() === "https";
+      for (const name of [
+        "better-auth.session_token",
+        "__Secure-better-auth.session_token",
+        "better-auth.session_data",
+        "__Secure-better-auth.session_data",
+      ]) {
+        res.cookies.set({
+          name,
+          value: "",
+          path: "/",
+          httpOnly: true,
+          sameSite: "lax",
+          secure: name.startsWith("__Secure-") || isHttps,
+          maxAge: 0,
+          expires: new Date(0),
+        });
+      }
+    }
+    return res;
+  };
+
+  if (!sessionToken) {
+    return redirectToLogin(false);
   }
 
-  // 3. Validate user session using Better Auth
+  // 3. Validate user session using Better Auth (bypass cookie cache if token invalidated in DB)
   let session = null;
   try {
     session = await auth.api.getSession({
       headers: request.headers,
+      query: {
+        disableCookieCache: true,
+      },
     });
   } catch (error) {
     console.error("Proxy session verification error:", error);
@@ -32,9 +74,7 @@ export async function proxy(request) {
 
   const user = session?.user;
   if (!user) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("callbackUrl", pathname);
-    return NextResponse.redirect(loginUrl);
+    return redirectToLogin(true);
   }
 
   // Check if account is banned
@@ -45,7 +85,40 @@ export async function proxy(request) {
   }
 
   const userRole = (user.role || "student").toLowerCase();
+  const isSuperAdmin = isSuperAdminRole(userRole);
+  const isAdminOrSuper = isAdminOrSuperRole(userRole);
   const permissions = Array.isArray(user.permissions) ? user.permissions : [];
+
+  // 4. Redirect bare /dashboard directly to the user's unified role dashboard
+  if (pathname === "/dashboard" || pathname === "/dashboard/") {
+    return NextResponse.redirect(
+      new URL(getRoleDashboardPath(userRole), request.url),
+      307,
+    );
+  }
+
+  // 4b. Redirect legacy/alias Super Admin dashboard URLs to unified /dashboard/admin
+  if (
+    pathname === "/dashboard/super_admin" ||
+    pathname.startsWith("/dashboard/super_admin/") ||
+    pathname === "/dashboard/super-admin" ||
+    pathname.startsWith("/dashboard/super-admin/") ||
+    pathname === "/dashboard/superadmin" ||
+    pathname.startsWith("/dashboard/superadmin/")
+  ) {
+    if (isAdminOrSuper) {
+      const targetSuffix = pathname
+        .replace(/^\/dashboard\/(super_admin|super-admin|superadmin)/i, "")
+        .trim();
+      const targetPath = targetSuffix
+        ? `/dashboard/admin${targetSuffix}`
+        : "/dashboard/admin";
+      return NextResponse.redirect(new URL(targetPath, request.url), 307);
+    }
+    return NextResponse.redirect(
+      new URL("/dashboard/unauthorized", request.url),
+    );
+  }
 
   // 5. Common pages accessible to all authenticated roles
   if (pathname.startsWith("/dashboard/profile-settings")) {
@@ -53,10 +126,30 @@ export async function proxy(request) {
   }
 
   // 6. Role and Permission access checks
-  // Check /dashboard/parent routes (strictly accessible only to parent role)
-  if (pathname.startsWith("/dashboard/parent")) {
-    if (userRole === "parent") {
+  // Strictly Super Admin Only: Global CRUD Audit Logs
+  if (pathname.startsWith("/dashboard/admin/audit-logs")) {
+    if (isSuperAdmin) {
       return NextResponse.next();
+    }
+    return NextResponse.redirect(
+      new URL("/dashboard/unauthorized", request.url),
+    );
+  }
+
+  // Unified Student & Parent Portal: /dashboard/parent/* accessible to BOTH student and parent roles
+  if (pathname.startsWith("/dashboard/parent")) {
+    if (userRole === "parent" || userRole === "student") {
+      return NextResponse.next();
+    }
+    return NextResponse.redirect(
+      new URL("/dashboard/unauthorized", request.url),
+    );
+  }
+
+  // Redirect /dashboard/student to the unified /dashboard/parent portal for both student and parent roles
+  if (pathname.startsWith("/dashboard/student")) {
+    if (userRole === "student" || userRole === "parent") {
+      return NextResponse.redirect(new URL("/dashboard/parent", request.url));
     }
     return NextResponse.redirect(
       new URL("/dashboard/unauthorized", request.url),
@@ -74,7 +167,7 @@ export async function proxy(request) {
   }
 
   // Admins and superadmins have unrestricted access to all remaining routes (including /dashboard/teacher and /dashboard/teachers-attendance)
-  if (userRole === "admin" || userRole === "superadmin") {
+  if (isAdminOrSuper) {
     return NextResponse.next();
   }
 
@@ -180,16 +273,6 @@ export async function proxy(request) {
       hasPerm("manage_academics") ||
       hasPerm("teacher")
     ) {
-      return NextResponse.next();
-    }
-    return NextResponse.redirect(
-      new URL("/dashboard/unauthorized", request.url),
-    );
-  }
-
-  // Check /dashboard/student routes
-  if (pathname.startsWith("/dashboard/student")) {
-    if (userRole === "student") {
       return NextResponse.next();
     }
     return NextResponse.redirect(

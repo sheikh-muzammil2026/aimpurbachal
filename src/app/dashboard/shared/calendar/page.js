@@ -77,21 +77,7 @@ export default function CalendarPage() {
                     />
                 </div>
 
-                {/* Center Title */}
-                {/* <div className="md:col-span-7 text-center space-y-1">
-                    <p className="text-xl font-bold text-gray-700 tracking-wide">
-                        {siteConfig.name.ar}
-                    </p>
-                    <h1 className="text-3xl font-extrabold text-red-700">
-                        {siteConfig.name.bn} <span className="text-primary">({siteConfig.name.shortBn})</span>
-                    </h1>
-                    <h2 className="text-2xl font-bold text-emerald-900 tracking-tight">
-                        {siteConfig.name.en}
-                    </h2>
-                    <p className="text-sm font-semibold text-emerald-700 italic">
-                        A I M For Ultimate Success
-                    </p>
-                </div> */}
+                {/* Center Banner */}
                 <div className="md:col-span-10 relative h-60 w-full  overflow-hidden">
                     <Image
                         src={siteConfig.assets.bannerRoutine}
@@ -102,49 +88,17 @@ export default function CalendarPage() {
                         priority
                     />
                 </div>
-
-                {/* Right Info Box */}
-                {/* <div className="md:col-span-3 bg-red-900 text-white p-3 rounded-lg text-xs space-y-1">
-                    <p className="font-bold text-yellow-300 text-center border-b border-red-700 pb-1">
-                        যে কোনো প্রয়োজনে সহযোগিতা করুন
-                    </p>
-                    <p>
-                        <strong>Ac Name:</strong> {siteConfig.name.en}
-                    </p>
-                    <p>
-                        <strong>Ac No:</strong> 190712100000675
-                    </p>
-                    <p className="text-[10px] text-gray-200">
-                        Islami Bank, {siteConfig.address.districtEn} Branch
-                    </p>
-                    <div className="bg-pink-700 text-center py-1 mt-1 rounded font-bold">
-                        বিকাশ / নগদ (Personal): {siteConfig.contacts.primaryPhone}
-                    </div>
-                    <p className="text-[11px] text-center text-yellow-200 pt-1 font-semibold">
-                        আবাসিক শিক্ষার্থীদের সাথে যোগাযোগ: 01314-738585
-                    </p>
-                </div> */}
             </header>
 
             {/* Hero / Banner Image & Year Row */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 my-4 items-center bg-gray-50 p-2 rounded-md">
                 <div className="md:col-span-4 text-center md:text-left">
-                    <div className="text-6xl font-black text-red-600 tracking-tighter">2026</div>
+                    <div className="text-6xl font-black text-red-600 tracking-tighter">
+                        {siteConfig.academicSession.currentEn}
+                    </div>
                     <p className="text-lg font-bold text-gray-700">১৪৩২-৩৩ বাংলা</p>
                     <p className="text-lg font-bold text-emerald-800">১৪৪৭-৪৮ হিজরি</p>
                 </div>
-
-                {/* Building Banner Image (Next.js Optimized) */}
-                {/* <div className="md:col-span-8 relative h-48 w-full rounded-lg overflow-hidden shadow">
-                    <Image
-                        src="/banner.png"
-                        alt="Institutional Campus Banner"
-                        fill
-                        sizes="(max-width: 768px) 100vw, 66vw"
-                        className="object-cover object-center"
-                        priority
-                    />
-                </div> */}
             </div>
 
             {/* Calendar Months Grid (6 Months) */}
@@ -272,7 +226,7 @@ export default function CalendarPage() {
                     <p className="font-bold text-emerald-200">
                         {siteConfig.address.bn}
                     </p>
-                    <p>মোবাইল (অফিস): {siteConfig.contacts.phone}</p>
+                    <p>মোবাইল (অফিস): {siteConfig.contacts.phone.join(", ")}</p>
                 </div>
                 <div className="text-right">
                     <p>{siteConfig.contacts.domain}</p>

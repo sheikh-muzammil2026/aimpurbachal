@@ -1,4 +1,4 @@
-import DashboardShellClient from "@/components/dashboard/DashboardShellClient";
+import DashboardShellClient from "@/components/layout/DashboardShellClient";
 import { getLiveUserProfile } from "@/lib/serverData";
 
 export const dynamic = "force-dynamic";

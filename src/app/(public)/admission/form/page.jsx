@@ -1,4 +1,4 @@
-import ClientPage from "./ClientPage";
+import ClientPage from "@/components/public/admission/PublicAdmissionFormClient";
 import { getSiteMetadata } from "@/config/siteConfig";
 import { getPublicAdmissionSettings } from "@/lib/serverData";
 

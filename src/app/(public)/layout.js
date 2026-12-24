@@ -1,8 +1,8 @@
-import Footer from "@/components/shared/footer";
-import BottomNavbar from "@/components/shared/BottomNavbar";
-import Navbar from "@/components/shared/navbar";
-import WhatsAppButton from "@/components/shared/WhatsAppButton";
-import PublicFloatingWidgets from "@/components/shared/PublicFloatingWidgets";
+import Footer from "@/components/layout/footer";
+import BottomNavbar from "@/components/layout/BottomNavbar";
+import Navbar from "@/components/layout/navbar";
+import WhatsAppButton from "@/components/common/WhatsAppButton";
+import PublicFloatingWidgets from "@/components/common/PublicFloatingWidgets";
 import { getSiteMetadata } from "@/config/siteConfig";
 import { getPublicTickerNotices } from "@/lib/serverData";
 

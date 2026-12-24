@@ -1,18 +1,26 @@
-import ClientPage from "./ClientPage";
-import { expressGet, getServerAuthUser } from "@/lib/expressApi";
+import ClientPage from "@/components/dashboard/student/PortalAttendanceClient";
+import { expressGet } from "@/lib/expressApi";
+import { getLiveUserProfile } from "@/lib/serverData";
 
 export const dynamic = "force-dynamic";
+
 export default async function Page({ searchParams }) {
   const resolvedSearchParams = (await searchParams) || {};
-  const user = await getServerAuthUser();
-  const [children, attendance] = await Promise.all([
-    expressGet("/api/parent/children", { user, cache: "no-store", fallback: null }),
-    expressGet("/api/parent/attendance", { params: { "studentId": resolvedSearchParams["studentId"], "month": resolvedSearchParams["month"] }, user, cache: "no-store", fallback: null }),
-  ]);
+  const user = await getLiveUserProfile();
+
+  const attendance = await expressGet("/api/portal/attendance", {
+    params: {
+      studentId: resolvedSearchParams?.studentId || undefined,
+      month: resolvedSearchParams?.month || undefined,
+    },
+    user,
+    cache: "no-store",
+    fallback: null,
+  });
 
   return (
     <ClientPage
-      initialData={{ children, attendance }}
+      initialData={{ attendance }}
       initialUser={user}
       initialSearchParams={resolvedSearchParams}
     />

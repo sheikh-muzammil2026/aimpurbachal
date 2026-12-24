@@ -1,4 +1,4 @@
-import TeacherAttendanceClient from "@/components/dashboard/teachers/attendance/TeacherAttendanceClient";
+import TeacherAttendanceClient from "@/components/dashboard/teacher/attendance/TeacherAttendanceClient";
 import { expressGet, getServerAuthUser } from "@/lib/expressApi";
 
 export const dynamic = "force-dynamic";

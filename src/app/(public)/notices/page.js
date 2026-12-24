@@ -1,4 +1,4 @@
-import ClientPage from "./ClientPage";
+import ClientPage from "@/components/public/notices/PublicNoticesClient";
 import { getSiteMetadata } from "@/config/siteConfig";
 import { getPublicNotices } from "@/lib/serverData";
 

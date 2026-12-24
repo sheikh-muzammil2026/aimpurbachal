@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { headers as nextHeaders } from "next/headers";
 import {
   expressGet,
   expressMutate,
+  getExpressBaseUrl,
   getServerAuthUser,
 } from "@/lib/expressApi";
 import { resolveRevalidationTargets } from "@/lib/cacheRevalidation";
@@ -145,24 +147,75 @@ export async function executeExpressAction({
   };
 }
 
-/**
- * Server Action for external image uploads (ImgBB) so Client Components
- * NEVER call fetch() directly even for file uploads.
- */
-export async function uploadImageAction(formData, customUploadUrl = null) {
-  try {
-    const apiKey =
-      process.env.IMGBB_API_KEY || process.env.NEXT_PUBLIC_IMGBB_API_KEY;
-    const targetUrl =
-      customUploadUrl && /^https:\/\/api\.imgbb\.com\//i.test(customUploadUrl)
-        ? customUploadUrl
-        : `https://api.imgbb.com/1/upload?key=${apiKey || ""}`;
+const ALLOWED_UPLOAD_PATHS = new Set(["/api/upload", "/api/upload/admission"]);
 
-    const res = await fetch(targetUrl, {
+function resolveUploadPath(rawTarget) {
+  let clean = String(rawTarget || "/api/upload").trim();
+  if (/^https?:\/\//i.test(clean)) {
+    try {
+      clean = new URL(clean).pathname;
+    } catch (_) {
+      clean = "/api/upload";
+    }
+  }
+  clean = clean.split("?")[0];
+  if (!clean.startsWith("/")) {
+    clean = `/${clean}`;
+  }
+  return ALLOWED_UPLOAD_PATHS.has(clean) ? clean : "/api/upload";
+}
+
+/**
+ * Server Action for image uploads — forwards multipart FormData to our Express
+ * backend (`/api/upload` or `/api/upload/admission`) which handles dual-provider
+ * upload (ImgBB primary + Cloudinary fallback) with all API secrets kept strictly
+ * on the backend.
+ */
+export async function uploadImageAction(formData, targetPath = "/api/upload") {
+  try {
+    const uploadPath = resolveUploadPath(targetPath);
+    const expressUrl = `${getExpressBaseUrl()}${uploadPath}`;
+    const forwardHeaders = {
+      Accept: "application/json",
+    };
+
+    // Forward client IP for public admission upload rate limiting
+    try {
+      const incomingHeaders = await nextHeaders();
+      const forwardedFor = incomingHeaders.get("x-forwarded-for");
+      const realIp = incomingHeaders.get("x-real-ip");
+      if (forwardedFor) {
+        forwardHeaders["x-forwarded-for"] = forwardedFor;
+      } else if (realIp) {
+        forwardHeaders["x-forwarded-for"] = realIp;
+      }
+    } catch (_) {}
+
+    // Attach verified session identity headers for authenticated uploads
+    if (uploadPath === "/api/upload") {
+      const sessionUser = await getServerAuthUser();
+      if (sessionUser?.email) {
+        forwardHeaders["x-user-email"] = sessionUser.email;
+      }
+      if (sessionUser?.role) {
+        forwardHeaders["x-user-role"] = String(sessionUser.role).toLowerCase();
+      }
+      if (sessionUser?.id || sessionUser?._id) {
+        forwardHeaders["x-user-id"] = String(sessionUser.id || sessionUser._id);
+      }
+      if (sessionUser?.studentId) {
+        forwardHeaders["x-student-id"] = String(sessionUser.studentId);
+      }
+    }
+
+    const res = await fetch(expressUrl, {
       method: "POST",
+      headers: forwardHeaders,
       body: formData,
       cache: "no-store",
+      signal: AbortSignal.timeout(25_000),
     });
+
     const payload = await res.json().catch(() => ({}));
     return {
       ok: res.ok && payload?.success !== false,
@@ -173,7 +226,7 @@ export async function uploadImageAction(formData, customUploadUrl = null) {
     console.error("uploadImageAction error:", error?.message || error);
     return {
       ok: false,
-      status: 500,
+      status: 503,
       payload: {
         success: false,
         message: "ছবি আপলোড করতে সার্ভারে সমস্যা হয়েছে।",

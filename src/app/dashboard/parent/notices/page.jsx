@@ -1,18 +1,26 @@
-import ClientPage from "./ClientPage";
-import { expressGet, getServerAuthUser } from "@/lib/expressApi";
+import ClientPage from "@/components/dashboard/student/PortalNoticesClient";
+import { expressGet } from "@/lib/expressApi";
+import { getLiveUserProfile } from "@/lib/serverData";
 
 export const dynamic = "force-dynamic";
+
 export default async function Page({ searchParams }) {
   const resolvedSearchParams = (await searchParams) || {};
-  const user = await getServerAuthUser();
-  const [children, notices] = await Promise.all([
-    expressGet("/api/parent/children", { user, cache: "no-store", fallback: null }),
-    expressGet("/api/parent/notices", { params: { "studentId": resolvedSearchParams["studentId"], "category": resolvedSearchParams["category"] }, user, cache: "no-store", fallback: null }),
-  ]);
+  const user = await getLiveUserProfile();
+
+  const noticeResponse = await expressGet("/api/portal/notices", {
+    params: {
+      studentId: resolvedSearchParams?.studentId || undefined,
+      audience: resolvedSearchParams?.audience || "all",
+    },
+    user,
+    cache: "no-store",
+    fallback: null,
+  });
 
   return (
     <ClientPage
-      initialData={{ children, notices }}
+      initialData={{ noticeResponse }}
       initialUser={user}
       initialSearchParams={resolvedSearchParams}
     />

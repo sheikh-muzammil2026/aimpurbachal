@@ -10,7 +10,7 @@ export function resolveRevalidationTargets(apiPath) {
   const paths = new Set();
   const tags = new Set();
 
-  if (clean.includes("/notices")) {
+  if (clean.includes("/notices") || clean.includes("/class-notices")) {
     tags.add(CACHE_TAGS.NOTICES);
     tags.add(CACHE_TAGS.TICKER);
     paths.add("/");
@@ -18,7 +18,15 @@ export function resolveRevalidationTargets(apiPath) {
     paths.add("/dashboard/admin");
     paths.add("/dashboard/admin/notice");
     paths.add("/dashboard/staff/notices");
+    paths.add("/dashboard/parent");
     paths.add("/dashboard/parent/notices");
+    paths.add("/dashboard/teacher/class-notices");
+  }
+
+  if (clean.includes("/class-teachers")) {
+    paths.add("/dashboard/admin/teachers-management/class-teachers");
+    paths.add("/dashboard/teacher/class-notices");
+    paths.add("/dashboard/shared/academics/exam-results/results/class-wise-result");
   }
 
   if (clean.includes("/gallery")) {
@@ -52,12 +60,19 @@ export function resolveRevalidationTargets(apiPath) {
     paths.add("/dashboard/admin/students-management/id-card");
     paths.add("/dashboard/admin/students-management/certificates");
     paths.add("/dashboard/admin/students-management/attendance-report");
+    paths.add("/dashboard/parent");
+    paths.add("/dashboard/parent/child-profile");
+    paths.add("/dashboard/parent/attendance");
   }
 
   if (clean.includes("/finance")) {
     paths.add("/dashboard/admin");
     paths.add("/dashboard/accountant/finance");
     paths.add("/dashboard/accountant/finance/category-management");
+    paths.add("/dashboard/parent");
+    paths.add("/dashboard/parent/payments");
+    paths.add("/dashboard/parent/results");
+    paths.add("/dashboard/parent/admit-card");
   }
 
   if (clean.includes("/marks") || clean.includes("/results")) {
@@ -112,7 +127,8 @@ export function resolveRevalidationTargets(apiPath) {
   if (
     clean.includes("/teacher") ||
     clean.includes("/faculty") ||
-    clean.includes("/attendance")
+    clean.includes("/attendance") ||
+    clean.includes("/leave-applications")
   ) {
     tags.add(CACHE_TAGS.FACULTY);
     tags.add(CACHE_TAGS.TEACHERS);
@@ -123,8 +139,10 @@ export function resolveRevalidationTargets(apiPath) {
     paths.add("/dashboard/admin");
     paths.add("/dashboard/admin/teachers-management/attendance");
     paths.add("/dashboard/admin/teachers-management/teachers-id-card");
+    paths.add("/dashboard/admin/teachers-management/leave-applications");
     paths.add("/dashboard/teacher");
     paths.add("/dashboard/teacher/teachers-attendance");
+    paths.add("/dashboard/teacher/leave-application");
   }
 
   if (clean.includes("/staff")) {

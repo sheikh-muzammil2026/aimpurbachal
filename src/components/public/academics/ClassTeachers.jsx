@@ -3,8 +3,8 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Users } from "lucide-react";
-import TeacherCard from "@/components/shared/TeacherCard";
-import PersonDetailsModal from "@/components/shared/PersonDetailsModal";
+import TeacherCard from "@/components/common/TeacherCard";
+import PersonDetailsModal from "@/components/common/PersonDetailsModal";
 
 export default function ClassTeachers({ initialTeachers = [] }) {
   const teachersList = useMemo(() => {

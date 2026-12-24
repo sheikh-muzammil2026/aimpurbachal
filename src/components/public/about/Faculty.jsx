@@ -3,8 +3,8 @@
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { Pause, Play, ArrowRight } from "lucide-react";
-import PersonDetailsModal from "@/components/shared/PersonDetailsModal";
-import TeacherCard from "@/components/shared/TeacherCard";
+import PersonDetailsModal from "@/components/common/PersonDetailsModal";
+import TeacherCard from "@/components/common/TeacherCard";
 
 export default function Faculty({ initialTeachers, data, onLoaded }) {
   const fallbackData = {

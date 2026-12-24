@@ -1,6 +1,6 @@
 import { HostelAbout } from "@/components/public/hostel/HostelIntro";
 import HostelRules from "@/components/public/hostel/HostelRules";
-import HashScrollHandler from "@/components/shared/HashScrollHandler";
+import HashScrollHandler from "@/components/layout/HashScrollHandler";
 import { getSiteMetadata } from "@/config/siteConfig";
 
 export const metadata = getSiteMetadata({ title: "আবাসন ব্যবস্থা | Hostel" });

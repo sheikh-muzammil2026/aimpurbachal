@@ -5,7 +5,7 @@ import {
 } from "@/components/public/academics/SyllabusAndCoCurricular";
 import ClassTeachers from "@/components/public/academics/ClassTeachers";
 import RoutineSection from "@/components/public/academics/RoutineSection";
-import HashScrollHandler from "@/components/shared/HashScrollHandler";
+import HashScrollHandler from "@/components/layout/HashScrollHandler";
 import { getSiteMetadata } from "@/config/siteConfig";
 import { getPublicSyllabus, getPublicTeachers } from "@/lib/serverData";
 

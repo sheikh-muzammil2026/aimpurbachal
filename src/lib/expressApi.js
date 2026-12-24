@@ -47,6 +47,12 @@ function buildHeaders(user, extraHeaders = {}) {
   if (user?.role) {
     merged["x-user-role"] = String(user.role).toLowerCase();
   }
+  if (user?.id || user?._id) {
+    merged["x-user-id"] = String(user.id || user._id);
+  }
+  if (user?.studentId) {
+    merged["x-student-id"] = String(user.studentId);
+  }
   return merged;
 }
 
@@ -77,9 +83,20 @@ function buildUrl(path, params) {
  * Request Memoization & persistent Data Cache stay active.
  */
 const memoizedExpressFetch = cache(
-  async (url, userEmail, userRole, cacheMode, revalidateKey, tagsKey) => {
+  async (
+    url,
+    userEmail,
+    userRole,
+    userId,
+    studentId,
+    cacheMode,
+    revalidateKey,
+    tagsKey,
+  ) => {
     const user =
-      userEmail || userRole ? { email: userEmail, role: userRole } : null;
+      userEmail || userRole || userId
+        ? { email: userEmail, role: userRole, id: userId, studentId }
+        : null;
     const fetchOptions = {
       method: "GET",
       headers: buildHeaders(user),
@@ -149,6 +166,8 @@ export async function expressGet(
 
   const userEmail = activeUser?.email || "";
   const userRole = activeUser?.role ? String(activeUser.role).toLowerCase() : "";
+  const userId = activeUser?.id || activeUser?._id ? String(activeUser.id || activeUser._id) : "";
+  const studentId = activeUser?.studentId ? String(activeUser.studentId) : "";
   const revalidateKey = typeof revalidate === "number" ? String(revalidate) : "";
   const tagsKey =
     Array.isArray(tags) && tags.length > 0
@@ -159,6 +178,8 @@ export async function expressGet(
     url,
     userEmail,
     userRole,
+    userId,
+    studentId,
     cacheMode,
     revalidateKey,
     tagsKey,

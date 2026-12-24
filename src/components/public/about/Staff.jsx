@@ -3,8 +3,8 @@
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, Pause, Play } from "lucide-react";
-import PersonDetailsModal from "@/components/shared/PersonDetailsModal";
-import StaffCard from "@/components/shared/StaffCard";
+import PersonDetailsModal from "@/components/common/PersonDetailsModal";
+import StaffCard from "@/components/common/StaffCard";
 
 export default function Staff({ initialStaffs, data, onLoaded }) {
   const fallbackData = {

@@ -1,23 +1,30 @@
-export const SESSION_YEARS = [
-  "২০২৬",
-  "২০২৫",
-  "২০২৪",
-  "২০২৩",
-  "২০২২",
-  "২০২১",
-  "২০২০",
-  "২০১৯",
-  "২০১৮",
-];
+import siteConfig from "@/config/siteConfig";
 
-export const RECENT_SESSION_YEARS = [
-  "২০২৬",
-  "২০২৫",
-  "২০২৪",
-  "২০২৩",
-  "২০২২",
-  "২০২১",
-];
+const CURRENT_SESSION_YEAR_EN =
+  parseInt(siteConfig.academicSession?.currentEn, 10) ||
+  new Date().getFullYear();
+const ESTABLISHED_YEAR_EN =
+  parseInt(siteConfig.establishedYear?.en, 10) || CURRENT_SESSION_YEAR_EN - 8;
+
+const EN_TO_BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+const formatYearBn = (yearNum) =>
+  String(yearNum).replace(/\d/g, (d) => EN_TO_BN_DIGITS[Number(d)] || d);
+
+const buildSessionYearsBn = (startYear, endYear) => {
+  const years = [];
+  const floor = Math.min(startYear, endYear);
+  for (let y = startYear; y >= floor; y -= 1) {
+    years.push(formatYearBn(y));
+  }
+  return years;
+};
+
+export const SESSION_YEARS = buildSessionYearsBn(
+  CURRENT_SESSION_YEAR_EN,
+  ESTABLISHED_YEAR_EN,
+);
+
+export const RECENT_SESSION_YEARS = SESSION_YEARS.slice(0, 6);
 
 export const FEE_CATEGORIES = [
   "General",

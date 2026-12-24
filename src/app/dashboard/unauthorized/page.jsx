@@ -1,33 +1,20 @@
 import Link from "next/link";
 import { ShieldAlert, Home, LayoutDashboard } from "lucide-react";
 import { getServerAuthUser } from "@/lib/expressApi";
+import { getRoleDashboardPath } from "@/lib/roleRouting";
 
 export const dynamic = "force-dynamic";
 
 function getDashboardLink(role) {
-  switch (role) {
-    case "admin":
-    case "superadmin":
-      return "/dashboard/admin";
-    case "teacher":
-      return "/dashboard/teacher";
-    case "staff":
-      return "/dashboard/staff";
-    case "accountant":
-      return "/dashboard/accountant/finance";
-    case "parent":
-      return "/dashboard/parent";
-    case "student":
-      return "/dashboard/student";
-    default:
-      return "/";
-  }
+  return getRoleDashboardPath(role);
 }
 
 function getRoleDisplayName(role) {
   switch (role) {
-    case "admin":
     case "superadmin":
+    case "super_admin":
+      return "সুপার অ্যাডমিন (Super Admin)";
+    case "admin":
       return "অ্যাডমিন (Admin)";
     case "teacher":
       return "শিক্ষক (Teacher)";

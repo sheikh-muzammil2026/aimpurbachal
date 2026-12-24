@@ -1,4 +1,4 @@
-import ClientPage from "./ClientPage";
+import ClientPage from "@/components/public/academics/PublicClassRoutineClient";
 import { getSiteMetadata } from "@/config/siteConfig";
 import { getPublicExamRoutine, getPublicExams } from "@/lib/serverData";
 

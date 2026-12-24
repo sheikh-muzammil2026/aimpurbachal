@@ -1,4 +1,4 @@
-import ClientPage from "./ClientPage";
+import ClientPage from "@/components/public/staffs/PublicStaffsClient";
 import { getSiteMetadata } from "@/config/siteConfig";
 import { getPublicStaffs } from "@/lib/serverData";
 
