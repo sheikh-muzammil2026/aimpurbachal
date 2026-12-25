@@ -5,7 +5,7 @@ import { Printer, Download, RefreshCw } from "lucide-react";
 import { PDFDownloadLink } from "@react-pdf/renderer";
 import IncomeVoucherPdfDocument from "@/components/print/IncomeVoucherPdfDocument";
 import {
-  buildIncomeA4LandscapePageStyle,
+  buildIncomeA5PortraitPageStyle,
   useReliablePrint,
   waitForPrintImages,
 } from "@/components/print/VoucherSharedParts";
@@ -27,7 +27,7 @@ export default function IncomeVoucherPdfActions({ tx, contentRef }) {
   const handlePrintIncomeVoucher = useReliablePrint({
     contentRef,
     documentTitle,
-    pageStyleBuilder: buildIncomeA4LandscapePageStyle,
+    pageStyleBuilder: buildIncomeA5PortraitPageStyle,
     onBeforePrint: handleBeforePrint,
   });
 
@@ -38,7 +38,7 @@ export default function IncomeVoucherPdfActions({ tx, contentRef }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {/* Primary Print Action via react-to-print (A4 Landscape Top Half: 2 × 148.5mm × 105mm B&W, Bottom Half Blank) */}
+      {/* Primary Print Action via react-to-print (2 Separate A5 Portrait B&W Pages: Office Copy + Student/Donor Copy) */}
       <button
         type="button"
         onClick={() => {
@@ -49,18 +49,18 @@ export default function IncomeVoucherPdfActions({ tx, contentRef }) {
           }
         }}
         className="px-4 py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
-        title="A4 Landscape (উপরের অর্ধেক: ২× ১৪৮.৫mm × ১০৫mm সাদা-কালো, ৯০° ঘোরানো — হেডার ডানে ও ফুটার বামে) প্রিন্ট করুন"
+        title="A5 Portrait (২ পৃষ্ঠা সাদা-কালো: পৃষ্ঠা ১ অফিস কপি ও পৃষ্ঠা ২ স্টুডেন্ট/দাতা কপি) প্রিন্ট করুন"
       >
-        <Printer className="w-4 h-4" /> প্রিন্ট রসিদ (A4 Landscape 90° B&amp;W)
+        <Printer className="w-4 h-4" /> প্রিন্ট রসিদ (A5 B&amp;W — ২ কপি)
       </button>
 
-      {/* Secondary Direct PDF Download using @react-pdf/renderer (A4 Landscape Top-Half Monochrome fallback) */}
+      {/* Secondary Direct PDF Download using @react-pdf/renderer (2-page A5 Portrait B&W) */}
       {isClient && (
         <PDFDownloadLink
           document={<IncomeVoucherPdfDocument tx={tx} baseUrl={baseUrl} />}
           fileName={`${documentTitle}.pdf`}
           className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
-          title="A4 Landscape সাদা-কালো PDF ডাউনলোড করুন"
+          title="A5 Portrait সাদা-কালো ২ কপি PDF ডাউনলোড করুন"
         >
           {({ loading }) =>
             loading ? (
@@ -71,7 +71,7 @@ export default function IncomeVoucherPdfActions({ tx, contentRef }) {
             ) : (
               <>
                 <Download className="w-3.5 h-3.5 text-slate-800" />
-                <span>PDF ডাউনলোড</span>
+                <span>PDF ডাউনলোড (A5)</span>
               </>
             )
           }

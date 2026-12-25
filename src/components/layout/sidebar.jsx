@@ -24,6 +24,7 @@ import {
   ClipboardList,
   CreditCard,
   FileText,
+  ShoppingBag,
 } from "lucide-react";
 import { IoNotificationsCircle } from "react-icons/io5";
 import LinkPendingHint from "@/components/common/LinkPendingHint";
@@ -403,6 +404,40 @@ export default function Sidebar({ initialUser = null }) {
           title: "বেতন কর্তন রিপোর্ট",
           href: "/dashboard/accountant/finance/salary-deduction",
           requiredPermission: "finance_salary_deduction",
+        },
+      ],
+    },
+    {
+      id: "aim-shop",
+      title: "AIM Shop",
+      icon: "🛒",
+      lucideIcon: <ShoppingBag className="w-5 h-5" />,
+      roles: ["admin"],
+      permissions: ["shop_access"],
+      dropdown: [
+        {
+          title: "Overview (ড্যাশবোর্ড)",
+          href: "/dashboard/shop",
+        },
+        {
+          title: "Sell / New Voucher (বিক্রয়)",
+          href: "/dashboard/shop/sell",
+        },
+        {
+          title: "Vouchers (ভাউচার তালিকা)",
+          href: "/dashboard/shop/vouchers",
+        },
+        {
+          title: "Products (পণ্য তালিকা)",
+          href: "/dashboard/shop/products",
+        },
+        {
+          title: "Stock In (স্টক-ইন)",
+          href: "/dashboard/shop/stock-in",
+        },
+        {
+          title: "Accounts (হিসাব ও লাভ-ক্ষতি)",
+          href: "/dashboard/shop/accounts",
         },
       ],
     },

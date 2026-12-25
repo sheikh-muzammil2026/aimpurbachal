@@ -62,95 +62,145 @@ export function amountToBanglaWords(amount) {
   return `${wholeText} টাকা মাত্র`;
 }
 
-export function buildIncomeA4LandscapePageStyle(originOverride) {
+export function buildIncomeA5PortraitPageStyle(originOverride) {
   return buildVoucherPageStyle({
-    size: "A4 landscape",
-    margin: "0mm",
+    size: "A5 portrait",
+    margin: "8mm",
     origin: originOverride,
     extraCss: `
+      @page {
+        size: A5 portrait;
+        margin: 8mm;
+      }
+
       html,
       body {
-        width: 297mm !important;
-        height: 210mm !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
         color: #000000 !important;
-        overflow: hidden !important;
+        overflow: visible !important;
       }
 
-      .income-voucher-a4-landscape-sheet {
-        width: 297mm !important;
-        max-width: 297mm !important;
-        height: 210mm !important;
-        min-height: 210mm !important;
-        display: flex !important;
-        flex-direction: column !important;
+      body > div {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
-        box-sizing: border-box !important;
-        overflow: hidden !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-        background: #ffffff !important;
-        color: #000000 !important;
-      }
-
-      .income-voucher-top-half {
-        width: 297mm !important;
-        max-width: 297mm !important;
-        height: 105mm !important;
-        max-height: 105mm !important;
-        display: grid !important;
-        grid-template-columns: 148.5mm 148.5mm !important;
-        flex-shrink: 0 !important;
-        box-sizing: border-box !important;
-        overflow: hidden !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-      }
-
-      .income-voucher-strip {
-        width: 148.5mm !important;
-        max-width: 148.5mm !important;
-        height: 105mm !important;
-        max-height: 105mm !important;
-        box-sizing: border-box !important;
-        overflow: hidden !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-      }
-
-      .income-voucher-slot-inner {
-        position: relative !important;
-        width: 141mm !important;
-        height: 98mm !important;
-        box-sizing: border-box !important;
-        overflow: hidden !important;
-      }
-
-      .income-voucher-rotated-card {
-        position: absolute !important;
-        top: 50% !important;
-        left: 50% !important;
-        width: 98mm !important;
-        height: 141mm !important;
-        transform: translate(-50%, -50%) rotate(90deg) !important;
-        transform-origin: center center !important;
-        box-sizing: border-box !important;
-        overflow: hidden !important;
-      }
-
-      .income-voucher-bottom-blank {
-        width: 297mm !important;
-        height: 105mm !important;
-        flex-shrink: 0 !important;
-        background: #ffffff !important;
         border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        overflow: visible !important;
       }
 
-      .income-blank-preview-note {
+      .voucher-print-root.income-voucher-a5-root {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+      }
+
+      .income-voucher-a5-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 193mm !important;
+        min-height: 193mm !important;
+        max-height: 193mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        box-sizing: border-box !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .income-voucher-a5-page--office {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .income-voucher-a5-page--client {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .income-voucher-page-divider {
         display: none !important;
+      }
+    `,
+  });
+}
+
+export const buildIncomeA4LandscapePageStyle = buildIncomeA5PortraitPageStyle;
+
+export function buildExpenseA5PortraitPageStyle(originOverride) {
+  return buildVoucherPageStyle({
+    size: "A5 portrait",
+    margin: "8mm",
+    origin: originOverride,
+    extraCss: `
+      @page {
+        size: A5 portrait;
+        margin: 8mm;
+      }
+
+      html,
+      body {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        overflow: hidden !important;
+      }
+
+      body > div {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        overflow: hidden !important;
+      }
+
+      .expense-voucher-a5-sheet {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 193mm !important;
+        min-height: 193mm !important;
+        max-height: 193mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        box-sizing: border-box !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: auto !important;
+        break-after: auto !important;
+        overflow: hidden !important;
       }
     `,
   });

@@ -31,6 +31,7 @@ const AVAILABLE_PERMISSIONS = [
   { id: "manage_finance", label: "হিসাব ও অর্থ (Finance & Accounts)" },
   { id: "finance_pending_vouchers", label: "পেন্ডিং ভাউচার অনুমোদন (Pending Vouchers)" },
   { id: "finance_salary_deduction", label: "বেতন কর্তন রিপোর্ট (Salary Deduction Days)" },
+  { id: "shop_access", label: "AIM Shop ব্যবস্থাপনা (Shop Access)" },
   { id: "manage_teachers", label: "শিক্ষক ব্যবস্থাপনা (Teacher Management)" },
   { id: "manage_attendance", label: "শিক্ষক ও কর্মচারী হাজিরা (Attendance Management)" },
   { id: "manage_staff", label: "স্টাফ ব্যবস্থাপনা (Staff Management)" },

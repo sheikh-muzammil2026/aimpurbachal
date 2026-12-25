@@ -229,6 +229,16 @@ export async function proxy(request) {
     );
   }
 
+  // Check /dashboard/shop routes (accessible to admins/superadmins above and users with `shop_access`)
+  if (pathname.startsWith("/dashboard/shop")) {
+    if (hasPerm("shop_access")) {
+      return NextResponse.next();
+    }
+    return NextResponse.redirect(
+      new URL("/dashboard/unauthorized", request.url),
+    );
+  }
+
   // Check /dashboard/accountant routes
   if (pathname.startsWith("/dashboard/accountant")) {
     // Strictly isolated finance sub-pages (Admin/SuperAdmin already passed above;

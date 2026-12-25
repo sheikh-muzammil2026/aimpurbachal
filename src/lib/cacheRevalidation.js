@@ -65,6 +65,15 @@ export function resolveRevalidationTargets(apiPath) {
     paths.add("/dashboard/parent/attendance");
   }
 
+  if (clean.includes("/shop")) {
+    paths.add("/dashboard/shop");
+    paths.add("/dashboard/shop/products");
+    paths.add("/dashboard/shop/stock-in");
+    paths.add("/dashboard/shop/sell");
+    paths.add("/dashboard/shop/vouchers");
+    paths.add("/dashboard/shop/accounts");
+  }
+
   if (clean.includes("/finance")) {
     paths.add("/dashboard/admin");
     paths.add("/dashboard/accountant/finance");
