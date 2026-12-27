@@ -2,6 +2,7 @@
 "use client";
 
 import React, { forwardRef } from "react";
+import Image from "next/image";
 import siteConfig, { getSiteText } from "@/config/siteConfig";
 import { getStudentClassDetails, toLocalizedDigits } from "@/lib/studentUtils";
 import { useLanguage } from "@/context/LanguageContext";
@@ -157,19 +158,14 @@ const SeatStickersPrintView = forwardRef(function SeatStickersPrintView(
                 {/* ১. প্রাতিষ্ঠানিক মিনি-হেডার (লোগো, মাদ্রাসার নাম ও পরীক্ষার নাম) */}
                 <div className="flex items-center justify-between gap-1.5 border-b border-emerald-900/20 pb-1 flex-shrink-0">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <div className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0 relative flex items-center justify-center bg-white border border-emerald-900/20">
-                      <img
+                    <div className="bg-white rounded-md px-1 py-0.5 flex-shrink-0 flex items-center justify-center border border-emerald-900/20">
+                      <Image
                         src={siteConfig.assets.logo}
                         alt="Logo"
-                        width={24}
-                        height={24}
-                        loading="eager"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover scale-[1.05]"
-                        onError={(e) => {
-                          e.currentTarget.onerror = null;
-                          e.currentTarget.src = FALLBACK_AVATAR_DATA_URI;
-                        }}
+                        width={180}
+                        height={128}
+                        unoptimized
+                        className="h-5 w-auto object-contain"
                       />
                     </div>
                     <div className="min-w-0">

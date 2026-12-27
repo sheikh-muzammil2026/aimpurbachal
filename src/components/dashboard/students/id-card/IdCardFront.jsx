@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import BarcodeSVG from "react-barcode";
 import AutoScaledText from "@/components/shared/AutoScaledText";
 import { getStudentClassDetails } from "@/lib/studentUtils";
@@ -33,12 +34,14 @@ export function IdCardFront({ student }) {
         {/* ================= ১. হেডার সেকশন ================= */}
         <div className="w-full  border-b-2 border-primary flex items-center justify-center">
           {/* লোগোর সেকশন */}
-          <div className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 bg-white">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+          <div className="bg-white rounded-lg px-1 py-0.5 flex-shrink-0 flex items-center justify-center">
+            <Image
               src={siteConfig.assets.logo}
               alt={`${siteConfig.name.short} Logo`}
-              className="w-full h-full object-cover scale-[1.06] rounded-full"
+              width={180}
+              height={128}
+              unoptimized
+              className="h-8 w-auto object-contain"
             />
           </div>
 

@@ -1006,12 +1006,15 @@ export default function StaffAttendancePage() {
                 <div className="space-y-4">
                   {/* Header with separate Logo and Banner matching exam routine page */}
                   <div className="flex items-center justify-center gap-0 mb-2 border-b-4 border-double border-gray-800 pb-1 pl-2">
-                    <div className="w-20 h-20 md:w-28 md:h-28 rounded-full overflow-hidden flex-shrink-0 bg-transparent relative flex items-center justify-center -mr-3">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                    <div className="bg-white rounded-xl px-2 py-1 ring-1 ring-border-soft/80 flex-shrink-0 flex items-center justify-center">
+                      <Image
                         src={siteConfig.assets.logo}
                         alt="Institution Logo"
-                        className="w-full h-full object-cover scale-[1.05]"
+                        width={180}
+                        height={128}
+                        unoptimized
+                        priority
+                        className="h-16 md:h-20 w-auto object-contain"
                       />
                     </div>
                     <div className="flex-grow text-center">

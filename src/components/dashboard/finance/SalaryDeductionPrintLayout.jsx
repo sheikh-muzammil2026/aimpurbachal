@@ -38,14 +38,14 @@ export default function SalaryDeductionPrintLayout({
     >
       {/* Institutional Header (Monochrome Office Print) */}
       <header className="flex items-center justify-between gap-3 pb-2.5 border-b-2 border-black">
-        <div className="w-12 h-12 rounded-full border border-black overflow-hidden flex items-center justify-center shrink-0">
+        <div className="rounded-lg border border-black px-1.5 py-1 bg-white flex items-center justify-center shrink-0">
           <Image
             src={logoSrc}
             alt="Logo"
-            width={44}
-            height={44}
+            width={180}
+            height={128}
             unoptimized
-            className="object-contain"
+            className="h-10 w-auto object-contain"
             style={{ filter: "grayscale(100%)" }}
           />
         </div>

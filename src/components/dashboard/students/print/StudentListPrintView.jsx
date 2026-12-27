@@ -194,9 +194,10 @@ const StudentListPrintView = forwardRef(function StudentListPrintView(
         <PrintInstitutionalHeader
           logoSrc={siteConfig.assets.logo}
           bannerSrc={siteConfig.assets.banner}
-          logoWrapperClassName="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden shrink-0 relative flex items-center justify-center border border-emerald-700"
-          logoWidth={90}
-          logoHeight={90}
+          logoWrapperClassName="bg-white rounded-xl px-2 py-1 shrink-0 flex items-center justify-center border border-emerald-700/40"
+          logoWidth={180}
+          logoHeight={128}
+          logoClassName="h-14 sm:h-16 w-auto object-contain"
           bannerClassName="w-full h-auto max-h-16 sm:max-h-20 object-contain mx-auto"
           containerClassName="flex justify-between items-center relative gap-3 w-full"
         />

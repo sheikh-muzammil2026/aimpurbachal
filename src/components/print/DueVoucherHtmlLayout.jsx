@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import siteConfig from "@/config/siteConfig";
 import PrintSocialFooter from "@/components/print/PrintSocialFooter";
 import {
@@ -66,16 +67,16 @@ export default function DueVoucherHtmlLayout({ voucher }) {
       <div className="w-full flex-1 border-[4px] border-double border-gold-accent p-3.5 flex flex-col justify-between box-border relative bg-white overflow-hidden">
         {/* Background Watermark */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 opacity-[0.06]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={resolvedLogoSrc}
-            alt="Watermark Logo"
-            width={220}
-            height={220}
-            loading="eager"
-            decoding="sync"
-            className="w-[220px] h-[220px] object-contain"
-          />
+          {resolvedLogoSrc && (
+            <Image
+              src={resolvedLogoSrc}
+              alt="Watermark Logo"
+              width={260}
+              height={185}
+              unoptimized
+              className="h-[160px] w-auto object-contain"
+            />
+          )}
         </div>
 
         <div className="relative z-10 flex flex-col justify-between flex-1">

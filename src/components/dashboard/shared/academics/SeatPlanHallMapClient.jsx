@@ -2,6 +2,7 @@
 "use client";
 
 import { serverRequest } from "@/lib/serverActionClient";
+import Image from "next/image";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
 import { toast } from "react-toastify";
@@ -1778,19 +1779,15 @@ function HallMapPrintTemplate({
           <div className="border-b-2 border-primary-dark pb-1.5 flex-shrink-0">
             <div className="flex items-center justify-between gap-2">
               {/* লোগো */}
-              <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center bg-white border border-emerald-900/30">
-                <img
+              <div className="bg-white rounded-lg px-1.5 py-1 flex-shrink-0 flex items-center justify-center border border-emerald-900/30">
+                <Image
                   src={siteConfig.assets.logo}
                   alt={`${siteConfig.name.short} Logo`}
-                  width={48}
-                  height={48}
-                  loading="eager"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover scale-[1.05]"
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = FALLBACK_AVATAR_DATA_URI;
-                  }}
+                  width={180}
+                  height={128}
+                  unoptimized
+                  priority
+                  className="h-10 w-auto object-contain"
                 />
               </div>
 

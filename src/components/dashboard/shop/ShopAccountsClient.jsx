@@ -2,6 +2,7 @@
 
 import React, { useCallback, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import {
@@ -808,18 +809,16 @@ export default function ShopAccountsClient({
             >
               {resolvedLogoSrc && (
                 <div
-                  className="shrink-0 w-12 h-12 rounded-full overflow-hidden flex items-center justify-center bg-white"
+                  className="shrink-0 rounded-lg px-1.5 py-1 flex items-center justify-center bg-white"
                   style={{ border: "1px solid #000000" }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={resolvedLogoSrc}
                     alt="Logo"
-                    width={44}
-                    height={44}
-                    loading="eager"
-                    decoding="sync"
-                    className="w-11 h-11 object-contain"
+                    width={180}
+                    height={128}
+                    unoptimized
+                    className="h-10 w-auto object-contain"
                     style={{ filter: "grayscale(100%)" }}
                   />
                 </div>

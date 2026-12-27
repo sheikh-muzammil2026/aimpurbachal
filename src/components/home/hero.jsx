@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import siteConfig from "@/config/siteConfig";
@@ -9,38 +8,80 @@ import {
   GraduationCap,
   FileCheck2,
   ArrowUpRight,
+  Languages,
+  MonitorPlay,
+  ShieldCheck,
 } from "lucide-react";
+
+const PILLAR_ICONS = [GraduationCap, Languages, MonitorPlay, ShieldCheck];
 
 export default function HeroSection() {
   const { language } = useLanguage();
   const isArabic = language === "ar";
   const canvasRef = useRef(null);
+  const [activeCard, setActiveCard] = useState(0);
 
-  const heroSlides = (siteConfig.heroSlides || []).map((slide) => ({
-    src: slide.image || slide.src,
-    titleBn: slide.titleBn,
-    titleAr: slide.titleAr,
-    titleEn: slide.titleEn,
-    subBn: slide.subtitleBn || slide.subBn,
-    subAr: slide.subtitleAr || slide.subAr,
-    subEn: slide.subtitleEn || slide.subEn,
-  }));
+  // Pull 4 core pillars directly from siteConfig (no images used)
+  const aimPillars = [
+    {
+      id: "faculty",
+      icon: PILLAR_ICONS[0],
+      titleBn:
+        siteConfig.home?.highlights?.[0]?.title ||
+        "বিদেশি বিশ্ববিদ্যালয় থেকে ডিগ্রিপ্রাপ্ত শিক্ষক",
+      titleEn: "Foreign-Educated Faculty",
+      titleAr: "خريجو الجامعات العالمية",
+      subBn: "অভিজ্ঞ শিক্ষকদের মাতৃস্নেহে ধৈর্যসহকারে পাঠদান।",
+      subEn: "Experienced faculty with caring mentorship.",
+      subAr: "تدريس صبور بإشراف نخبة العلماء.",
+    },
+    {
+      id: "bilingual",
+      icon: PILLAR_ICONS[1],
+      titleBn:
+        siteConfig.home?.highlights?.[1]?.title ||
+        "আরবি ও ইংরেজি ভার্সনে ক্লাস",
+      titleEn: "Arabic & English Version",
+      titleAr: "تعليم ثنائي اللغة",
+      subBn: "দ্বিভাষিক ক্লাস ও নিয়মিত হস্তলিপি অনুশীলন।",
+      subEn: "Bilingual classes & daily handwriting practice.",
+      subAr: "دروس ثنائية اللغة وتمرين على الخط.",
+    },
+    {
+      id: "digital",
+      icon: PILLAR_ICONS[2],
+      titleBn: "ডিজিটাল শিক্ষা ও আইটি",
+      titleEn: "Smart & Digital Learning",
+      titleAr: "التعليم الذكي والرقمي",
+      subBn: "মাল্টিমিডিয়া ক্লাস, প্রতিদিনের রিভিশন ও কম্পিউটার প্রশিক্ষণ।",
+      subEn: "Multimedia lessons, daily revision & computer training.",
+      subAr: "فصول وسائط متعددة ومراجعة يومية وتدريب حاسوب.",
+    },
+    {
+      id: "safe-campus",
+      icon: PILLAR_ICONS[3],
+      titleBn: "নিরাপদ ও সুশৃঙ্খল ক্যাম্পাস",
+      titleEn: "Safe & Secure Campus",
+      titleAr: "حرم آمن ومنضبط",
+      subBn: "সিসিটিভি, নিরাপত্তা প্রহরী, আইপিএস ও নিজস্ব পরিবহন।",
+      subEn: "24/7 CCTV, security guards, IPS & own transport.",
+      subAr: "كاميرات مراقبة وحراسة وطاقة بديلة ونقل خاص.",
+    },
+  ];
 
-  const [currentSlide, setCurrentSlide] = useState(0);
-
-  const getSlideTitle = (slide) =>
+  const getPillarTitle = (pillar) =>
     language === "bn"
-      ? slide.titleBn
+      ? pillar.titleBn
       : language === "ar"
-        ? slide.titleAr
-        : slide.titleEn;
+        ? pillar.titleAr
+        : pillar.titleEn;
 
-  const getSlideSub = (slide) =>
+  const getPillarSub = (pillar) =>
     language === "bn"
-      ? slide.subBn
+      ? pillar.subBn
       : language === "ar"
-        ? slide.subAr
-        : slide.subEn;
+        ? pillar.subAr
+        : pillar.subEn;
 
   const institutionName =
     language === "bn"
@@ -49,13 +90,13 @@ export default function HeroSection() {
         ? siteConfig.name.ar
         : siteConfig.name.en;
 
-  // Auto-play background carousel
+  // Gently cycle active card highlight (pure UI focus, no background images)
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
-    }, 5500);
+      setActiveCard((prev) => (prev + 1) % aimPillars.length);
+    }, 5000);
     return () => clearInterval(interval);
-  }, [heroSlides.length]);
+  }, [aimPillars.length]);
 
   // 3D Warp-Speed Tunnel Canvas (Matched to Madrasah Blue/Sky Palette)
   useEffect(() => {
@@ -302,38 +343,15 @@ export default function HeroSection() {
         .anim-beam { animation: beamPulse 4s ease-in-out infinite; }
       `}</style>
 
-      {/* Full-Bleed Background Carousel Images */}
-      <div className="absolute inset-0 z-0 overflow-hidden">
-        {heroSlides.map((slide, index) => {
-          const isActive = index === currentSlide;
-          return (
-            <div
-              key={slide.src}
-              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${isActive ? "opacity-100" : "opacity-0 pointer-events-none"
-                }`}
-            >
-              <Image
-                src={slide.src}
-                alt={slide.titleEn}
-                fill
-                sizes="100vw"
-                priority={index === 0}
-                className={`object-cover object-center transition-transform duration-[6000ms] ease-out ${isActive ? "scale-105" : "scale-100"
-                  }`}
-              />
-            </div>
-          );
-        })}
-
-        {/* HIGH-CONTRAST Deep Navy/Blue Overlay so White Text Always Pops Clearly */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(5, 16, 33, 0.88) 0%, rgba(8, 25, 48, 0.72) 45%, rgba(4, 13, 26, 0.96) 100%)",
-          }}
-        />
-      </div>
+      {/* Pure Animated Deep Navy Gradient Backdrop (No Background Images) */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 z-0"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 42%, rgba(14, 58, 108, 0.55) 0%, rgba(7, 25, 48, 0.92) 48%, rgba(4, 13, 26, 1) 100%)",
+        }}
+      />
 
       {/* Live 3D Warp-Speed Tunnel Canvas */}
       <canvas
@@ -443,57 +461,52 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* BOTTOM SECTION: Unique Asymmetric Wing-Shaped Cards (Not Square, Not Mehrab) */}
+      {/* BOTTOM SECTION: 4 AIM Uniqueness Pillars from siteConfig */}
       <div className="relative z-10 site-container pb-6 sm:pb-8">
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          {heroSlides.map((slide, idx) => {
-            const isActive = idx === currentSlide;
+          {aimPillars.map((pillar, idx) => {
+            const isActive = idx === activeCard;
+            const Icon = pillar.icon;
 
             return (
               <button
-                key={slide.src}
+                key={pillar.id}
                 type="button"
-                onClick={() => setCurrentSlide(idx)}
-                className={`group text-start relative rounded-tr-[32px] rounded-bl-[32px] rounded-tl-md rounded-br-md border px-5 py-4 backdrop-blur-md md:backdrop-blur-xl transition-all duration-300 overflow-hidden cursor-pointer ${isActive
+                onClick={() => setActiveCard(idx)}
+                className={`group text-start relative rounded-tr-[32px] rounded-bl-[32px] rounded-tl-md rounded-br-md border px-5 py-4 backdrop-blur-md md:backdrop-blur-xl transition-all duration-300 overflow-hidden cursor-pointer flex flex-col justify-between ${isActive
                   ? "border-sky-300 bg-[#0d2a4d]/95 shadow-[0_10px_30px_rgba(14,165,233,0.22)] -translate-y-1 ring-1 ring-sky-300/40"
                   : "border-sky-200/35 bg-[#061526]/90 hover:border-sky-300/70 hover:bg-[#0a213b]/95 hover:-translate-y-0.5"
                   }`}
               >
-                {/* Clean Top Active Badge */}
-                {isActive && (
-                  <span className="absolute right-5 top-3.5 inline-flex items-center gap-1.5 rounded-full bg-sky-300 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-950 shadow-sm">
-                    <span className="h-1.5 w-1.5 rounded-full bg-slate-950 animate-ping" />
-                    Active
-                  </span>
-                )}
-
-                <div className={isActive ? "pr-16" : "pr-2"}>
-                  <h3
-                    className={`text-base sm:text-lg font-extrabold leading-snug transition-colors ${isActive
-                      ? "text-white"
-                      : "text-slate-100 group-hover:text-sky-200"
+                <div className="flex items-start justify-between gap-3">
+                  <div
+                    className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border transition-colors ${isActive
+                      ? "border-sky-300/60 bg-sky-300/20 text-sky-200"
+                      : "border-sky-200/25 bg-white/5 text-sky-300/90 group-hover:border-sky-300/50"
                       }`}
                   >
-                    {getSlideTitle(slide)}
-                  </h3>
-                  <p className="text-xs sm:text-sm font-medium text-sky-100/85 mt-1 line-clamp-1">
-                    {getSlideSub(slide)}
-                  </p>
-                </div>
-
-                <div
-                  className={`mt-3 flex items-center justify-between border-t pt-2.5 ${isActive ? "border-sky-300/35" : "border-sky-200/20"
-                    }`}
-                >
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-sky-200/80">
-                    Slide
-                  </span>
+                    <Icon className="h-5 w-5" />
+                  </div>
                   <span
-                    className={`font-mono text-lg font-black tabular-nums ${isActive ? "text-sky-300" : "text-slate-200"
+                    className={`font-mono text-base font-black tabular-nums ${isActive ? "text-sky-300" : "text-slate-300/80"
                       }`}
                   >
                     0{idx + 1}
                   </span>
+                </div>
+
+                <div className="mt-3">
+                  <h3
+                    className={`text-base sm:text-[17px] font-extrabold leading-snug transition-colors ${isActive
+                      ? "text-white"
+                      : "text-slate-100 group-hover:text-sky-200"
+                      }`}
+                  >
+                    {getPillarTitle(pillar)}
+                  </h3>
+                  <p className="text-xs sm:text-sm font-medium text-sky-100/85 mt-1.5 leading-relaxed line-clamp-2">
+                    {getPillarSub(pillar)}
+                  </p>
                 </div>
 
                 {/* Clean Bottom Accent Indicator Line */}

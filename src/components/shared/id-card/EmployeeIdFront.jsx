@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import BarcodeSVG from "react-barcode";
 import siteConfig from "@/config/siteConfig";
 
@@ -69,15 +70,17 @@ export default function EmployeeIdFront({
           {/* Madrasah Logo */}
           <div className="shrink-0 flex items-center justify-center">
             <div
-              className={`w-[42px] h-[42px] rounded-full bg-white p-[2px] shadow-sm border ${
+              className={`rounded-lg bg-white px-1.5 py-0.5 shadow-sm border ${
                 isStaff ? "border-teal-100" : "border-emerald-100"
-              } flex items-center justify-center overflow-hidden`}
+              } flex items-center justify-center`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={siteConfig.assets.logo}
                 alt={`${siteConfig.name.short} Logo`}
-                className="w-full h-full object-contain"
+                width={180}
+                height={128}
+                unoptimized
+                className="h-8 w-auto object-contain"
               />
             </div>
           </div>

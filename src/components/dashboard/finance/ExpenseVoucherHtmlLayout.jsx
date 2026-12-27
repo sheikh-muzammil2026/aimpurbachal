@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import PrintSocialFooter from "@/components/shared/print/PrintSocialFooter";
 import {
   resolveVoucherParty,
@@ -150,16 +151,16 @@ export default function ExpenseVoucherHtmlLayout({
             className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 opacity-[0.04]"
             style={{ filter: "grayscale(100%)" }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={resolvedLogoSrc}
-              alt="Watermark Logo"
-              width={200}
-              height={200}
-              loading="eager"
-              decoding="sync"
-              className="w-[200px] h-[200px] object-contain"
-            />
+            {resolvedLogoSrc && (
+              <Image
+                src={resolvedLogoSrc}
+                alt="Watermark Logo"
+                width={260}
+                height={185}
+                unoptimized
+                className="h-[150px] w-auto object-contain"
+              />
+            )}
           </div>
 
           {/* Main Content Layer */}
@@ -168,18 +169,18 @@ export default function ExpenseVoucherHtmlLayout({
             <div className="space-y-1.5 flex-shrink-0">
               {/* 1. Institutional Header (Strict Grayscale Monochrome) */}
               <div className="flex justify-between items-center relative gap-2 flex-shrink-0 w-full overflow-hidden">
-                <div className="w-14 h-14 rounded-full overflow-hidden flex-shrink-0 relative flex items-center justify-center bg-white">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={resolvedLogoSrc}
-                    alt={institutionNameEn}
-                    width={96}
-                    height={96}
-                    loading="eager"
-                    decoding="sync"
-                    className="w-full h-full object-contain"
-                    style={{ filter: "grayscale(100%)" }}
-                  />
+                <div className="rounded-lg px-1.5 py-1 border border-black flex-shrink-0 flex items-center justify-center bg-white">
+                  {resolvedLogoSrc && (
+                    <Image
+                      src={resolvedLogoSrc}
+                      alt={institutionNameEn}
+                      width={180}
+                      height={128}
+                      unoptimized
+                      className="h-11 w-auto object-contain"
+                      style={{ filter: "grayscale(100%)" }}
+                    />
+                  )}
                 </div>
 
                 <div className="flex-1 text-center min-w-0">

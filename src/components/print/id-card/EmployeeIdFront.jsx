@@ -100,13 +100,13 @@ export default function EmployeeIdFront({
       {/* ================= 1. TOP HEADER SECTION (UNCHANGED) ================= */}
       <div className="w-full border-b-2 border-primary flex items-center justify-center shrink-0">
         {/* লোগোর সেকশন */}
-        <div className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 bg-white relative">
+        <div className="bg-white rounded-lg px-1 py-0.5 flex-shrink-0 flex items-center justify-center">
           <Image
             src={siteConfig.assets.logo}
             alt={`${siteConfig.name.short} Logo`}
-            width={36}
-            height={36}
-            className="w-full h-full object-cover scale-[1.06] rounded-full"
+            width={180}
+            height={128}
+            className="h-8 w-auto object-contain"
           />
         </div>
 

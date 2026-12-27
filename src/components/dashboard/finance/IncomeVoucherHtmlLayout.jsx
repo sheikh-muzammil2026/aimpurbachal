@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import siteConfig from "@/config/siteConfig";
 import PrintSocialFooter from "@/components/shared/print/PrintSocialFooter";
 import {
@@ -115,26 +116,24 @@ function IncomeVoucherA5Copy({
             aria-hidden="true"
             className="pointer-events-none select-none absolute inset-0 flex items-center justify-center z-0"
           >
-            <div
-              className="relative flex items-center justify-center"
-              style={{
-                width: "160px",
-                height: "160px",
-                opacity: 0.04,
-                filter: "grayscale(100%)",
-              }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={resolvedLogoSrc}
-                alt=""
-                width={160}
-                height={160}
-                loading="eager"
-                decoding="sync"
-                className="w-full h-full object-contain"
-              />
-            </div>
+              <div
+                className="relative flex items-center justify-center"
+                style={{
+                  opacity: 0.04,
+                  filter: "grayscale(100%)",
+                }}
+              >
+                {resolvedLogoSrc && (
+                  <Image
+                    src={resolvedLogoSrc}
+                    alt=""
+                    width={220}
+                    height={156}
+                    unoptimized
+                    className="h-[130px] w-auto object-contain"
+                  />
+                )}
+              </div>
           </div>
 
           {/* TOP & BODY CONTENT */}
@@ -147,24 +146,22 @@ function IncomeVoucherA5Copy({
               <div className="flex items-center gap-2.5">
                 {/* Left Grayscale Logo */}
                 <div
-                  className="shrink-0 flex items-center justify-center rounded-full overflow-hidden bg-white"
+                  className="shrink-0 flex items-center justify-center rounded-lg px-1.5 py-1 bg-white"
                   style={{
-                    width: "44px",
-                    height: "44px",
                     border: "1px solid #000000",
                   }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={resolvedLogoSrc}
-                    alt={`${siteConfig.name.short} Logo`}
-                    width={40}
-                    height={40}
-                    loading="eager"
-                    decoding="sync"
-                    className="w-10 h-10 object-contain"
-                    style={{ filter: "grayscale(100%)" }}
-                  />
+                  {resolvedLogoSrc && (
+                    <Image
+                      src={resolvedLogoSrc}
+                      alt={`${siteConfig.name.short} Logo`}
+                      width={180}
+                      height={128}
+                      unoptimized
+                      className="h-9 w-auto object-contain"
+                      style={{ filter: "grayscale(100%)" }}
+                    />
+                  )}
                 </div>
 
                 {/* Centered Institution Name & Address */}

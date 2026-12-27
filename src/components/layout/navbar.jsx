@@ -373,24 +373,23 @@ export default function Navbar({ initialTickerNotices = [] }) {
           className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 lg:gap-6 transition-all duration-300 ${isScrolled ? "h-20" : "h-20 sm:h-24"
             }`}
         >
-          {/* 1. Left: Larger Institutional Emblem */}
+          {/* 1. Left: Institutional Emblem (Matched to Semi-Circle + Banner Logo Ratio) */}
           <Link
             href="/"
             onClick={(e) => handleSubmenuClick(e, "/")}
-            className="flex items-center gap-3 flex-shrink-0 group cursor-pointer"
+            className="flex items-center flex-shrink-0 group cursor-pointer"
           >
-            <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden flex-shrink-0 ring-2 ring-border-soft/80 bg-white shadow-md transition-transform duration-300 group-hover:scale-105">
+            <div className="bg-white rounded-xl px-2 py-1 ring-1 ring-border-soft/80 shadow-md transition-transform duration-300 group-hover:scale-105 flex items-center justify-center">
               <Image
                 src={siteConfig.assets.logo}
                 alt={`${siteConfig.name.short} Logo`}
-                fill
-                sizes="56px"
-                className="object-cover"
+                width={180}
+                height={128}
+                className="h-11 sm:h-14 w-auto object-contain"
                 priority
               />
             </div>
           </Link>
-
           {/* 2. Center: Desktop Navigation Links */}
           <nav
             aria-label="Main Navigation"

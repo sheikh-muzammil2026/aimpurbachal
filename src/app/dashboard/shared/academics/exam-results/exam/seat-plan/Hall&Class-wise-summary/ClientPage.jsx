@@ -2,6 +2,7 @@
 'use client';
 
 import { serverRequest } from "@/lib/serverActionClient";
+import Image from "next/image";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import siteConfig from '@/config/siteConfig';
@@ -440,14 +441,16 @@ export default function SeatPlanSummary() {
                 {/* Header Section (Logo + Banner) */}
                 <div className="flex justify-between items-center border-b-2 border-black pb-2 mb-3">
                     {/* Logo on Start */}
-                    <div className="w-22 h-22 rounded-full overflow-hidden flex-shrink-0 relative flex items-center justify-center">
-                        <img
+                    <div className="bg-white rounded-xl px-2 py-1 ring-1 ring-border-soft/80 flex-shrink-0 flex items-center justify-center">
+                        <Image
                             src={siteConfig.assets.logo}
                             alt={`${siteConfig.name.short} Logo`}
-                            loading="eager"
-                            className="w-full h-full object-cover scale-[1.05] transform-gpu"
+                            width={180}
+                            height={128}
+                            unoptimized
+                            priority
+                            className="h-16 sm:h-20 w-auto object-contain"
                         />
-
                     </div>
 
                     {/* Banner / Institution Info on End */}

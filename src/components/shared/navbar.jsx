@@ -384,13 +384,13 @@ export default function Navbar({ initialTickerNotices = [] }) {
                 onClick={(e) => handleSubmenuClick(e, "/")}
                 className="flex items-center gap-3 flex-shrink-0 group cursor-pointer"
               >
-                <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden flex-shrink-0 ring-2 ring-border-soft/80 bg-white shadow-sm transition-transform duration-200 group-hover:scale-105">
+                <div className="bg-white rounded-xl px-2 py-1 ring-1 ring-border-soft/80 shadow-sm flex-shrink-0 transition-transform duration-200 group-hover:scale-105 flex items-center justify-center">
                   <Image
                     src={siteConfig.assets.logo}
                     alt={`${siteConfig.name.short} Logo`}
-                    fill
-                    sizes="44px"
-                    className="object-cover"
+                    width={180}
+                    height={128}
+                    className="h-10 sm:h-11 w-auto object-contain"
                     priority
                   />
                 </div>

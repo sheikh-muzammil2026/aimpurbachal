@@ -1,6 +1,7 @@
 'use client';
 
 import { serverRequest } from "@/lib/serverActionClient";
+import Image from "next/image";
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Check, Copy } from 'lucide-react';
@@ -215,7 +216,17 @@ function StudentResultSearchContent() {
                         {/* মাদরাসা হেডার */}
                         <div className="text-center border-b-2 border-primary-dark pb-5 mb-6">
                             <div className="flex items-center justify-center gap-3 mb-2">
-                                <img src={siteConfig.assets.logo} alt="Logo" className="w-14 h-14 object-contain" />
+                                <div className="bg-white rounded-xl px-2 py-1 ring-1 ring-border-soft/80 shadow-xs shrink-0 flex items-center justify-center">
+                                    <Image
+                                        src={siteConfig.assets.logo}
+                                        alt={`${siteConfig.name.short} Logo`}
+                                        width={180}
+                                        height={128}
+                                        unoptimized
+                                        priority
+                                        className="h-12 w-auto object-contain"
+                                    />
+                                </div>
                                 <div>
                                     <h1 className="text-xl sm:text-2xl font-black text-primary-dark">{getSiteText(siteConfig.name, language)}</h1>
                                     <p className="text-xs font-semibold text-primary">{getSiteText(siteConfig.address, language)}</p>

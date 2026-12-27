@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { QRCodeSVG } from "qrcode.react";
 import siteConfig from "@/config/siteConfig";
 import {
@@ -543,12 +544,14 @@ export default function BilingualCertificateLayout({
             aria-hidden="true"
             className="pointer-events-none select-none absolute inset-0 z-0 flex items-center justify-center"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src={siteConfig.assets.logo}
               alt=""
               aria-hidden="true"
-              className="w-[240px] h-[240px] rounded-full object-cover opacity-[0.06] mix-blend-multiply"
+              width={320}
+              height={228}
+              unoptimized
+              className="h-[190px] w-auto object-contain opacity-[0.06] mix-blend-multiply"
             />
           </div>
 
@@ -588,17 +591,20 @@ export default function BilingualCertificateLayout({
               {/* Top-Center: Institutional Crest */}
               <div className="col-span-2 flex flex-col items-center justify-center">
                 <div
-                  className="w-[54px] h-[54px] rounded-full p-0 overflow-hidden flex items-center justify-center shadow-xs"
+                  className="bg-white rounded-xl px-2 py-1 flex items-center justify-center shadow-xs"
                   style={{
-                    border: "2px solid #B8860B",
+                    border: "1.5px solid #B8860B",
                     boxShadow: "0 0 0 2px #FDF9F0, 0 0 0 3px #C59B27",
                   }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={siteConfig.assets.logo}
                     alt={`${shortCode} Crest`}
-                    className="w-full h-full object-cover scale-[1.08] rounded-full"
+                    width={180}
+                    height={128}
+                    unoptimized
+                    priority
+                    className="h-12 w-auto object-contain"
                   />
                 </div>
               </div>

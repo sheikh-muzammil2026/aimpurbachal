@@ -57,9 +57,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   logo: {
-    width: 32,
+    width: 44,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 4,
+    objectFit: "contain",
   },
   avatar: {
     width: 52,

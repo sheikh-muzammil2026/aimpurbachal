@@ -38,14 +38,14 @@ export default function Profile() {
 
             {/* Logo + Ethos Pill */}
             <div className="flex flex-col sm:flex-row items-center gap-4 mb-5">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white p-1 shadow-lg ring-2 ring-gold-accent/60 overflow-hidden shrink-0">
+              <div className="bg-white rounded-xl px-3 py-1.5 shadow-lg ring-2 ring-gold-accent/60 shrink-0 flex items-center justify-center">
                 <Image
                   src={siteConfig.assets.logo}
                   alt={hero.nameEn}
-                  width={80}
-                  height={80}
+                  width={180}
+                  height={128}
                   priority
-                  className="w-full h-full object-cover rounded-full"
+                  className="h-14 sm:h-16 w-auto object-contain"
                 />
               </div>
               <div className="text-center sm:text-left">

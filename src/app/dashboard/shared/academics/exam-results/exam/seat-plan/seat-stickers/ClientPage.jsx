@@ -2,6 +2,7 @@
 "use client";
 
 import { serverRequest } from "@/lib/serverActionClient";
+import Image from "next/image";
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
 import { toast } from "react-toastify";
@@ -524,19 +525,14 @@ export default function SeatStickersGeneratorPage() {
                   {/* স্টিকার হেডার */}
                   <div className="flex items-center justify-between gap-1.5 border-b border-emerald-900/10 dark:border-border-soft pb-1.5">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <div className="w-5 h-5 rounded-full overflow-hidden flex-shrink-0 relative flex items-center justify-center bg-white border border-emerald-900/20">
-                        <img
+                      <div className="bg-white rounded-md px-1 py-0.5 flex-shrink-0 flex items-center justify-center border border-emerald-900/20">
+                        <Image
                           src={siteConfig.assets.logo}
                           alt="Logo"
-                          width={20}
-                          height={20}
-                          loading="eager"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            e.currentTarget.onerror = null;
-                            e.currentTarget.src = FALLBACK_AVATAR_DATA_URI;
-                          }}
+                          width={180}
+                          height={128}
+                          unoptimized
+                          className="h-5 w-auto object-contain"
                         />
                       </div>
                       <span className="text-[10px] font-black text-primary-dark dark:text-accent-soft truncate">

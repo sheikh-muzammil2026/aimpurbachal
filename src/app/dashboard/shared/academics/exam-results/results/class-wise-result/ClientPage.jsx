@@ -2087,13 +2087,13 @@ function ClassWiseResultContent({ initialData = null }) {
               )}
 
               <div className="watermark-wrapper absolute inset-0 m-auto flex items-center justify-center pointer-events-none z-0 opacity-[0.06] overflow-hidden">
-                <div className="w-[480px] h-[480px] rounded-full overflow-hidden flex items-center justify-center">
+                <div className="flex items-center justify-center">
                   <Image
                     src={siteConfig.assets.logo}
                     alt="Watermark Logo"
                     width={480}
-                    height={480}
-                    className="w-full h-full object-cover scale-[1.08] transform-gpu"
+                    height={341}
+                    className="h-[320px] w-auto object-contain"
                   />
                 </div>
               </div>
@@ -2103,15 +2103,15 @@ function ClassWiseResultContent({ initialData = null }) {
                   {/* ১. ৩-কলাম হেডার লেআউট (Madrasah Logo, Banner & Info, Grading System Table) */}
                   <div className="mb-3 border-b-2 border-slate-800 dark:border-border-soft pb-2 print-page-break-avoid">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="header-logo-container w-30 h-30 print:w-30 print:h-30 rounded-full overflow-hidden flex-shrink-0 bg-transparent relative flex items-center justify-center -mr-3">
+                      <div className="header-logo-container bg-white rounded-xl px-2 py-1 ring-1 ring-border-soft/80 flex-shrink-0 flex items-center justify-center">
                         <Image
                           src={siteConfig.assets.logo}
                           alt="Institution Logo"
-                          width={120}
-                          height={120}
+                          width={180}
+                          height={128}
                           quality={100}
                           priority
-                          className="w-full h-full object-cover scale-[1.10] transform-gpu"
+                          className="h-20 sm:h-24 print:h-24 w-auto object-contain"
                         />
                       </div>
                       <div className="flex-1 text-center px-1">

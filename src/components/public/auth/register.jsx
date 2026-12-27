@@ -92,13 +92,13 @@ export default function RegisterPage({ onClose }) {
               className="inline-block group focus:outline-none"
               title="হোম পেজে ফিরে যান"
             >
-              <div className="mx-auto w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-white shadow-md border-2 border-primary flex items-center justify-center transition-transform duration-200 group-hover:scale-105 group-hover:shadow-lg">
+              <div className="mx-auto inline-flex items-center justify-center rounded-xl px-3 py-1.5 bg-white shadow-md ring-1 ring-border-soft/80 border border-primary/20 transition-transform duration-200 group-hover:scale-105 group-hover:shadow-lg">
                 <Image
                   src={siteConfig.assets.logo}
                   alt={`${siteConfig.name.short} Logo`}
-                  width={72}
-                  height={72}
-                  className="object-contain rounded-full"
+                  width={180}
+                  height={128}
+                  className="h-14 sm:h-16 w-auto object-contain"
                   priority
                 />
               </div>

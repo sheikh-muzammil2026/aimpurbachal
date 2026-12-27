@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import { MdEmail, MdInstallMobile } from "react-icons/md";
 import { useReactToPrint } from "react-to-print";
 import siteConfig from "@/config/siteConfig";
@@ -610,17 +611,17 @@ export function VoucherHeader({
 
   return (
     <div className={className}>
-      <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center bg-slate-50 border border-gold-accent">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={resolvedLogoSrc}
-          alt={`${siteConfig.name.short} Logo`}
-          width={40}
-          height={40}
-          loading="eager"
-          decoding="sync"
-          className="object-contain w-10 h-10"
-        />
+      <div className="rounded-lg px-1.5 py-1 flex-shrink-0 flex items-center justify-center bg-white border border-gold-accent">
+        {resolvedLogoSrc && (
+          <Image
+            src={resolvedLogoSrc}
+            alt={`${siteConfig.name.short} Logo`}
+            width={180}
+            height={128}
+            unoptimized
+            className="h-9 w-auto object-contain"
+          />
+        )}
       </div>
 
       <div className="flex-1 text-center min-w-0 px-1">
@@ -653,17 +654,17 @@ export function VoucherHeader({
       </div>
 
       {showRightLogo && (
-        <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center bg-slate-50 border border-gold-accent">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={resolvedLogoSrc}
-            alt={`${siteConfig.name.short} Logo`}
-            width={40}
-            height={40}
-            loading="eager"
-            decoding="sync"
-            className="object-contain w-10 h-10"
-          />
+        <div className="rounded-lg px-1.5 py-1 flex-shrink-0 flex items-center justify-center bg-white border border-gold-accent">
+          {resolvedLogoSrc && (
+            <Image
+              src={resolvedLogoSrc}
+              alt={`${siteConfig.name.short} Logo`}
+              width={180}
+              height={128}
+              unoptimized
+              className="h-9 w-auto object-contain"
+            />
+          )}
         </div>
       )}
     </div>

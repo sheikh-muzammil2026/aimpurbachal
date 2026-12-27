@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ShieldCheck,
   ShieldAlert,
@@ -181,12 +182,14 @@ export default function VerifyResultClient({ type, code }) {
         <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div className="bg-primary text-white px-5 py-5 text-center relative">
             <div className="flex flex-col items-center gap-2.5">
-              <div className="w-14 h-14 rounded-full bg-white p-1.5 shadow-md ring-2 ring-white/40 flex items-center justify-center overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+              <div className="inline-flex items-center justify-center bg-white rounded-xl px-2.5 py-1.5 shadow-md ring-1 ring-white/50">
+                <Image
                   src={siteConfig.assets.logo}
                   alt={`${siteConfig.name.short} Logo`}
-                  className="w-full h-full object-contain rounded-full"
+                  width={180}
+                  height={128}
+                  className="h-12 w-auto object-contain"
+                  priority
                 />
               </div>
               <div>

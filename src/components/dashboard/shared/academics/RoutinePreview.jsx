@@ -69,10 +69,10 @@ export default function RoutinePreview({ routine }) {
           <PrintInstitutionalHeader
             bannerSrc={siteConfig.assets.bannerRoutine}
             containerClassName="flex items-center justify-center gap-0 mb-2 border-b-4 border-double border-gray-800 pb-1 pl-2"
-            logoWrapperClassName="w-20 h-20 md:w-28 md:h-28 rounded-full overflow-hidden flex-shrink-0 bg-transparent relative flex items-center justify-center -mr-3"
-            logoWidth={200}
-            logoHeight={200}
-            logoClassName="w-full h-full object-cover scale-[1.05] transform-gpu"
+            logoWrapperClassName="bg-white rounded-xl px-2 py-1 ring-1 ring-border-soft/80 flex-shrink-0 flex items-center justify-center"
+            logoWidth={180}
+            logoHeight={128}
+            logoClassName="h-16 md:h-20 w-auto object-contain"
             bannerWidth={2000}
             bannerHeight={500}
             bannerClassName="w-full h-auto max-h-45 object-fill mx-auto print:max-h-25"

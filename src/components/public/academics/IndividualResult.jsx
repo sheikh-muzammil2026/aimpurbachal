@@ -1810,14 +1810,14 @@ function ResultSheetGeneratorContent({ initialSyllabus = null }) {
                       <div className="w-full h-full flex-1 ms-inner-frame p-2 sm:p-2.5 print:p-2 flex flex-col justify-between box-border relative overflow-hidden">
                         {/* ব্যাকগ্রাউন্ড ওয়াটারমার্ক */}
                         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-0 opacity-[0.05]">
-                          <div className="w-[220px] h-[220px] sm:w-[380px] sm:h-[380px] print:w-[380px] print:h-[380px] rounded-full overflow-hidden flex items-center justify-center">
+                          <div className="flex items-center justify-center">
                             <Image
                               src={siteConfig.assets.logo}
                               alt="Watermark Logo"
                               width={420}
-                              height={420}
+                              height={299}
                               priority
-                              className="w-full h-full object-cover scale-[1.05] transform-gpu"
+                              className="h-[180px] sm:h-[260px] print:h-[260px] w-auto object-contain"
                             />
                           </div>
                         </div>
@@ -1828,10 +1828,10 @@ function ResultSheetGeneratorContent({ initialSyllabus = null }) {
                             <div>
                               <PrintInstitutionalHeader
                                 bannerSrc={siteConfig.assets.bannerRoutine}
-                                logoWrapperClassName="w-14 h-14 sm:w-20 sm:h-20 md:w-28 md:h-28 print:!w-28 print:!h-28 rounded-full overflow-hidden flex-shrink-0 bg-transparent relative flex items-center justify-center -mr-1 sm:-mr-2 print:-mr-2"
-                                logoWidth={200}
-                                logoHeight={200}
-                                logoClassName="w-full h-full object-cover scale-[1.08] transform-gpu"
+                                logoWrapperClassName="bg-white rounded-xl px-2 py-1 ring-1 ring-border-soft/80 flex-shrink-0 flex items-center justify-center"
+                                logoWidth={180}
+                                logoHeight={128}
+                                logoClassName="h-12 sm:h-16 md:h-20 print:!h-20 w-auto object-contain"
                                 bannerWidth={1000}
                                 bannerHeight={400}
                                 bannerClassName="w-full h-auto max-h-18 sm:max-h-24 md:max-h-32 object-contain sm:object-fill mx-auto print:max-h-32 print:object-fill"
@@ -2311,14 +2311,14 @@ function ResultSheetGeneratorContent({ initialSyllabus = null }) {
                     <div className="w-full h-full flex-1 border border-gold-accent p-2 sm:p-2.5 print:p-2 flex flex-col justify-between box-border relative overflow-hidden">
                       {/* ব্যাকগ্রাউন্ড ওয়াটারমার্ক */}
                       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-0 opacity-[0.05]">
-                        <div className="w-[220px] h-[220px] sm:w-[380px] sm:h-[380px] print:w-[380px] print:h-[380px] rounded-full overflow-hidden flex items-center justify-center">
+                        <div className="flex items-center justify-center">
                           <Image
                             src={siteConfig.assets.logo}
                             alt="Watermark Logo"
                             width={420}
-                            height={420}
+                            height={299}
                             priority
-                            className="w-full h-full object-cover scale-[1.05] transform-gpu"
+                            className="h-[180px] sm:h-[260px] print:h-[260px] w-auto object-contain"
                           />
                         </div>
                       </div>
@@ -2329,10 +2329,10 @@ function ResultSheetGeneratorContent({ initialSyllabus = null }) {
                           <div>
                             <PrintInstitutionalHeader
                               bannerSrc={siteConfig.assets.bannerRoutine}
-                              logoWrapperClassName="w-14 h-14 sm:w-20 sm:h-20 md:w-28 md:h-28 print:!w-28 print:!h-28 rounded-full overflow-hidden flex-shrink-0 bg-transparent relative flex items-center justify-center -mr-1 sm:-mr-2 print:-mr-2"
-                              logoWidth={200}
-                              logoHeight={200}
-                              logoClassName="w-full h-full object-cover scale-[1.08] transform-gpu"
+                              logoWrapperClassName="bg-white rounded-xl px-2 py-1 ring-1 ring-border-soft/80 flex-shrink-0 flex items-center justify-center"
+                              logoWidth={180}
+                              logoHeight={128}
+                              logoClassName="h-12 sm:h-16 md:h-20 print:!h-20 w-auto object-contain"
                               bannerWidth={1000}
                               bannerHeight={400}
                               bannerClassName="w-full h-auto max-h-18 sm:max-h-24 md:max-h-32 object-contain sm:object-fill mx-auto print:max-h-32 print:object-fill"

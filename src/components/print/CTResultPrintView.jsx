@@ -193,13 +193,13 @@ const CTResultPrintView = forwardRef(function CTResultPrintView(
     >
       {/* ওয়াটারমার্ক লোগো */}
       <div className="ct-watermark-wrapper absolute inset-0 m-auto flex items-center justify-center pointer-events-none z-0 opacity-[0.05] overflow-hidden">
-        <div className="w-[420px] h-[420px] rounded-full overflow-hidden flex items-center justify-center">
+        <div className="flex items-center justify-center">
           <Image
             src={siteConfig.assets.logo}
             alt="Watermark Logo"
             width={420}
-            height={420}
-            className="w-full h-full object-cover scale-[1.08] transform-gpu"
+            height={299}
+            className="h-[280px] w-auto object-contain"
           />
         </div>
       </div>
@@ -209,15 +209,15 @@ const CTResultPrintView = forwardRef(function CTResultPrintView(
         <div className="mb-2.5 border-b-2 border-slate-800 pb-2 ct-print-page-break-avoid">
           <div className="flex items-center justify-between gap-2">
             {/* বামে মাদ্রাসার লোগো */}
-            <div className="w-24 h-24 rounded-full overflow-hidden flex-shrink-0 bg-transparent relative flex items-center justify-center -mr-2">
+            <div className="bg-white rounded-xl px-2 py-1 ring-1 ring-border-soft/80 flex-shrink-0 flex items-center justify-center">
               <Image
                 src={siteConfig.assets.logo}
                 alt="Institution Logo"
-                width={96}
-                height={96}
+                width={180}
+                height={128}
                 quality={100}
                 priority
-                className="w-full h-full object-cover scale-[1.08] transform-gpu"
+                className="h-18 w-auto object-contain"
               />
             </div>
 

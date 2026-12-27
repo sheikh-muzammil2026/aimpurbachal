@@ -1,6 +1,7 @@
 "use client";
 
 import { serverRequest } from "@/lib/serverActionClient";
+import Image from "next/image";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { useReactToPrint } from "react-to-print";
@@ -268,11 +269,13 @@ export default function PortalAdmitCardPage({
             <div className="w-full flex-1 border-[4px] border-double border-gold-accent p-3 flex flex-col justify-between relative bg-white overflow-hidden">
               {/* Background Watermark */}
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0 opacity-[0.06]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={siteConfig.assets.logo}
                   alt="Watermark"
-                  className="w-52 h-52 object-contain"
+                  width={320}
+                  height={228}
+                  unoptimized
+                  className="h-44 w-auto object-contain"
                 />
               </div>
 

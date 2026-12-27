@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { QRCodeSVG } from "qrcode.react";
 import siteConfig from "@/config/siteConfig";
 import { PrincipalSignature } from "@/components/shared/print/PrintSignatures";
@@ -406,11 +407,13 @@ export default function BilingualCertificateLayout({
             aria-hidden="true"
             className="pointer-events-none select-none absolute inset-0 flex items-center justify-center z-0"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src={siteConfig.assets.logo}
               alt=""
-              className="w-[220px] h-[220px] object-contain"
+              width={320}
+              height={228}
+              unoptimized
+              className="h-[180px] w-auto object-contain"
               style={{ opacity: 0.045 }}
             />
           </div>
@@ -450,17 +453,20 @@ export default function BilingualCertificateLayout({
             {/* Top-Center: Institutional Crest + Ornate Cartouche Banner */}
             <div className="col-span-4 flex flex-col items-center text-center -mt-1">
               <div
-                className="w-[54px] h-[54px] rounded-full p-1 flex items-center justify-center bg-white shadow-xs"
+                className="rounded-xl px-2 py-1 flex items-center justify-center bg-white shadow-xs"
                 style={{
-                  border: "2px solid #B8860B",
+                  border: "1.5px solid #B8860B",
                   boxShadow: "0 0 0 2px #FDF9F0, 0 0 0 3px #C59B27",
                 }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={siteConfig.assets.logo}
                   alt={`${siteConfig.name.short} Crest`}
-                  className="w-full h-full object-contain rounded-full"
+                  width={180}
+                  height={128}
+                  unoptimized
+                  priority
+                  className="h-12 w-auto object-contain"
                 />
               </div>
 

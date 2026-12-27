@@ -60,19 +60,21 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   logoWrapper: {
-    width: 80, // w-20 (20 * 4 = 80)
-    height: 80, // h-20 (20 * 4 = 80)
-    borderRadius: 40, // rounded-full (80 / 2 = 40)
-    overflow: "hidden", // overflow-hidden
-    alignItems: "center", // flex items-center
-    justifyContent: "center", // justify-center
-    marginRight: -12, // -mr-3 (-3 * 4 = -12)
-    flexShrink: 0, // flex-shrink-0
+    width: 96,
+    height: 70,
+    borderRadius: 8,
+    backgroundColor: "#ffffff",
+    paddingHorizontal: 4,
+    paddingVertical: 3,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 4,
+    flexShrink: 0,
   },
   logoImage: {
-    width: 84, // scale-[1.05] (80 * 1.05 = 84)
-    height: 84,
-    objectFit: "cover", // object-cover
+    width: 88,
+    height: 62,
+    objectFit: "contain",
   },
   bannerWrapper: {
     flex: 1, // flex-grow

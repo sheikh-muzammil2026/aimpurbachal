@@ -146,14 +146,14 @@ export default function AdvanceSlipHtmlLayout({
             aria-hidden="true"
             className="pointer-events-none select-none absolute inset-0 flex items-center justify-center z-0"
           >
-            <div className="relative w-[170px] h-[170px] opacity-[0.07]">
+            <div className="flex items-center justify-center opacity-[0.07]">
               <Image
                 src={logoSrc}
                 alt=""
-                fill
-                sizes="170px"
+                width={220}
+                height={156}
                 unoptimized
-                className="object-contain"
+                className="h-[135px] w-auto object-contain"
               />
             </div>
           </div>

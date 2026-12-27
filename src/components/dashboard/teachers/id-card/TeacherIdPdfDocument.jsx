@@ -68,17 +68,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   logoBadge: {
-    width: 32,
+    width: 42,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 5,
     backgroundColor: siteConfig.pdfTheme.white,
-    padding: 1,
+    paddingHorizontal: 3,
+    paddingVertical: 2,
     alignItems: "center",
     justifyContent: "center",
   },
   logoImg: {
-    width: 28,
-    height: 28,
+    width: 36,
+    height: 26,
     objectFit: "contain",
   },
   headerTitles: {

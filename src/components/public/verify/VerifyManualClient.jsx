@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   ShieldCheck,
@@ -86,12 +87,14 @@ export default function VerifyManualClient() {
         <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
           {/* Header */}
           <div className="bg-primary text-white px-6 py-6 text-center">
-            <div className="w-14 h-14 rounded-full bg-white p-1.5 shadow-md ring-2 ring-white/40 flex items-center justify-center mx-auto mb-3 overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+            <div className="inline-flex items-center justify-center bg-white rounded-xl px-2.5 py-1.5 shadow-md ring-1 ring-white/50 mx-auto mb-3">
+              <Image
                 src={siteConfig.assets.logo}
                 alt={`${siteConfig.name.short} Logo`}
-                className="w-full h-full object-contain rounded-full"
+                width={180}
+                height={128}
+                className="h-12 w-auto object-contain"
+                priority
               />
             </div>
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-100">

@@ -67,14 +67,16 @@ export default function CalendarPage() {
             <header className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center border-b-2 border-emerald-800 pb-4">
                 {/* Left Logo */}
                 <div className="md:col-span-2 flex justify-center">
-                    <Image
-                        src={siteConfig.assets.logo}
-                        alt={`${siteConfig.name.short} Logo`}
-                        width={120}
-                        height={120}
-                        priority
-                        className="object-contain"
-                    />
+                    <div className="bg-white rounded-xl px-2.5 py-1.5 ring-1 ring-border-soft/80 shadow-xs inline-flex items-center justify-center">
+                        <Image
+                            src={siteConfig.assets.logo}
+                            alt={`${siteConfig.name.short} Logo`}
+                            width={180}
+                            height={128}
+                            priority
+                            className="h-16 sm:h-20 w-auto object-contain"
+                        />
+                    </div>
                 </div>
 
                 {/* Center Banner */}

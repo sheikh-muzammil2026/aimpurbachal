@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useRef } from "react";
+import Image from "next/image";
 import { Printer, X } from "lucide-react";
 import siteConfig from "@/config/siteConfig";
 import PrintSocialFooter from "@/components/print/PrintSocialFooter";
@@ -164,15 +165,13 @@ export function ShopVoucherA5Sheet({ voucher }) {
               className="pointer-events-none select-none absolute inset-0 flex items-center justify-center z-0"
               style={{ opacity: 0.04, filter: "grayscale(100%)" }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={resolvedLogoSrc}
                 alt=""
-                width={170}
-                height={170}
-                loading="eager"
-                decoding="sync"
-                className="w-[170px] h-[170px] object-contain"
+                width={220}
+                height={156}
+                unoptimized
+                className="h-[130px] w-auto object-contain"
               />
             </div>
           )}
@@ -187,22 +186,18 @@ export function ShopVoucherA5Sheet({ voucher }) {
               <div className="flex items-center gap-2.5">
                 {resolvedLogoSrc && (
                   <div
-                    className="shrink-0 flex items-center justify-center rounded-full overflow-hidden bg-white"
+                    className="shrink-0 flex items-center justify-center rounded-lg px-1.5 py-1 bg-white"
                     style={{
-                      width: "40px",
-                      height: "40px",
                       border: "1px solid #000000",
                     }}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <Image
                       src={resolvedLogoSrc}
                       alt="Logo"
-                      width={36}
-                      height={36}
-                      loading="eager"
-                      decoding="sync"
-                      className="w-9 h-9 object-contain"
+                      width={180}
+                      height={128}
+                      unoptimized
+                      className="h-9 w-auto object-contain"
                       style={{ filter: "grayscale(100%)" }}
                     />
                   </div>

@@ -826,14 +826,14 @@ export default function Sidebar({ initialUser = null }) {
             href="/"
             className="group flex items-center gap-2.5 focus:outline-none"
           >
-            <div className="relative w-10 h-10 rounded-full border border-border-soft p-0.5 flex-shrink-0 flex items-center justify-center bg-white shadow-sm overflow-hidden">
+            <div className="bg-white rounded-lg px-1.5 py-1 ring-1 ring-border-soft/80 flex-shrink-0 flex items-center justify-center shadow-sm">
               <Image
                 src={siteConfig.assets.logo}
                 alt={`${siteConfig.name.short} Logo`}
-                width={40}
-                height={40}
-                sizes="40px"
-                className="w-full h-full object-contain rounded-full"
+                width={180}
+                height={128}
+                className="h-9 w-auto object-contain"
+                priority
               />
             </div>
             <div>

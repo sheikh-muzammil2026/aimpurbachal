@@ -103,16 +103,14 @@ export default function Footer() {
           {/* ১. প্রতিষ্ঠান পরিচিতি ও লোগো সেকশন (৪ কলাম) */}
           <div className="lg:col-span-4 space-y-5">
             <Link href="/" className="inline-flex items-center gap-3.5 group">
-              <div className="relative w-12 h-12 rounded-full p-[2px] ring-2 ring-border-soft/80 shadow-md flex-shrink-0 bg-white">
-                <div className="relative w-full h-full rounded-full overflow-hidden">
-                  <Image
-                    src={siteConfig.assets.logo}
-                    alt={`${siteConfig.name.short} Logo`}
-                    fill
-                    sizes="48px"
-                    className="object-cover scale-[1.10] rounded-full"
-                  />
-                </div>
+              <div className="bg-white rounded-xl px-2 py-1 ring-1 ring-border-soft/80 shadow-md flex-shrink-0 flex items-center justify-center">
+                <Image
+                  src={siteConfig.assets.logo}
+                  alt={`${siteConfig.name.short} Logo`}
+                  width={180}
+                  height={128}
+                  className="h-11 sm:h-12 w-auto object-contain"
+                />
               </div>
               <div className="flex flex-col">
                 <span className="font-black text-[15px] text-white tracking-wide leading-tight font-ubuntu">

@@ -337,10 +337,10 @@ export default function MonthlyReport({
           <PrintInstitutionalHeader
             bannerSrc={siteConfig.assets.bannerRoutine}
             containerClassName="flex items-center justify-between gap-2 border-b-2 border-gold-accent pb-2"
-            logoWrapperClassName="w-20 h-20 md:w-45 md:h-45 print:!w-36 print:!h-36 rounded-full overflow-hidden flex-shrink-0 bg-transparent relative flex items-center justify-center -mr-3"
-            logoWidth={200}
-            logoHeight={200}
-            logoClassName="w-full h-full object-cover scale-[1.08] transform-gpu"
+            logoWrapperClassName="bg-white rounded-xl px-2.5 py-1.5 ring-1 ring-border-soft/80 flex-shrink-0 flex items-center justify-center"
+            logoWidth={180}
+            logoHeight={128}
+            logoClassName="h-16 md:h-24 print:!h-20 w-auto object-contain"
             bannerWidth={1000}
             bannerHeight={400}
             bannerClassName="w-full h-auto max-h-45 object-fill mx-auto print:max-h-45"
