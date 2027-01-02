@@ -22,10 +22,16 @@ const PAYMENT_METHOD_BN = {
   "Mobile Banking": "মোবাইল ব্যাংকিং",
 };
 
-// Strict Black & White (Ink-Friendly Monochrome) Full A5 Portrait Voucher Copy (148mm × 210mm)
-function IncomeVoucherA5Copy({
+const VOUCHER_COPIES = {
+  student: { key: "student", label: "স্টুডেন্ট / দাতা কপি" },
+  office: { key: "office", label: "অফিস কপি" },
+};
+
+// Compact Black & White 1/3 A4 Portrait Voucher Copy (210mm × 98mm)
+function IncomeVoucherThirdA4Copy({
   tx,
-  copyType, // "office" | "client"
+  copyKey,
+  copyLabel,
   formatBanglaNumber,
   parsePayerName,
 }) {
@@ -33,9 +39,6 @@ function IncomeVoucherA5Copy({
     tx,
     parsePayerName,
   );
-
-  const isOffice = copyType === "office";
-  const copyBadgeText = isOffice ? "অফিস কপি" : "স্টুডেন্ট / দাতা কপি";
 
   const rawItems =
     Array.isArray(tx.items) && tx.items.length > 0 ? tx.items : [];
@@ -79,23 +82,31 @@ function IncomeVoucherA5Copy({
   return (
     <section
       lang="bn"
-      className={`income-voucher-a5-page ${
-        isOffice
-          ? "income-voucher-a5-page--office print:break-after-page"
-          : "income-voucher-a5-page--client print:break-after-auto"
-      } font-bornomala relative bg-white text-black box-border w-[148mm] max-w-full min-h-[210mm] p-[8mm] border border-neutral-300 shadow-sm print:border-0 print:shadow-none print:p-0 print:w-full print:min-h-[193mm] print:h-[193mm] flex flex-col`}
+      data-voucher-copy={copyKey}
+      className="income-voucher-single-copy font-bornomala relative bg-white text-black box-border w-[210mm] max-w-full h-[98mm] min-h-[98mm] max-h-[98mm] overflow-hidden border border-neutral-300 shadow-sm print:border-0 print:shadow-none"
       style={{
         fontFamily: VOUCHER_FONT_FAMILY,
         color: "#000000",
         backgroundColor: "#ffffff",
-        pageBreakAfter: isOffice ? "always" : "auto",
-        breakAfter: isOffice ? "page" : "auto",
+        padding: 0,
+        borderBottom: "1px dashed #999999",
+        pageBreakInside: "avoid",
+        breakInside: "avoid",
+        WebkitPrintColorAdjust: "exact",
+        printColorAdjust: "exact",
       }}
     >
-      {/* Crisp Double Black Border Frame */}
+      {/* Rotated Inner Voucher Frame: 90mm × 198mm rotated 90° CW -> Header on RIGHT, Footer on LEFT */}
       <div
-        className="relative w-full flex-1 flex flex-col overflow-hidden bg-white"
+        className="flex flex-col overflow-hidden bg-white"
         style={{
+          position: "absolute",
+          top: "50%",
+          left: "50%",
+          width: "90mm",
+          height: "198mm",
+          transform: "translate(-50%, -50%) rotate(90deg)",
+          transformOrigin: "center center",
           border: "1.5px solid #000000",
           padding: "2px",
           boxSizing: "border-box",
@@ -106,7 +117,7 @@ function IncomeVoucherA5Copy({
           className="relative flex-1 flex flex-col justify-between overflow-hidden bg-white"
           style={{
             border: "0.75px solid #000000",
-            padding: "4mm 4.5mm",
+            padding: "2.5mm 4mm",
             boxSizing: "border-box",
             backgroundColor: "#ffffff",
           }}
@@ -116,72 +127,69 @@ function IncomeVoucherA5Copy({
             aria-hidden="true"
             className="pointer-events-none select-none absolute inset-0 flex items-center justify-center z-0"
           >
-              <div
-                className="relative flex items-center justify-center"
-                style={{
-                  opacity: 0.04,
-                  filter: "grayscale(100%)",
-                }}
-              >
-                {resolvedLogoSrc && (
-                  <Image
-                    src={resolvedLogoSrc}
-                    alt=""
-                    width={220}
-                    height={156}
-                    unoptimized
-                    className="h-[130px] w-auto object-contain"
-                  />
-                )}
-              </div>
+            <div
+              className="relative flex items-center justify-center"
+              style={{
+                opacity: 0.035,
+                filter: "grayscale(100%)",
+              }}
+            >
+              {resolvedLogoSrc && (
+                <Image
+                  src={resolvedLogoSrc}
+                  alt=""
+                  width={160}
+                  height={112}
+                  unoptimized
+                  className="h-[88px] w-auto object-contain"
+                />
+              )}
+            </div>
           </div>
 
           {/* TOP & BODY CONTENT */}
           <div className="relative z-10 flex flex-col min-w-0">
-            {/* Institutional Header */}
+            {/* Compact Institutional Header (becomes RIGHT edge after 90° CW rotation) */}
             <header
-              className="pb-2 mb-2.5"
-              style={{ borderBottom: "1.5px solid #000000" }}
+              className="flex flex-col items-center gap-1 pb-1.5 mb-2"
+              style={{ borderBottom: "1px solid #000000" }}
             >
-              <div className="flex items-center gap-2.5">
-                {/* Left Grayscale Logo */}
+              {/* Logo + Institution Name & Address */}
+              <div className="flex items-center gap-1.5 w-full">
                 <div
-                  className="shrink-0 flex items-center justify-center rounded-lg px-1.5 py-1 bg-white"
-                  style={{
-                    border: "1px solid #000000",
-                  }}
+                  className="shrink-0 flex items-center justify-center rounded px-1 py-0.5 bg-white"
+                  style={{ border: "1px solid #000000" }}
                 >
                   {resolvedLogoSrc && (
                     <Image
                       src={resolvedLogoSrc}
                       alt={`${siteConfig.name.short} Logo`}
-                      width={180}
-                      height={128}
+                      width={120}
+                      height={84}
                       unoptimized
-                      className="h-9 w-auto object-contain"
+                      className="h-7 w-auto object-contain"
                       style={{ filter: "grayscale(100%)" }}
                     />
                   )}
                 </div>
 
-                {/* Centered Institution Name & Address */}
-                <div className="flex-1 min-w-0 text-center">
+                <div className="flex-1 min-w-0 text-center leading-tight">
                   <h1
                     className="font-bold leading-snug"
-                    style={{ fontSize: "15px", color: "#000000" }}
+                    style={{ fontSize: "11px", color: "#000000", lineHeight: 1.2 }}
                   >
                     {institutionNameBn}
                   </h1>
                   <p
                     className="leading-snug mt-0.5"
-                    style={{ fontSize: "9px", color: "#333333" }}
+                    style={{ fontSize: "7px", color: "#333333", lineHeight: 1.2 }}
                   >
                     {addressBn}
                   </p>
                   {fundLabel ? (
                     <p
                       className="font-semibold leading-tight mt-0.5"
-                      style={{ fontSize: "9px", color: "#000000" }}
+                      style={{ fontSize: "7px", color: "#000000", lineHeight: 1.2 }}
                     >
                       {fundLabel}
                     </p>
@@ -189,17 +197,18 @@ function IncomeVoucherA5Copy({
                 </div>
               </div>
 
-              {/* Strict B&W Receipt Title & Copy Badge Row (White fill + Crisp Black Border) */}
-              <div className="flex items-center justify-between gap-2 mt-2">
+              {/* Title & Copy Badge Row */}
+              <div className="flex items-center justify-between w-full gap-1 mt-0.5">
                 <span
                   className="font-bold whitespace-nowrap"
                   style={{
-                    fontSize: "10.5px",
+                    fontSize: "8.5px",
                     color: "#000000",
                     backgroundColor: "#ffffff",
                     border: "1.25px solid #000000",
-                    borderRadius: "3px",
-                    padding: "2px 10px",
+                    borderRadius: "2px",
+                    padding: "1px 7px",
+                    lineHeight: 1.25,
                   }}
                 >
                   আদায় রসিদ
@@ -207,33 +216,34 @@ function IncomeVoucherA5Copy({
                 <span
                   className="font-bold whitespace-nowrap"
                   style={{
-                    fontSize: "10px",
+                    fontSize: "8px",
                     color: "#000000",
                     backgroundColor: "#ffffff",
-                    border: "1px solid #000000",
-                    borderRadius: "3px",
-                    padding: "2px 9px",
+                    border: "0.75px solid #000000",
+                    borderRadius: "2px",
+                    padding: "0.5px 6px",
+                    lineHeight: 1.25,
                   }}
                 >
-                  {copyBadgeText}
+                  {copyLabel}
                 </span>
               </div>
             </header>
 
-            {/* Clean 2-Column × 3-Row Metadata Box */}
+            {/* Compact Metadata Box */}
             <section
-              className="mb-3"
+              className="mb-2"
               style={{
-                border: "1px solid #000000",
+                border: "0.75px solid #000000",
                 backgroundColor: "#ffffff",
-                padding: "5px 8px",
-                fontSize: "10.5px",
+                padding: "4px 6px",
+                fontSize: "8.5px",
+                lineHeight: 1.35,
               }}
             >
-              {/* Row 1: রসিদ নং | তারিখ */}
               <div
-                className="grid grid-cols-2 gap-2 pb-1 mb-1"
-                style={{ borderBottom: "0.75px dotted #555555" }}
+                className="flex items-center justify-between gap-2 pb-1 mb-1"
+                style={{ borderBottom: "0.5px dotted #666666" }}
               >
                 <div className="truncate">
                   <span style={{ color: "#333333" }}>রসিদ নং: </span>
@@ -249,16 +259,15 @@ function IncomeVoucherA5Copy({
                 </div>
               </div>
 
-              {/* Row 2: নাম | মাস */}
               <div
-                className="grid grid-cols-12 gap-2 pb-1 mb-1"
-                style={{ borderBottom: "0.75px dotted #555555" }}
+                className="flex items-center justify-between gap-2 pb-1 mb-1"
+                style={{ borderBottom: "0.5px dotted #666666" }}
               >
-                <div className="col-span-8 truncate">
+                <div className="truncate">
                   <span style={{ color: "#333333" }}>নাম: </span>
                   <span className="font-bold text-black">{displayName}</span>
                 </div>
-                <div className="col-span-4 text-right truncate">
+                <div className="text-right truncate">
                   <span style={{ color: "#333333" }}>মাস: </span>
                   <span className="font-bold text-black">
                     {formatBanglaNumber(tx.month || "—")}
@@ -266,15 +275,14 @@ function IncomeVoucherA5Copy({
                 </div>
               </div>
 
-              {/* Row 3: আইডি ও শ্রেণি (or ধরন) | মাধ্যম */}
-              <div className="grid grid-cols-12 gap-2 items-baseline">
-                <div className="col-span-8 truncate">
+              <div className="flex items-center justify-between gap-2">
+                <div className="truncate">
                   <span style={{ color: "#333333" }}>
-                    {isStudent ? "আইডি ও শ্রেণি: " : "ধরন: "}
+                    {isStudent ? "আইডি/শ্রেণি: " : "ধরন: "}
                   </span>
                   <span className="font-bold text-black">{subInfo}</span>
                 </div>
-                <div className="col-span-4 text-right truncate">
+                <div className="text-right truncate">
                   <span style={{ color: "#333333" }}>মাধ্যম: </span>
                   <span className="font-bold text-black">
                     {paymentMethodLabel}
@@ -283,13 +291,14 @@ function IncomeVoucherA5Copy({
               </div>
             </section>
 
-            {/* Fee Items Table (Pure White Background, Crisp Black Borders) */}
+            {/* Compact Fee Items Table */}
             <section className="w-full min-w-0">
               <table
                 className="w-full table-fixed border-collapse bg-white"
                 style={{
-                  fontSize: "10.5px",
-                  border: "1px solid #000000",
+                  fontSize: "8.5px",
+                  lineHeight: 1.2,
+                  border: "0.75px solid #000000",
                   color: "#000000",
                   backgroundColor: "#ffffff",
                 }}
@@ -300,16 +309,15 @@ function IncomeVoucherA5Copy({
                     style={{
                       backgroundColor: "#ffffff",
                       color: "#000000",
-                      borderBottom: "1.5px solid #000000",
                     }}
                   >
                     <th
                       className="text-center font-bold"
                       style={{
-                        width: "11%",
+                        width: "8%",
                         border: "0.75px solid #000000",
-                        borderBottom: "1.5px solid #000000",
-                        padding: "4px 4px",
+                        borderBottom: "1px solid #000000",
+                        padding: "2px 3px",
                       }}
                     >
                       ক্র.
@@ -317,10 +325,10 @@ function IncomeVoucherA5Copy({
                     <th
                       className="text-left font-bold"
                       style={{
-                        width: "61%",
+                        width: "67%",
                         border: "0.75px solid #000000",
-                        borderBottom: "1.5px solid #000000",
-                        padding: "4px 6px",
+                        borderBottom: "1px solid #000000",
+                        padding: "2px 5px",
                       }}
                     >
                       আয়ের খাত ও বিবরণ
@@ -328,10 +336,10 @@ function IncomeVoucherA5Copy({
                     <th
                       className="text-right font-bold"
                       style={{
-                        width: "28%",
+                        width: "25%",
                         border: "0.75px solid #000000",
-                        borderBottom: "1.5px solid #000000",
-                        padding: "4px 6px",
+                        borderBottom: "1px solid #000000",
+                        padding: "2px 5px",
                       }}
                     >
                       টাকা
@@ -345,7 +353,7 @@ function IncomeVoucherA5Copy({
                         className="text-center align-top"
                         style={{
                           border: "0.75px solid #000000",
-                          padding: "4px 4px",
+                          padding: "1.5px 3px",
                         }}
                       >
                         {formatBanglaNumber(index + 1)}
@@ -354,7 +362,7 @@ function IncomeVoucherA5Copy({
                         className="font-semibold break-words align-top"
                         style={{
                           border: "0.75px solid #000000",
-                          padding: "4px 6px",
+                          padding: "1.5px 5px",
                         }}
                       >
                         {item.head}
@@ -363,7 +371,7 @@ function IncomeVoucherA5Copy({
                         className="text-right font-bold whitespace-nowrap align-top"
                         style={{
                           border: "0.75px solid #000000",
-                          padding: "4px 6px",
+                          padding: "1.5px 5px",
                         }}
                       >
                         ৳ {formatAmt(item.amount)}
@@ -372,55 +380,33 @@ function IncomeVoucherA5Copy({
                   ))}
 
                   {discount > 0 && (
-                    <>
-                      <tr>
-                        <td
-                          colSpan="2"
-                          className="text-right font-semibold"
-                          style={{
-                            border: "0.75px solid #000000",
-                            padding: "3.5px 6px",
-                            color: "#333333",
-                          }}
-                        >
-                          মোট:
-                        </td>
-                        <td
-                          className="text-right font-bold whitespace-nowrap"
-                          style={{
-                            border: "0.75px solid #000000",
-                            padding: "3.5px 6px",
-                          }}
-                        >
-                          ৳ {formatAmt(originalTotal)}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td
-                          colSpan="2"
-                          className="text-right font-semibold"
-                          style={{
-                            border: "0.75px solid #000000",
-                            padding: "3.5px 6px",
-                            color: "#333333",
-                          }}
-                        >
-                          ছাড় / ডিসকাউন্ট:
-                        </td>
-                        <td
-                          className="text-right font-bold whitespace-nowrap"
-                          style={{
-                            border: "0.75px solid #000000",
-                            padding: "3.5px 6px",
-                          }}
-                        >
-                          - ৳ {formatAmt(discount)}
-                        </td>
-                      </tr>
-                    </>
+                    <tr>
+                      <td
+                        colSpan="2"
+                        className="text-right font-semibold"
+                        style={{
+                          border: "0.75px solid #000000",
+                          padding: "1.5px 5px",
+                          color: "#333333",
+                        }}
+                      >
+                        মোট: ৳ {formatAmt(originalTotal)} | ছাড় / ডিসকাউন্ট: - ৳{" "}
+                        {formatAmt(discount)}
+                      </td>
+                      <td
+                        className="text-right font-bold whitespace-nowrap"
+                        style={{
+                          border: "0.75px solid #000000",
+                          padding: "1.5px 5px",
+                          color: "#333333",
+                        }}
+                      >
+                        - ৳ {formatAmt(discount)}
+                      </td>
+                    </tr>
                   )}
 
-                  {/* Bold Net Total Row (White Background + Crisp Double Top Border) */}
+                  {/* Net Total Row */}
                   <tr
                     className="font-bold"
                     style={{
@@ -432,10 +418,10 @@ function IncomeVoucherA5Copy({
                       colSpan="2"
                       className="text-right font-bold"
                       style={{
-                        border: "1px solid #000000",
-                        borderTop: "1.5px solid #000000",
-                        padding: "5px 6px",
-                        fontSize: "11px",
+                        border: "0.75px solid #000000",
+                        borderTop: "1.25px solid #000000",
+                        padding: "2px 5px",
+                        fontSize: "9px",
                       }}
                     >
                       সর্বমোট আদায়কৃত টাকা:
@@ -443,10 +429,10 @@ function IncomeVoucherA5Copy({
                     <td
                       className="text-right font-bold whitespace-nowrap"
                       style={{
-                        border: "1px solid #000000",
-                        borderTop: "1.5px solid #000000",
-                        padding: "5px 6px",
-                        fontSize: "11px",
+                        border: "0.75px solid #000000",
+                        borderTop: "1.25px solid #000000",
+                        padding: "2px 5px",
+                        fontSize: "9px",
                       }}
                     >
                       ৳ {formatAmt(grandTotal)}
@@ -458,15 +444,16 @@ function IncomeVoucherA5Copy({
           </div>
 
           {/* BOTTOM SECTION: Amount in Words + Signatures + Monochrome Footer */}
-          <div className="relative z-10 mt-auto pt-3 flex flex-col">
+          <div className="relative z-10 mt-auto pt-1 flex flex-col">
             {/* Amount in Words (কথায়) */}
             <div
-              className="leading-snug"
+              className="truncate"
               style={{
-                fontSize: "10px",
+                fontSize: "8px",
+                lineHeight: 1.25,
                 color: "#000000",
-                border: "1px solid #000000",
-                padding: "4px 7px",
+                border: "0.75px solid #000000",
+                padding: "2px 6px",
                 backgroundColor: "#ffffff",
               }}
             >
@@ -484,18 +471,18 @@ function IncomeVoucherA5Copy({
 
             {/* Two Crisp Black Signature Lines */}
             <div
-              className="grid grid-cols-2 gap-10 text-center font-bold"
+              className="grid grid-cols-2 gap-12 text-center font-bold"
               style={{
-                paddingTop: "32px",
-                paddingBottom: "8px",
-                fontSize: "10px",
+                paddingTop: "14px",
+                paddingBottom: "3px",
+                fontSize: "8px",
                 color: "#000000",
               }}
             >
               <div className="flex flex-col items-center">
                 <div
-                  className="w-full pt-1 leading-tight"
-                  style={{ borderTop: "1px solid #000000" }}
+                  className="w-full pt-0.5 leading-tight"
+                  style={{ borderTop: "0.75px solid #000000" }}
                 >
                   আদায়কারীর স্বাক্ষর
                 </div>
@@ -503,8 +490,8 @@ function IncomeVoucherA5Copy({
 
               <div className="flex flex-col items-center">
                 <div
-                  className="w-full pt-1 leading-tight"
-                  style={{ borderTop: "1px solid #000000" }}
+                  className="w-full pt-0.5 leading-tight"
+                  style={{ borderTop: "0.75px solid #000000" }}
                 >
                   অফিস সিল / অনুমোদন
                 </div>
@@ -514,8 +501,8 @@ function IncomeVoucherA5Copy({
             {/* Monochrome Social & Contact Footer */}
             <PrintSocialFooter
               monochrome
-              className="pt-1.5 border-t border-black"
-              innerClassName="flex flex-wrap justify-center items-center gap-x-2 gap-y-0.5 text-[8px] font-semibold text-black leading-tight"
+              className="pt-1 border-t border-black"
+              innerClassName="flex flex-wrap justify-center items-center gap-x-2 gap-y-0 text-[6.5px] font-semibold text-black leading-tight"
             />
           </div>
         </div>
@@ -524,49 +511,54 @@ function IncomeVoucherA5Copy({
   );
 }
 
-// Two Separate A5 Portrait (148mm × 210mm) Strict Black & White Pages:
-//   Page 1: অফিস কপি (Office Copy)
-//   Page 2: স্টুডেন্ট / দাতা কপি (Student / Donor Copy)
+// Separate 1/3 A4 Portrait (210mm × 98mm) Strict Black & White Income Voucher Copies
+//   copyType="student" -> Student / Donor Copy only (স্টুডেন্ট / দাতা কপি)
+//   copyType="office"  -> Office Copy only (অফিস কপি)
+//   copyType="all"     -> Both copies rendered individually (default for preview & separate print targeting)
 export default function IncomeVoucherHtmlLayout({
   tx,
   formatBanglaNumber,
   parsePayerName,
+  copyType = "all",
 }) {
   if (!tx) return null;
 
+  const copiesToRender =
+    copyType === "student"
+      ? [VOUCHER_COPIES.student]
+      : copyType === "office"
+        ? [VOUCHER_COPIES.office]
+        : [VOUCHER_COPIES.student, VOUCHER_COPIES.office];
+
   return (
     <div
-      className="income-voucher-a5-root voucher-print-root flex flex-col items-center gap-6 print:block print:gap-0 bg-transparent print:bg-white text-black mx-auto"
+      className="income-voucher-single-root voucher-print-root flex flex-col items-center gap-5 print:block print:gap-0 bg-transparent print:bg-white text-black mx-auto"
       style={{
         fontFamily: VOUCHER_FONT_FAMILY,
         color: "#000000",
       }}
     >
-      {/* Page 1: Office Copy */}
-      <IncomeVoucherA5Copy
-        tx={tx}
-        copyType="office"
-        formatBanglaNumber={formatBanglaNumber}
-        parsePayerName={parsePayerName}
-      />
-
-      {/* Screen-only page break indicator */}
-      <div
-        aria-hidden="true"
-        className="income-voucher-page-divider print:hidden w-[148mm] max-w-full flex items-center gap-2 text-[10px] font-semibold text-neutral-500 select-none"
-      >
-        <div className="flex-1 border-t border-dashed border-neutral-400" />
-        <span>পৃষ্ঠা ১ (অফিস কপি) • পৃষ্ঠা ২ (স্টুডেন্ট / দাতা কপি)</span>
-        <div className="flex-1 border-t border-dashed border-neutral-400" />
-      </div>
-
-      {/* Page 2: Student / Donor Copy */}
-      <IncomeVoucherA5Copy
-        tx={tx}
-        copyType="client"
-        formatBanglaNumber={formatBanglaNumber}
-        parsePayerName={parsePayerName}
-      />
+      {copiesToRender.map((copy, index) => (
+        <React.Fragment key={copy.key}>
+          {index > 0 && (
+            <div
+              aria-hidden="true"
+              className="income-voucher-copy-divider print:hidden w-[210mm] max-w-full flex items-center gap-2 text-[10px] font-semibold text-neutral-500 select-none"
+            >
+              <div className="flex-1 border-t border-dashed border-neutral-400" />
+              <span>আলাদা কপি • প্রিন্ট/PDF বাটন থেকে পৃথকভাবে নিন</span>
+              <div className="flex-1 border-t border-dashed border-neutral-400" />
+            </div>
+          )}
+          <IncomeVoucherThirdA4Copy
+            tx={tx}
+            copyKey={copy.key}
+            copyLabel={copy.label}
+            formatBanglaNumber={formatBanglaNumber}
+            parsePayerName={parsePayerName}
+          />
+        </React.Fragment>
+      ))}
     </div>
   );
 }

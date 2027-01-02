@@ -63,20 +63,32 @@ export function amountToBanglaWords(amount) {
   return `${wholeText} টাকা মাত্র`;
 }
 
-export function buildIncomeA5PortraitPageStyle(originOverride) {
+export function buildIncomeSingleCopyPageStyle(
+  copyType = "all",
+  originOverride
+) {
+  const hideOtherCopyCss =
+    copyType === "student"
+      ? `.income-voucher-single-copy[data-voucher-copy="office"] { display: none !important; }`
+      : copyType === "office"
+        ? `.income-voucher-single-copy[data-voucher-copy="student"] { display: none !important; }`
+        : "";
+
+  const isSingle = copyType === "student" || copyType === "office";
+
   return buildVoucherPageStyle({
-    size: "A5 portrait",
-    margin: "8mm",
+    size: "A4 portrait",
+    margin: "0",
     origin: originOverride,
     extraCss: `
       @page {
-        size: A5 portrait;
-        margin: 8mm;
+        size: A4 portrait;
+        margin: 0;
       }
 
       html,
       body {
-        width: 100% !important;
+        width: 210mm !important;
         height: auto !important;
         min-height: 0 !important;
         margin: 0 !important;
@@ -84,12 +96,14 @@ export function buildIncomeA5PortraitPageStyle(originOverride) {
         background: #ffffff !important;
         color: #000000 !important;
         overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
 
       body > div {
         display: block !important;
-        width: 100% !important;
-        max-width: 100% !important;
+        width: 210mm !important;
+        max-width: 210mm !important;
         margin: 0 !important;
         padding: 0 !important;
         border: none !important;
@@ -98,29 +112,32 @@ export function buildIncomeA5PortraitPageStyle(originOverride) {
         overflow: visible !important;
       }
 
-      .voucher-print-root.income-voucher-a5-root {
-        display: block !important;
-        width: 100% !important;
-        max-width: 100% !important;
+      .voucher-print-root.income-voucher-single-root {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 210mm !important;
+        max-width: 210mm !important;
         height: auto !important;
         margin: 0 !important;
         padding: 0 !important;
         gap: 0 !important;
         background: #ffffff !important;
         color: #000000 !important;
-        break-inside: auto !important;
-        page-break-inside: auto !important;
+        border: none !important;
+        box-shadow: none !important;
+        box-sizing: border-box !important;
       }
 
-      .income-voucher-a5-page {
-        width: 100% !important;
-        max-width: 100% !important;
-        height: 193mm !important;
-        min-height: 193mm !important;
-        max-height: 193mm !important;
+      .income-voucher-single-copy {
+        width: 210mm !important;
+        max-width: 210mm !important;
+        height: 98mm !important;
+        min-height: 98mm !important;
+        max-height: 98mm !important;
         margin: 0 !important;
-        padding: 0 !important;
+        padding: 3.5mm 6mm !important;
         border: none !important;
+        border-bottom: 1px dashed #999999 !important;
         box-shadow: none !important;
         box-sizing: border-box !important;
         background: #ffffff !important;
@@ -128,26 +145,30 @@ export function buildIncomeA5PortraitPageStyle(originOverride) {
         overflow: hidden !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
+        page-break-after: ${isSingle ? "auto" : "always"} !important;
+        break-after: ${isSingle ? "auto" : "page"} !important;
       }
 
-      .income-voucher-a5-page--office {
-        page-break-after: always !important;
-        break-after: page !important;
-      }
-
-      .income-voucher-a5-page--client {
+      .income-voucher-single-copy:last-of-type {
         page-break-after: auto !important;
         break-after: auto !important;
       }
 
-      .income-voucher-page-divider {
+      .income-voucher-copy-divider {
         display: none !important;
       }
+
+      ${hideOtherCopyCss}
     `,
   });
 }
 
-export const buildIncomeA4LandscapePageStyle = buildIncomeA5PortraitPageStyle;
+export function buildIncomeA4ThreeUpPageStyle(originOverride) {
+  return buildIncomeSingleCopyPageStyle("all", originOverride);
+}
+
+export const buildIncomeA5PortraitPageStyle = buildIncomeA4ThreeUpPageStyle;
+export const buildIncomeA4LandscapePageStyle = buildIncomeA4ThreeUpPageStyle;
 
 export function buildExpenseA5PortraitPageStyle(originOverride) {
   return buildVoucherPageStyle({

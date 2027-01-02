@@ -55,18 +55,29 @@ const BW = {
   white: "#ffffff",
 };
 
-// A5 Portrait (419.53pt × 595.28pt = 148mm × 210mm) with 8mm (~22.68pt) margins
+// Exact 1/3 A4 Portrait dimensions in PDF points (1mm ≈ 2.83465pt)
+const PAGE_WIDTH_PT = 595.28; // 210mm
+const PAGE_HEIGHT_PT = 277.8; // 98mm
+const FRAME_WIDTH_PT = 255.12; // 90mm (vertical height after 90° CW rotation)
+const FRAME_HEIGHT_PT = 561.26; // 198mm (horizontal width after 90° CW rotation)
+
 const styles = StyleSheet.create({
   page: {
+    position: "relative",
     backgroundColor: BW.white,
-    padding: 22.68,
+    padding: 0,
     fontFamily: "HindSiliguri",
     color: BW.black,
-    flexDirection: "column",
+    overflow: "hidden",
   },
   outerFrame: {
-    width: "100%",
-    height: "100%",
+    position: "absolute",
+    left: (PAGE_WIDTH_PT - FRAME_WIDTH_PT) / 2, // 170.08pt
+    top: (PAGE_HEIGHT_PT - FRAME_HEIGHT_PT) / 2, // -141.73pt
+    width: FRAME_WIDTH_PT,
+    height: FRAME_HEIGHT_PT,
+    transform: "rotate(90deg)",
+    transformOrigin: "center",
     borderWidth: 1.5,
     borderColor: BW.black,
     padding: 2,
@@ -77,8 +88,8 @@ const styles = StyleSheet.create({
     height: "100%",
     borderWidth: 0.75,
     borderColor: BW.black,
-    paddingVertical: 11,
-    paddingHorizontal: 13,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
     flexDirection: "column",
     justifyContent: "space-between",
     backgroundColor: BW.white,
@@ -389,7 +400,7 @@ function VoucherA5PdfPage({ tx, copyType, baseUrl = "" }) {
     .join("  •  ");
 
   return (
-    <Page size="A5" orientation="portrait" style={styles.page}>
+    <Page size={[PAGE_WIDTH_PT, PAGE_HEIGHT_PT]} style={styles.page}>
       <View style={styles.outerFrame}>
         <View style={styles.innerFrame}>
           <View>
@@ -545,20 +556,39 @@ function VoucherA5PdfPage({ tx, copyType, baseUrl = "" }) {
   );
 }
 
-// Two Separate A5 Portrait Monochrome PDF Pages:
-//   Page 1: Office Copy (অফিস কপি)
-//   Page 2: Student / Donor Copy (স্টুডেন্ট / দাতা কপি)
-export default function IncomeVoucherPdfDocument({ tx, baseUrl = "" }) {
+// Separate Monochrome Income Voucher PDF:
+//   copyType="student" -> Student / Donor Copy only (স্টুডেন্ট / দাতা কপি)
+//   copyType="office"  -> Office Copy only (অফিস কপি)
+//   copyType="all"     -> Both copies as separate pages
+export default function IncomeVoucherPdfDocument({
+  tx,
+  baseUrl = "",
+  copyType = "all",
+}) {
   if (!tx) return null;
+
+  const showStudent = copyType === "all" || copyType === "student";
+  const showOffice = copyType === "all" || copyType === "office";
+
+  const copySuffix =
+    copyType === "student"
+      ? "Student-Copy"
+      : copyType === "office"
+        ? "Office-Copy"
+        : "2-Copies";
 
   return (
     <Document
-      title={`${siteConfig.idCard?.orgCode || siteConfig.name.initials}-Income-Voucher-${tx.receiptNo || "Receipt"}`}
+      title={`${siteConfig.idCard?.orgCode || siteConfig.name.initials}-Income-Voucher-${tx.receiptNo || "Receipt"}-${copySuffix}`}
       author={siteConfig.name.en}
-      subject="Official Black & White Income Receipt (2 A5 Portrait Copies)"
+      subject={`Official Black & White Income Receipt (${copySuffix})`}
     >
-      <VoucherA5PdfPage tx={tx} copyType="office" baseUrl={baseUrl} />
-      <VoucherA5PdfPage tx={tx} copyType="client" baseUrl={baseUrl} />
+      {showStudent && (
+        <VoucherA5PdfPage tx={tx} copyType="client" baseUrl={baseUrl} />
+      )}
+      {showOffice && (
+        <VoucherA5PdfPage tx={tx} copyType="office" baseUrl={baseUrl} />
+      )}
     </Document>
   );
 }

@@ -522,21 +522,7 @@ export default function TeacherAttendanceClient({
               )}
             </div>
             <p className="text-xs text-slate-600">
-              {madrasaLoc.NAME} •{" "}
-              {isEn ? "Allowed Radius:" : "অনুমোদিত পরিধি:"}{" "}
-              <strong>
-                {toBengaliNumber(madrasaLoc.RADIUS_METERS || 200)}{" "}
-                {isEn ? "m" : "মিটার"}
-              </strong>
-              {geofenceStatus?.isValidCoords && (
-                <>
-                  {" "}
-                  • {isEn ? "Your Distance:" : "আপনার দূরত্ব:"}{" "}
-                  <strong className="font-ubuntu">
-                    {geofenceStatus.distance} m
-                  </strong>
-                </>
-              )}
+              {madrasaLoc.NAME}
             </p>
             {locationError && (
               <p className="text-xs font-bold text-rose-700 flex items-center gap-1">
